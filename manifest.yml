@@ -24,9 +24,11 @@ modules:
   jira:workflowValidator:
     - key: coldtab-release-needs-signoff
       name: Cold Tab release sign-off
-      description: Blocks the transition until the release decision has been signed off in the Cold Tab panel.
+      description: Blocks the transition until the release decision has been signed
+        off in the Cold Tab panel.
       expression: "issue.properties['coldtab']?.decision == 'released'"
-      errorMessage: "Cold Tab: this batch has no signed release decision. Open the Cold Tab panel and sign off first."
+      errorMessage: "Cold Tab: this batch has no signed release decision. Open the
+        Cold Tab panel and sign off first."
       projectTypes:
         - company-managed
         - team-managed
@@ -68,7 +70,8 @@ modules:
           - key: in-range
             statusCode: 200
             contentType: application/json
-            body: '{"status":"in-range","detail":"No excursion found. Nothing was added to the tab."}'
+            body: '{"status":"in-range","detail":"No excursion found. Nothing was added to
+              the tab."}'
           - key: unauthorized
             statusCode: 401
             contentType: application/json
@@ -76,7 +79,8 @@ modules:
           - key: bad-request
             statusCode: 400
             contentType: application/json
-            body: '{"error":"bad-request","detail":"See the feed contract in docs/feed.md."}'
+            body: '{"error":"bad-request","detail":"See the feed contract in
+              docs/feed.md."}'
           - key: unknown-batch
             statusCode: 404
             contentType: application/json
@@ -84,7 +88,8 @@ modules:
           - key: not-configured
             statusCode: 409
             contentType: application/json
-            body: '{"error":"not-configured","detail":"Choose a project for feed tickets in Cold Tab settings, or send issueKey."}'
+            body: '{"error":"not-configured","detail":"Choose a project for feed tickets in
+              Cold Tab settings, or send issueKey."}'
           - key: error
             statusCode: 500
             contentType: application/json
@@ -113,4 +118,4 @@ app:
     name: nodejs24.x
     memoryMB: 256
     architecture: arm64
-  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  id: ari:cloud:ecosystem::app/7ee0466e-850d-4dc5-95d4-ecb37be1cc23
