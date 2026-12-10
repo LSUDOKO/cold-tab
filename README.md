@@ -4,7 +4,7 @@ A release desk for temperature-sensitive medicine, built inside Jira.
 
 Cold Tab keeps a running tab of how long each batch of medicine has been too warm. It then tells the quality team whether the batch can still be used: release, hold for review, or reject. The numbers behind every answer are shown.
 
-**Status: planning only. This repository has no code yet.** Everything needed to build the app is in [`plan/`](plan/).
+**Status: phases 0 to 3 of the [build plan](plan/05-build-plan.md) are built and tested. The app has not yet been deployed to a Jira site.** See [Status](#status).
 
 Built for [Atlassian Codegeist 2026](https://codegeist2026.devpost.com/) ("Build with context. Ship with confidence."), in the Apps for Specialized Industries category.
 
@@ -30,21 +30,47 @@ Checked one at a time, every incident is under the 12-hour limit and the batch g
 5. A quality lead signs off or overrides.
 6. A report page is saved in Confluence for auditors.
 
+## Status
+
+| Phase | What it covers | Built | How it was checked |
+| --- | --- | --- | --- |
+| 0. Setup | Forge project, manifest, CI | Yes | The manifest passes Forge's validator. Deploying needs a team member's Atlassian login |
+| 1. Engine | File reading, excursions, mean kinetic temperature, batch tab, verdict rules | Yes | Automated tests cover every value and edge case in the [engine spec](plan/04-engine-spec.md) |
+| 2. Main loop in Jira | Storage, attachment trigger, ticket panel, sign-off, issue properties, sample data | Yes | App logic is tested against an in-memory Jira. Screens and Jira calls have not run on a live site |
+| 3. Custody | Handover times, custody split, feed with a shared secret, EPCIS mapping | Yes | Same as phase 2 |
+| 4 to 8 | Reports, portal, Rovo, Teamwork Graph, looking-ahead features, submission | No | |
+
+Where the build differs from the plan:
+
+- The screens use Forge UI Kit, not Custom UI. The chart shows the limits as two lines instead of a shaded band.
+- Sample data is loaded by a Jira admin with one click, not silently on first open.
+- The app keeps the ticket's state (quarantined, under assessment, released, rejected) itself and writes it to an issue property. It ships a workflow validator that an admin can add to block the Jira transition; it does not create a Jira workflow.
+- Until the Teamwork Graph lookup exists (phase 6), anyone who can edit the ticket can sign off. The decision is stored under their name.
+- All three bundled product profiles are sample data. No real, sourced profile is included yet.
+
+## Run it
+
+```bash
+nvm use            # Node 24
+npm install
+npm run check      # tests and manifest validation; no login needed
+```
+
+To deploy and to check the app on a Jira site, follow [`docs/setup.md`](docs/setup.md).
+
 ## What is in this repository
 
 | Path | What it holds |
 | --- | --- |
-| [`plan/01-product.md`](plan/01-product.md) | The problem, the users, the pitch, and what the app is not |
-| [`plan/02-features.md`](plan/02-features.md) | Every feature, its priority, and how to tell it is done |
-| [`plan/03-architecture.md`](plan/03-architecture.md) | Components, diagrams, Forge modules, data model, permissions |
-| [`plan/04-engine-spec.md`](plan/04-engine-spec.md) | The calculation rules, with test values |
-| [`plan/05-build-plan.md`](plan/05-build-plan.md) | The build order, phase by phase |
-| [`plan/06-judging-and-submission.md`](plan/06-judging-and-submission.md) | How the app meets each judging criterion, the demo script, the submission checklist |
-| [`plan/07-references.md`](plan/07-references.md) | Hackathon pages, Atlassian docs, research, sources for product limits, similar products |
-| [`plan/08-risks-and-open-questions.md`](plan/08-risks-and-open-questions.md) | Known risks, and decisions still open |
-| [`docs/project-guide.html`](docs/project-guide.html) | An illustrated guide with diagrams and a working example. Download it and open it in a browser. |
-
-Start with `plan/01-product.md`, then read the files in order.
+| [`src/engine/`](src/engine/) | The calculation: fixed arithmetic, no AI, no I/O |
+| [`src/core/`](src/core/) | App logic: intake, batch tab, sign-off, custody, feed, sample data |
+| [`src/frontend/`](src/frontend/) | The ticket panel, the overview page and the admin page |
+| [`manifest.yml`](manifest.yml) | Forge modules, permissions and the feed's fixed answers |
+| [`test/`](test/) | Automated tests |
+| [`docs/setup.md`](docs/setup.md) | Set up, deploy, and the checklist for a live site |
+| [`docs/feed.md`](docs/feed.md) | The feed contract for a transport system such as CargoFlow |
+| [`docs/project-guide.html`](docs/project-guide.html) | An illustrated guide with diagrams and a working example. Download it and open it in a browser |
+| [`plan/`](plan/) | The plan: product, features, architecture, engine spec, build order, judging, references, risks. Start with [`plan/01-product.md`](plan/01-product.md) |
 
 ## Platform
 
