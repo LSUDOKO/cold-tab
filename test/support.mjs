@@ -1,0 +1,68 @@
+// An in-memory stand-in for Forge storage and Jira, shared by the app-layer tests.
+import { createBatch } from '../src/core/admin.js';
+import { SAMPLE_PROFILES } from '../src/core/sample.js';
+
+const clone = (v) => (v === undefined ? undefined : structuredClone(v));
+
+export function fakeIo() {
+  const data = new Map();
+  const secrets = new Map();
+  const issues = new Map();
+  const files = new Map();
+  const log = { comments: [], properties: {}, transitions: [] };
+  let clock = Date.UTC(2026, 11, 10);
+  let n = 100;
+  const io = {
+    data, issues, log,
+    now: () => (clock += 1000),
+    feedUrl: async () => 'https://feed.invalid/x',
+    kv: {
+      get: async (k) => clone(data.get(k)),
+      set: async (k, v) => void data.set(k, clone(v)),
+      list: async (prefix) => [...data].filter(([k]) => k.startsWith(prefix)).map(([key, value]) => ({ key, value: clone(value) })),
+      getSecret: async (k) => secrets.get(k),
+      setSecret: async (k, v) => void secrets.set(k, v),
+    },
+    jira: {
+      getIssue: async (key) => {
+        if (!issues.has(key)) throw new Error(`no issue ${key}`);
+        return clone(issues.get(key));
+      },
+      download: async (id) => files.get(id),
+      setProperty: async (key, value) => void (log.properties[key] = clone(value)),
+      comment: async (key, text) => void log.comments.push({ key, text }),
+      createIssue: async ({ projectKey, summary }) => {
+        const id = String(++n);
+        const key = `${projectKey}-${n}`;
+        issues.set(key, { id, key, summary, attachments: [] });
+        return { id, key };
+      },
+      attach: async (key, filename, text) => {
+        const id = `att-${++n}`;
+        files.set(id, Buffer.from(text));
+        issues.get(key).attachments.push({ id, filename, size: Buffer.byteLength(text) });
+        return id;
+      },
+      transitionTo: async (key, pattern) => void log.transitions.push({ key, pattern: String(pattern) }),
+      listProjects: async () => [{ key: 'CCD', name: 'Cold Chain Deviations' }],
+      issueTypes: async () => [{ id: '1', name: 'Task', subtask: false }, { id: '2', name: 'Deviation', subtask: false }, { id: '3', name: 'Sub-task', subtask: true }],
+    },
+  };
+  return io;
+}
+
+export const warmCsv = (minutes, day = '2026-12-05') => {
+  const rows = ['timestamp,temperature'];
+  for (let m = 0; m <= 600; m += 10) {
+    const c = m === 60 || m === 60 + minutes ? 8 : m > 60 && m < 60 + minutes ? 10 : 5;
+    rows.push(`${day}T${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}:00Z,${c}`);
+  }
+  return rows.join('\n');
+};
+
+export async function setup() {
+  const io = fakeIo();
+  for (const p of SAMPLE_PROFILES) await io.kv.set(`profile:${p.id}`, { ...p, version: 1 });
+  await createBatch(io, { id: 'LOT-1', productProfileId: 'sample-vaccine' });
+  return io;
+}

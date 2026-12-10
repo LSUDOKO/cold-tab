@@ -1,0 +1,41 @@
+// Storage keys and small helpers. `io.kv` is the only way the app touches storage, so tests can swap it.
+
+/** A problem the user can fix; its message is safe to show in the UI. */
+export class UserError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = 'UserError';
+  }
+}
+
+/** Ids appear inside storage keys, so they are limited to these characters. */
+export const ID_PATTERN = /^[A-Za-z0-9._-]{1,80}$/;
+
+export const requireId = (value, label) => {
+  const id = String(value ?? '').trim();
+  if (!ID_PATTERN.test(id)) {
+    throw new UserError(`${label} may use letters, digits, dots, dashes and underscores only (up to 80 characters).`);
+  }
+  return id;
+};
+
+export const keys = {
+  profile: (id) => `profile:${id}`,
+  batch: (id) => `batch:${id}`,
+  entry: (batchId, fileHash) => `entry:${batchId}:${fileHash}`,
+  readings: (batchId, fileHash) => `readings:${batchId}:${fileHash}`,
+  ticket: (issueId) => `ticket:${issueId}`,
+  shipment: (id) => `shipment:${id}`,
+  feedTicket: (batchId, shipmentId) => `feedticket:${batchId}:${shipmentId}`,
+  settings: 'settings',
+  feedSecret: 'feed-secret',
+};
+
+export const listValues = async (kv, prefix) => (await kv.list(prefix)).map((item) => item.value);
+
+export const entriesOf = async (kv, batchId) =>
+  (await listValues(kv, `entry:${batchId}:`)).sort((a, b) => a.appliedAt - b.appliedAt || a.fileHash.localeCompare(b.fileHash));
+
+/** Readings are stored as two parallel arrays to stay well inside the 240 KiB value limit. */
+export const packReadings = (readings) => ({ t: readings.map((r) => r.t), c: readings.map((r) => r.c) });
+export const unpackReadings = (packed) => packed.t.map((t, i) => ({ t, c: packed.c[i] }));
