@@ -113,9 +113,17 @@ permissions:
     - read:jira-work
     - write:jira-work
     - storage:app
+    - read:space:confluence
+    - write:page:confluence
 app:
   runtime:
     name: nodejs24.x
     memoryMB: 256
     architecture: arm64
   id: ari:cloud:ecosystem::app/7ee0466e-850d-4dc5-95d4-ecb37be1cc23
+  # Jira is where the app lives. Confluence is optional: without it decisions are recorded, but no page is saved.
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false

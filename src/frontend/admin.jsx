@@ -98,6 +98,30 @@ const Feed = ({ view, busy, act }) => {
   );
 };
 
+const Reports = ({ view, busy, act }) => {
+  const [space, setSpace] = useState(null);
+  const { settings, spaces } = view;
+  return (
+    <Stack space="space.100">
+      <Heading size="medium">Decision reports</Heading>
+      <Text>Each signed decision is saved as a Confluence page with the numbers, the approver, the engine version and the file fingerprint.</Text>
+      {spaces === null ? (
+        <SectionMessage appearance="warning" title="Cold Tab is not connected to Confluence on this site">
+          <Text>A site admin can connect it under Connected apps. Until then, decisions are still recorded on the ticket, without a page.</Text>
+        </SectionMessage>
+      ) : (
+        <>
+          <Label labelFor="report-space">Space for report pages</Label>
+          <Select inputId="report-space" placeholder={settings.reportSpaceKey ? `Now: ${settings.reportSpaceName} (${settings.reportSpaceKey})` : 'Choose a space'} options={spaces.map((s) => ({ label: `${s.name} (${s.key})`, value: s.id }))} onChange={(option) => setSpace(option?.value ?? null)} />
+          <Inline>
+            <LoadingButton isLoading={busy} isDisabled={!space} onClick={() => act('saveReportSpace', { spaceId: space })}>Save space</LoadingButton>
+          </Inline>
+        </>
+      )}
+    </Stack>
+  );
+};
+
 const Samples = ({ view, busy, act }) => {
   const [project, setProject] = useState(null);
   const [loaded, setLoaded] = useState(view.settings.sample ?? null);
@@ -130,6 +154,7 @@ export const Admin = () => {
       <ErrorNote error={error} />
       <Samples view={view} busy={busy} act={act} />
       <Profiles view={view} busy={busy} act={act} />
+      <Reports view={view} busy={busy} act={act} />
       <Feed view={view} busy={busy} act={act} />
     </Stack>
   );

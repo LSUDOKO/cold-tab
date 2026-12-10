@@ -1,4 +1,4 @@
-// The only file that talks to Forge storage and the Jira REST API. Everything else receives `io`.
+// The only file that talks to Forge storage and the Jira and Confluence REST APIs. Everything else receives `io`.
 import { asApp, route, webTrigger } from '@forge/api';
 import { kvs, WhereConditions } from '@forge/kvs';
 
@@ -18,7 +18,21 @@ async function jira(path, options = {}) {
 
 const json = async (path, options) => (await jira(path, options)).json();
 const send = (path, method, body) => jira(path, { method, body: JSON.stringify(body) });
-const adf = (text) => ({ type: 'doc', version: 1, content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] });
+const adf = (text, link) => ({
+  type: 'doc', version: 1,
+  content: [{ type: 'paragraph', content: [{ type: 'text', text }, ...(link ? [{ type: 'text', text: ' ' }, { type: 'text', text: link.text, marks: [{ type: 'link', attrs: { href: link.href } }] }] : [])] }],
+});
+
+async function confluence(path, options = {}) {
+  const response = await asApp().requestConfluence(path, {
+    ...options,
+    headers: { Accept: 'application/json', ...(options.body ? { 'Content-Type': 'application/json' } : {}) },
+  });
+  if (!response.ok) throw new Error(`Confluence ${options.method ?? 'GET'} request failed with status ${response.status}`);
+  return response.json();
+}
+
+let jiraBaseUrl;
 
 export const io = {
   now: () => Date.now(),
@@ -59,7 +73,13 @@ export const io = {
       return Buffer.from(await response.arrayBuffer());
     },
     setProperty: (key, value) => send(route`/rest/api/3/issue/${key}/properties/${PROPERTY_KEY}`, 'PUT', value),
-    comment: (key, text) => send(route`/rest/api/3/issue/${key}/comment`, 'POST', { body: adf(text) }),
+    comment: (key, text, link) => send(route`/rest/api/3/issue/${key}/comment`, 'POST', { body: adf(text, link) }),
+    /** Adds a web link on the ticket, shown under "Web links". */
+    link: (key, url, title) => send(route`/rest/api/3/issue/${key}/remotelink`, 'POST', { globalId: `coldtab:${url}`, object: { url, title } }),
+    async baseUrl() {
+      jiraBaseUrl ??= (await json(route`/rest/api/3/serverInfo`)).baseUrl;
+      return jiraBaseUrl;
+    },
     async createIssue({ projectKey, issueTypeId, summary, description }) {
       const response = await send(route`/rest/api/3/issue`, 'POST', {
         fields: { project: { key: projectKey }, issuetype: { id: issueTypeId }, summary, description: adf(description) },
@@ -94,6 +114,21 @@ export const io = {
     async issueTypes(projectKey) {
       const page = await json(route`/rest/api/3/issue/createmeta/${projectKey}/issuetypes`);
       return (page.issueTypes ?? page.values ?? []).map((t) => ({ id: t.id, name: t.name, subtask: Boolean(t.subtask) }));
+    },
+  },
+
+  // Works only when the site admin has also connected the app to Confluence. Callers treat a failure as "not connected".
+  confluence: {
+    async listSpaces() {
+      const page = await confluence(route`/wiki/api/v2/spaces?limit=100&type=global&status=current&sort=name`);
+      return page.results.map((s) => ({ id: s.id, key: s.key, name: s.name }));
+    },
+    async createPage({ spaceId, title, body }) {
+      const page = await confluence(route`/wiki/api/v2/pages`, {
+        method: 'POST',
+        body: JSON.stringify({ spaceId, status: 'current', title, body: { representation: 'storage', value: body } }),
+      });
+      return { id: page.id, url: `${page._links.base}${page._links.webui}` };
     },
   },
 };

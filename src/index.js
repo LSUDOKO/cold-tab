@@ -1,8 +1,8 @@
 // Forge entry points: three resolvers (one per screen), the attachment trigger and the feed web trigger.
 import Resolver from '@forge/resolver';
-import { adminView, createBatch, hubView, loadSamples, rotateFeedSecret, saveFeedProject, saveProfile } from './core/admin.js';
+import { adminView, createBatch, hubView, loadSamples, rotateFeedSecret, saveFeedProject, saveProfile, saveReportSpace } from './core/admin.js';
 import { handleFeed } from './core/feed.js';
-import { linkTicket, panelView, processIssue, saveTicketLegs, signOff } from './core/intake.js';
+import { linkTicket, panelView, processIssue, publishReport, recalculateTicket, saveTicketLegs, signOff } from './core/intake.js';
 import { UserError } from './core/store.js';
 import { EngineError } from './engine/index.js';
 import { io } from './forge-io.js';
@@ -47,6 +47,14 @@ panelResolver.define('refresh', safely(async ({ context }) => {
   await processIssue(io, issueOf(context).key);
   return panelView(io, issueOf(context));
 }));
+panelResolver.define('recalculate', safely(async ({ context }) => {
+  await recalculateTicket(io, issueOf(context));
+  return panelView(io, issueOf(context));
+}));
+panelResolver.define('publishReport', safely(async ({ context }) => {
+  await publishReport(io, issueOf(context));
+  return panelView(io, issueOf(context));
+}));
 export const panel = panelResolver.getDefinitions();
 
 const hubResolver = new Resolver();
@@ -64,6 +72,7 @@ const asAdmin = (handler) => safely((request) => (only('jira:adminPage', request
 adminResolver.define('view', asAdmin(() => adminView(io)));
 adminResolver.define('saveProfile', asAdmin(async ({ payload }) => (await saveProfile(io, payload), adminView(io))));
 adminResolver.define('saveFeedProject', asAdmin(async ({ payload }) => (await saveFeedProject(io, payload.projectKey), adminView(io))));
+adminResolver.define('saveReportSpace', asAdmin(async ({ payload }) => (await saveReportSpace(io, payload.spaceId), adminView(io))));
 adminResolver.define('rotateSecret', asAdmin(async () => ({ secret: await rotateFeedSecret(io) })));
 adminResolver.define('loadSamples', asAdmin(async ({ payload }) => ({ sample: await loadSamples(io, payload.projectKey) })));
 export const admin = adminResolver.getDefinitions();

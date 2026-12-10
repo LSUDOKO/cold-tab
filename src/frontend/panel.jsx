@@ -188,6 +188,30 @@ const SignOff = ({ view, busy, act }) => {
   );
 };
 
+const Report = ({ view, busy, act }) => {
+  const { report, recalc } = view;
+  const check = recalc ?? report?.recalc;
+  return (
+    <Stack space="space.100">
+      <Heading size="small">Decision report</Heading>
+      {report?.published ? (
+        <Text>Saved in Confluence: <Link href={report.url} openNewTab>{report.title}</Link></Text>
+      ) : (
+        <Text>{report?.note ?? 'A report page is saved in Confluence when the decision is signed off.'}</Text>
+      )}
+      {check ? (
+        <SectionMessage appearance={check.same ? 'success' : 'warning'} title={check.same ? 'The verdict can be repeated' : 'The re-run does not match the record'}>
+          <Text>{check.same ? `A re-run of the stored readings on ${when(check.checkedAt)} gave the same verdict and the same numbers.` : check.differences.join('; ')}</Text>
+        </SectionMessage>
+      ) : null}
+      <Inline space="space.100">
+        <LoadingButton isLoading={busy} onClick={() => act('recalculate')}>Recalculate from stored data</LoadingButton>
+        {view.ticket.signoff && !report?.published ? <LoadingButton isLoading={busy} onClick={() => act('publishReport')}>Save the report again</LoadingButton> : null}
+      </Inline>
+    </Stack>
+  );
+};
+
 export const Panel = () => {
   const { data: view, error, busy, act } = useScreen();
   if (!view) return error ? <ErrorNote error={error} /> : <Spinner label="Loading Cold Tab" />;
@@ -223,6 +247,7 @@ export const Panel = () => {
           <Excursions latest={latest} />
           <Custody view={view} busy={busy} act={act} />
           <SignOff view={view} busy={busy} act={act} />
+          <Report view={view} busy={busy} act={act} />
           <Text size="small">
             Mean kinetic temperature {latest.mktC} °C over {latest.stats.count} readings ({latest.stats.minC} to {latest.stats.maxC} °C). Engine {latest.engineVersion}, profile version {latest.profileVersion}, file fingerprint {latest.fileHash.slice(0, 16)}.
           </Text>

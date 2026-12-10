@@ -9,7 +9,7 @@ export function fakeIo() {
   const secrets = new Map();
   const issues = new Map();
   const files = new Map();
-  const log = { comments: [], properties: {}, transitions: [] };
+  const log = { comments: [], properties: {}, transitions: [], pages: [], links: [] };
   let clock = Date.UTC(2026, 11, 10);
   let n = 100;
   const io = {
@@ -30,7 +30,9 @@ export function fakeIo() {
       },
       download: async (id) => files.get(id),
       setProperty: async (key, value) => void (log.properties[key] = clone(value)),
-      comment: async (key, text) => void log.comments.push({ key, text }),
+      comment: async (key, text, link) => void log.comments.push({ key, text, link }),
+      link: async (key, url, title) => void log.links.push({ key, url, title }),
+      baseUrl: async () => 'https://site.invalid',
       createIssue: async ({ projectKey, summary }) => {
         const id = String(++n);
         const key = `${projectKey}-${n}`;
@@ -46,6 +48,14 @@ export function fakeIo() {
       transitionTo: async (key, pattern) => void log.transitions.push({ key, pattern: String(pattern) }),
       listProjects: async () => [{ key: 'CCD', name: 'Cold Chain Deviations' }],
       issueTypes: async () => [{ id: '1', name: 'Task', subtask: false }, { id: '2', name: 'Deviation', subtask: false }, { id: '3', name: 'Sub-task', subtask: true }],
+    },
+    confluence: {
+      listSpaces: async () => [{ id: '900', key: 'QA', name: 'Quality' }],
+      createPage: async ({ spaceId, title, body }) => {
+        if (io.confluenceDown) throw new Error('Confluence request failed with status 403');
+        log.pages.push({ spaceId, title, body });
+        return { id: String(log.pages.length), url: `https://site.invalid/wiki/pages/${log.pages.length}` };
+      },
     },
   };
   return io;
