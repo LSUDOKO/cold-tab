@@ -73,6 +73,15 @@ export async function adminView(io) {
   };
 }
 
+/** Chooses the project in which customers report deliveries. New requests there are linked and answered automatically. */
+export async function savePortalProject(io, projectKey) {
+  const project = (await io.jira.listProjects()).find((p) => p.key === projectKey);
+  if (!project) throw new UserError('Choose a project from the list.');
+  const settings = { ...(await io.kv.get(keys.settings)), portalProjectKey: project.key, portalProjectName: project.name };
+  await io.kv.set(keys.settings, settings);
+  return settings;
+}
+
 /** Chooses the Confluence space in which decision reports are saved. */
 export async function saveReportSpace(io, spaceId) {
   const space = (await io.confluence.listSpaces()).find((s) => s.id === String(spaceId));

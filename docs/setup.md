@@ -22,6 +22,10 @@ npx forge install --product confluence --site <your-site>.atlassian.net   # opti
 
 Then, in Cold Tab settings, choose the Confluence space in which report pages are saved.
 
+### Customer requests (optional)
+
+In a Jira Service Management project, add a request type such as "Report a delivery temperature" with the summary, description and attachment fields. In Cold Tab settings, choose that project under "Customer requests". A new request that names exactly one batch is linked to it, its logger file is assessed, and the customer gets a public answer. All other Cold Tab comments are internal notes, so the customer does not see minutes, rules or reasons.
+
 `forge register` replaces the placeholder `app.id` in `manifest.yml`. Commit that change once, so the whole team deploys the same app.
 
 After a change:
@@ -58,6 +62,7 @@ Checked on 11 December 2026 on a Jira development site, with the app deployed to
 | JQL on `coldTabVerdict`, `coldTabBatch` and `coldTabMinutesLeft` finds the tickets | Pass |
 | The feed refuses a call with no secret, a wrong secret, or the wrong method (401), and stores nothing | Pass |
 | A signed decision saves a report page in Confluence, links it on the ticket, and the re-run check reports the same verdict | Pass |
+| A customer request that names one batch is linked and assessed; the customer answer is public and the verdict note is internal; a request with no batch number is not guessed | Pass |
 | The feed accepts a call with the right secret and opens a ticket | Not yet run on the site; covered by automated tests |
 | A file in Fahrenheit, and the same file on a second ticket | Not yet run on the site; covered by automated tests |
 | The handover-time editor | Not yet run on the site; covered by automated tests |
