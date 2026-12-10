@@ -4,6 +4,7 @@ import { adminView, createBatch, hubView, loadSamples, rotateFeedSecret, saveFee
 import { handleFeed } from './core/feed.js';
 import { linkTicket, panelView, processCreated, processIssue, publishReport, recalculateTicket, saveTicketLegs, signOff } from './core/intake.js';
 import { UserError } from './core/store.js';
+import { assessExcursion, getLotBudget, laneRisk } from './core/tools.js';
 import { EngineError } from './engine/index.js';
 import { io } from './forge-io.js';
 
@@ -85,6 +86,19 @@ export async function onIssueUpdated(event) {
   if (items && !items.some((item) => /^attachment$/i.test(item.field ?? item.fieldId ?? ''))) return;
   await processIssue(io, event.issue.key);
 }
+
+// Tools for Rovo agents and MCP clients. They only read. Inputs come from a language model, so each tool checks them itself.
+const tool = (run) => async (payload) => {
+  try {
+    return await run(payload ?? {});
+  } catch (error) {
+    console.error('Cold Tab tool failure:', error);
+    return { found: false, message: 'Cold Tab could not answer this. Try again; if it keeps happening, contact your Jira admin.' };
+  }
+};
+export const assessExcursionTool = tool((p) => assessExcursion(io, { issueKey: p.issueKey || p.context?.jira?.issueKey }));
+export const lotBudgetTool = tool((p) => getLotBudget(io, { batchId: p.batchId }));
+export const laneRiskTool = tool((p) => laneRisk(io, { origin: p.origin, destination: p.destination }));
 
 /** The feed. Responses are fixed in the manifest, so no stored data can leave through this door. */
 export async function feed(request) {

@@ -28,6 +28,7 @@ export function fakeIo() {
         if (!issues.has(key)) throw new Error(`no issue ${key}`);
         return clone(issues.get(key));
       },
+      visibleToUser: async (key) => issues.has(key) && !io.hidden?.includes(key),
       download: async (id) => files.get(id),
       setProperty: async (key, value) => void (log.properties[key] = clone(value)),
       comment: async (key, text, link) => void log.comments.push({ key, text, link }),

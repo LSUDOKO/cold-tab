@@ -1,5 +1,5 @@
 // The only file that talks to Forge storage and the Jira and Confluence REST APIs. Everything else receives `io`.
-import { asApp, route, webTrigger } from '@forge/api';
+import { asApp, asUser, route, webTrigger } from '@forge/api';
 import { kvs, WhereConditions } from '@forge/kvs';
 
 const PROPERTY_KEY = 'coldtab';
@@ -74,6 +74,14 @@ export const io = {
         projectKey: issue.fields.project.key,
         attachments: (issue.fields.attachment ?? []).map((a) => ({ id: a.id, filename: a.filename, size: a.size })),
       };
+    },
+    /** Whether the person who made this call may see the ticket. Any failure counts as no. */
+    async visibleToUser(key) {
+      try {
+        return (await asUser().requestJira(route`/rest/api/3/issue/${key}?fields=summary`, { headers: { Accept: 'application/json' } })).ok;
+      } catch {
+        return false;
+      }
     },
     async download(attachmentId) {
       // redirect=false makes Jira return the bytes directly instead of a redirect to the media service.

@@ -39,7 +39,8 @@ Checked one at a time, every incident is under the 12-hour limit and the batch g
 | 2. Main loop in Jira | Storage, attachment trigger, ticket panel, sign-off, issue properties, sample data | Yes | Automated tests, and checked on a live site: sample data, the trigger, the panel, sign-off and JQL |
 | 3. Custody | Handover times, custody split, feed with a shared secret, EPCIS mapping | Yes | Automated tests. On a live site: the custody split and the feed's refusal of a bad secret. An accepted feed call has not been run there yet |
 | 4. Report and portal | Confluence page per signed decision, re-run check; customer requests linked to their batch and answered in plain words | Yes | Automated tests, and checked on a live site |
-| 5 to 8 | Rovo, Teamwork Graph, looking-ahead features, submission | No | |
+| 5. Rovo | Three read-only tools, the Excursion Analyst agent, a skill and an MCP server | Yes | Automated tests, and the agent checked in Rovo chat on a live site |
+| 6 to 8 | Teamwork Graph, looking-ahead features, submission | No | |
 
 Where the build differs from the plan:
 
@@ -64,7 +65,8 @@ To deploy, and to see what was checked on a live site, read [`docs/setup.md`](do
 | Path | What it holds |
 | --- | --- |
 | [`src/engine/`](src/engine/) | The calculation: fixed arithmetic, no AI, no I/O |
-| [`src/core/`](src/core/) | App logic: intake, batch tab, sign-off, custody, feed, decision report, sample data |
+| [`src/core/`](src/core/) | App logic: intake, batch tab, sign-off, custody, feed, decision report, customer requests, Rovo tools, sample data |
+| [`skills/`](skills/), [`prompts/`](prompts/) | The Rovo skill and the Excursion Analyst agent's instructions |
 | [`src/frontend/`](src/frontend/) | The ticket panel, the overview page and the admin page |
 | [`manifest.yml`](manifest.yml) | Forge modules, permissions and the feed's fixed answers |
 | [`test/`](test/) | Automated tests |

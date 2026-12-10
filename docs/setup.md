@@ -37,6 +37,20 @@ npx forge deploy
 
 `npx forge tunnel` runs your local code against the site while you work. `npx forge logs` shows what the functions logged.
 
+### Rovo agent, skill and MCP tools
+
+The app adds an agent called **Excursion Analyst** to Rovo chat, a skill other agents can use, and three read-only tools:
+
+| Tool | What it returns |
+| --- | --- |
+| `assess-excursion` | The stored assessment of one deviation ticket. The caller must be allowed to see the ticket. |
+| `get-lot-budget` | The warm-time tab of one batch and every file counted on it. |
+| `lane-risk` | Incidents per route, counted from assessed files. A record, not a forecast. |
+
+The tools read stored results. No language model takes part in a verdict, and no tool can change one.
+
+To use the tools from another AI client, a site admin first turns them on in Atlassian Administration under Apps, Sites, your site, Connected apps, Cold Tab. The client then connects to `https://mcp.atlassian.com/forge/<app id>`, where the app id is the last part of `app.id` in `manifest.yml`.
+
 ## Commands
 
 | Command | What it does |
@@ -63,6 +77,7 @@ Checked on 11 December 2026 on a Jira development site, with the app deployed to
 | The feed refuses a call with no secret, a wrong secret, or the wrong method (401), and stores nothing | Pass |
 | A signed decision saves a report page in Confluence, links it on the ticket, and the re-run check reports the same verdict | Pass |
 | A customer request that names one batch is linked and assessed; the customer answer is public and the verdict note is internal; a request with no batch number is not guessed | Pass |
+| The Excursion Analyst agent appears in Rovo chat, calls the tools, and its draft for the hold sample quotes 3 h 2 min (182 minutes) added and 58 min left, as the panel shows; it refuses to change a verdict | Pass |
 | The feed accepts a call with the right secret and opens a ticket | Not yet run on the site; covered by automated tests |
 | A file in Fahrenheit, and the same file on a second ticket | Not yet run on the site; covered by automated tests |
 | The handover-time editor | Not yet run on the site; covered by automated tests |
