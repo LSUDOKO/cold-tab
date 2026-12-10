@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import {
   Button, DynamicTable, Heading, Inline, Label, LineChart, Link, LoadingButton, Lozenge, ProgressBar,
-  SectionMessage, Select, Spinner, Stack, Text, TextArea, Textfield,
+  SectionMessage, Select, Spinner, Stack, Text, TextArea, Textfield, User,
 } from '@forge/react';
 import { cells, ErrorNote, field, fmtMinutes, head, Outcome, useScreen, when } from './shared';
 
@@ -39,7 +39,7 @@ const Choose = ({ view, busy, act }) => {
       <Label labelFor="batch">Batch</Label>
       <Select inputId="batch" placeholder="Choose a batch" options={view.batches.map((b) => ({ label: b.id, value: b.id }))} onChange={(option) => setBatch(option?.value ?? null)} />
       <Label labelFor="shipment">Shipment id (optional)</Label>
-      <Textfield id="shipment" placeholder="For example CF-2026-SG01" value={shipment} onChange={field(setShipment)} />
+      <Textfield id="shipment" placeholder="For example CF-2026-SG01" defaultValue={shipment} onChange={field(setShipment)} />
       <Inline>
         <LoadingButton appearance="primary" isLoading={busy} isDisabled={!batch} onClick={() => act('link', { batchId: batch, shipmentId: shipment.trim() || null })}>
           Assess this ticket
@@ -108,12 +108,20 @@ const blankLeg = { name: '', custodian: '', start: '', end: '' };
 
 const Custody = ({ view, busy, act }) => {
   const [legs, setLegs] = useState(null);
+  const [round, setRound] = useState(0); // changes when a row is removed, so the remaining fields are redrawn
   const { custody } = view.latest;
   const rows = custody.perLeg.map((l, i) => ({ key: `l${i}`, cells: cells(l.name, l.custodian, fmtMinutes(l.minutes)) }));
   if (custody.notAttributedMinutes > 0 || rows.length === 0) {
     rows.push({ key: 'none', cells: cells('Not attributed', 'No handover times cover this', fmtMinutes(custody.notAttributedMinutes)) });
   }
-  const change = (i, key) => (event) => setLegs(legs.map((leg, j) => (j === i ? { ...leg, [key]: event.target.value } : leg)));
+  const change = (i, key) => (event) => {
+    const { value } = event.target;
+    setLegs((now) => now.map((leg, j) => (j === i ? { ...leg, [key]: value } : leg)));
+  };
+  const remove = (i) => {
+    setLegs((now) => now.filter((_, j) => j !== i));
+    setRound((n) => n + 1);
+  };
   const save = async () => {
     if (await act('saveLegs', { legs })) setLegs(null);
   };
@@ -129,16 +137,16 @@ const Custody = ({ view, busy, act }) => {
         <Stack space="space.100">
           <Text size="small">Times as YYYY-MM-DD HH:MM, in UTC unless a zone is given. Legs must not overlap.</Text>
           {legs.map((leg, i) => (
-            <Inline key={`leg${i}`} space="space.100">
-              <Textfield placeholder="Leg name" value={leg.name} onChange={change(i, 'name')} />
-              <Textfield placeholder="Custodian" value={leg.custodian} onChange={change(i, 'custodian')} />
-              <Textfield placeholder="Start" value={leg.start} onChange={change(i, 'start')} />
-              <Textfield placeholder="End" value={leg.end} onChange={change(i, 'end')} />
-              <Button appearance="subtle" onClick={() => setLegs(legs.filter((_, j) => j !== i))}>Remove</Button>
+            <Inline key={`leg${round}-${i}`} space="space.100">
+              <Textfield placeholder="Leg name" defaultValue={leg.name} onChange={change(i, 'name')} />
+              <Textfield placeholder="Custodian" defaultValue={leg.custodian} onChange={change(i, 'custodian')} />
+              <Textfield placeholder="Start" defaultValue={leg.start} onChange={change(i, 'start')} />
+              <Textfield placeholder="End" defaultValue={leg.end} onChange={change(i, 'end')} />
+              <Button appearance="subtle" onClick={() => remove(i)}>Remove</Button>
             </Inline>
           ))}
           <Inline space="space.100">
-            <Button onClick={() => setLegs([...legs, { ...blankLeg }])}>Add a leg</Button>
+            <Button onClick={() => setLegs((now) => [...now, { ...blankLeg }])}>Add a leg</Button>
             <LoadingButton appearance="primary" isLoading={busy} onClick={save}>Save handover times</LoadingButton>
             <Button appearance="subtle" onClick={() => setLegs(null)}>Cancel</Button>
           </Inline>
@@ -156,8 +164,9 @@ const SignOff = ({ view, busy, act }) => {
     return (
       <SectionMessage appearance={signoff.decision === 'released' ? 'success' : 'error'} title={signoff.decision === 'released' ? 'Released' : 'Rejected'}>
         <Text>{signoff.reason}</Text>
+        {signoff.auto ? null : <User accountId={signoff.by} />}
         <Text size="small">
-          {signoff.auto ? 'Closed by rule, no review needed' : 'Signed off by a named user'} on {when(signoff.at)}.{signoff.override ? ' This overrides the recommendation.' : ''}
+          {signoff.auto ? 'Closed by rule, no review needed' : 'Signed off'} on {when(signoff.at)}.{signoff.override ? ' This overrides the recommendation.' : ''}
         </Text>
       </SectionMessage>
     );
@@ -169,7 +178,7 @@ const SignOff = ({ view, busy, act }) => {
       <Label labelFor="decision">Decision</Label>
       <Select inputId="decision" placeholder="Choose a decision" options={DECISIONS} onChange={(option) => setDecision(option?.value ?? null)} />
       <Label labelFor="reason">Reason</Label>
-      <TextArea id="reason" placeholder="For example: stability data from the manufacturer covers this exposure (ref. QA-123)." value={reason} onChange={field(setReason)} />
+      <TextArea id="reason" placeholder="For example: stability data from the manufacturer covers this exposure (ref. QA-123)." defaultValue={reason} onChange={field(setReason)} />
       <Inline>
         <LoadingButton appearance="primary" isLoading={busy} isDisabled={!decision || reason.trim().length < 10} onClick={() => act('signOff', { decision, reason })}>
           Sign off

@@ -12,24 +12,26 @@ const NewBatch = ({ profiles, busy, act }) => {
   const [profile, setProfile] = useState(null);
   const [prior, setPrior] = useState('0');
   const [note, setNote] = useState('');
+  const [round, setRound] = useState(0); // changes after a save, so the fields are redrawn empty
   const create = async () => {
     if (await act('createBatch', { id: id.trim(), productProfileId: profile, priorMinutes: Number(prior), priorNote: note })) {
       setId('');
       setPrior('0');
       setNote('');
+      setRound((n) => n + 1);
     }
   };
   return (
     <Stack space="space.100">
       <Heading size="small">New batch</Heading>
       <Label labelFor="batch-id">Batch (lot) number</Label>
-      <Textfield id="batch-id" placeholder="For example LOT-2291" value={id} onChange={field(setId)} />
+      <Textfield key={`id${round}`} id="batch-id" placeholder="For example LOT-2291" defaultValue={id} onChange={field(setId)} />
       <Label labelFor="batch-profile">Product profile</Label>
       <Select inputId="batch-profile" placeholder="Choose a product" options={profiles.map((p) => ({ label: p.name, value: p.id }))} onChange={(option) => setProfile(option?.value ?? null)} />
       <Label labelFor="batch-prior">Warm time already recorded elsewhere, in minutes</Label>
-      <Textfield id="batch-prior" type="number" min={0} value={prior} onChange={field(setPrior)} />
+      <Textfield key={`prior${round}`} id="batch-prior" type="number" min={0} defaultValue={prior} onChange={field(setPrior)} />
       <Label labelFor="batch-note">Where that figure comes from</Label>
-      <Textfield id="batch-note" placeholder="Needed only when the figure above is not zero" value={note} onChange={field(setNote)} />
+      <Textfield id="batch-note" key={`note${round}`} placeholder="Needed only when the figure above is not zero" defaultValue={note} onChange={field(setNote)} />
       <Inline>
         <LoadingButton appearance="primary" isLoading={busy} isDisabled={!id.trim() || !profile} onClick={create}>Create batch</LoadingButton>
       </Inline>
@@ -43,7 +45,6 @@ export const Hub = () => {
   const names = Object.fromEntries(view.profiles.map((p) => [p.id, p.name]));
   return (
     <Stack space="space.300">
-      <Heading size="large">Cold Tab</Heading>
       <Text>Every batch keeps one running tab of warm time. Each incident is subtracted from the same budget.</Text>
       <ErrorNote error={error} />
       <Tabs id="coldtab-hub">

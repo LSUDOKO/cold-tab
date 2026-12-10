@@ -4,7 +4,7 @@ A release desk for temperature-sensitive medicine, built inside Jira.
 
 Cold Tab keeps a running tab of how long each batch of medicine has been too warm. It then tells the quality team whether the batch can still be used: release, hold for review, or reject. The numbers behind every answer are shown.
 
-**Status: phases 0 to 3 of the [build plan](plan/05-build-plan.md) are built and tested. The app has not yet been deployed to a Jira site.** See [Status](#status).
+**Status: phases 0 to 3 of the [build plan](plan/05-build-plan.md) are built, deployed to a Forge development environment and checked on a Jira development site.** See [Status](#status).
 
 Built for [Atlassian Codegeist 2026](https://codegeist2026.devpost.com/) ("Build with context. Ship with confidence."), in the Apps for Specialized Industries category.
 
@@ -34,10 +34,10 @@ Checked one at a time, every incident is under the 12-hour limit and the batch g
 
 | Phase | What it covers | Built | How it was checked |
 | --- | --- | --- | --- |
-| 0. Setup | Forge project, manifest, CI | Yes | The manifest passes Forge's validator. Deploying needs a team member's Atlassian login |
+| 0. Setup | Forge project, manifest, CI | Yes | Registered, deployed and installed. Forge reports the app as eligible for Runs on Atlassian |
 | 1. Engine | File reading, excursions, mean kinetic temperature, batch tab, verdict rules | Yes | Automated tests cover every value and edge case in the [engine spec](plan/04-engine-spec.md) |
-| 2. Main loop in Jira | Storage, attachment trigger, ticket panel, sign-off, issue properties, sample data | Yes | App logic is tested against an in-memory Jira. Screens and Jira calls have not run on a live site |
-| 3. Custody | Handover times, custody split, feed with a shared secret, EPCIS mapping | Yes | Same as phase 2 |
+| 2. Main loop in Jira | Storage, attachment trigger, ticket panel, sign-off, issue properties, sample data | Yes | Automated tests, and checked on a live site: sample data, the trigger, the panel, sign-off and JQL |
+| 3. Custody | Handover times, custody split, feed with a shared secret, EPCIS mapping | Yes | Automated tests. On a live site: the custody split and the feed's refusal of a bad secret. An accepted feed call has not been run there yet |
 | 4 to 8 | Reports, portal, Rovo, Teamwork Graph, looking-ahead features, submission | No | |
 
 Where the build differs from the plan:
@@ -56,7 +56,7 @@ npm install
 npm run check      # tests and manifest validation; no login needed
 ```
 
-To deploy and to check the app on a Jira site, follow [`docs/setup.md`](docs/setup.md).
+To deploy, and to see what was checked on a live site, read [`docs/setup.md`](docs/setup.md).
 
 ## What is in this repository
 

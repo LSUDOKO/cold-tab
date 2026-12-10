@@ -29,10 +29,18 @@ const NUMBER_FIELDS = [
 
 const Profiles = ({ view, busy, act }) => {
   const [form, setForm] = useState(BLANK);
-  const set = (key) => (event) => setForm({ ...form, [key]: event.target.value });
+  const [round, setRound] = useState(0); // changes when another profile is loaded, so the fields are redrawn
+  const load = (next) => {
+    setForm(next);
+    setRound((n) => n + 1);
+  };
+  const set = (key) => (event) => {
+    const { value } = event.target;
+    setForm((now) => ({ ...now, [key]: value }));
+  };
   const save = async () => {
     const { kind, title, url, ...rest } = form;
-    if (await act('saveProfile', { ...rest, source: { kind, title, url } })) setForm(BLANK);
+    if (await act('saveProfile', { ...rest, source: { kind, title, url } })) load(BLANK);
   };
   const options = [{ label: 'New profile', value: '' }, ...view.profiles.map((p) => ({ label: `${p.name} (version ${p.version})`, value: p.id }))];
   return (
@@ -40,22 +48,22 @@ const Profiles = ({ view, busy, act }) => {
       <Heading size="medium">Product profiles</Heading>
       <Text>The limits decide every verdict. Take each number from the product's own stability data and link the document. Saving raises the version, and each verdict records the version it used.</Text>
       <Label labelFor="profile-pick">Profile to edit</Label>
-      <Select inputId="profile-pick" options={options} placeholder="New profile" onChange={(option) => setForm(option?.value ? toForm(view.profiles.find((p) => p.id === option.value)) : BLANK)} />
+      <Select inputId="profile-pick" options={options} placeholder="New profile" onChange={(option) => load(option?.value ? toForm(view.profiles.find((p) => p.id === option.value)) : BLANK)} />
       <Label labelFor="profile-name">Product name</Label>
-      <Textfield id="profile-name" value={form.name} onChange={set('name')} isDisabled={Boolean(form.id)} />
+      <Textfield key={`name${round}`} id="profile-name" defaultValue={form.name} onChange={set('name')} isDisabled={Boolean(form.id)} />
       {NUMBER_FIELDS.map(([key, label]) => (
         <Stack key={key} space="space.050">
           <Label labelFor={`profile-${key}`}>{label}</Label>
-          <Textfield id={`profile-${key}`} value={form[key]} onChange={set(key)} />
+          <Textfield key={`${key}${round}`} id={`profile-${key}`} defaultValue={form[key]} onChange={set(key)} />
         </Stack>
       ))}
-      <Checkbox label="Freeze-sensitive: any reading below the freeze limit rejects the batch" isChecked={form.freezeSensitive} onChange={(event) => setForm({ ...form, freezeSensitive: event.target.checked })} />
+      <Checkbox label="Freeze-sensitive: any reading below the freeze limit rejects the batch" isChecked={form.freezeSensitive} onChange={(event) => { const { checked } = event.target; setForm((now) => ({ ...now, freezeSensitive: checked })); }} />
       <Label labelFor="profile-kind">Where the limits come from</Label>
-      <Select inputId="profile-kind" options={KINDS} value={KINDS.find((k) => k.value === form.kind)} onChange={(option) => setForm({ ...form, kind: option?.value ?? 'real' })} />
+      <Select inputId="profile-kind" options={KINDS} value={KINDS.find((k) => k.value === form.kind)} onChange={(option) => setForm((now) => ({ ...now, kind: option?.value ?? 'real' }))} />
       <Label labelFor="profile-title">Source document title</Label>
-      <Textfield id="profile-title" value={form.title} onChange={set('title')} />
+      <Textfield key={`title${round}`} id="profile-title" defaultValue={form.title} onChange={set('title')} />
       <Label labelFor="profile-url">Link to the source (https)</Label>
-      <Textfield id="profile-url" value={form.url} onChange={set('url')} />
+      <Textfield key={`url${round}`} id="profile-url" defaultValue={form.url} onChange={set('url')} />
       <Inline>
         <LoadingButton appearance="primary" isLoading={busy} isDisabled={!form.name.trim()} onClick={save}>{form.id ? 'Save new version' : 'Create profile'}</LoadingButton>
       </Inline>
@@ -119,7 +127,6 @@ export const Admin = () => {
   if (!view) return error ? <ErrorNote error={error} /> : <Spinner label="Loading Cold Tab settings" />;
   return (
     <Stack space="space.400">
-      <Heading size="large">Cold Tab settings</Heading>
       <ErrorNote error={error} />
       <Samples view={view} busy={busy} act={act} />
       <Profiles view={view} busy={busy} act={act} />
