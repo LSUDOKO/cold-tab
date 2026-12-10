@@ -9,6 +9,8 @@
   },
   "scripts": {
     "test": "node --test \"test/*.test.mjs\"",
+    "validate": "node scripts/validate-manifest.cjs",
+    "check": "npm test && npm run validate",
     "lint": "forge lint",
     "deploy": "forge deploy"
   },

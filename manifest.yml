@@ -1,0 +1,116 @@
+modules:
+  jira:issuePanel:
+    - key: coldtab-panel
+      resource: main
+      resolver:
+        function: panel-resolver
+      render: native
+      title: Cold Tab
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  jira:globalPage:
+    - key: coldtab-hub
+      resource: main
+      resolver:
+        function: hub-resolver
+      render: native
+      title: Cold Tab
+  jira:adminPage:
+    - key: coldtab-admin
+      resource: main
+      resolver:
+        function: admin-resolver
+      render: native
+      title: Cold Tab settings
+  jira:workflowValidator:
+    - key: coldtab-release-needs-signoff
+      name: Cold Tab release sign-off
+      description: Blocks the transition until the release decision has been signed off in the Cold Tab panel.
+      expression: "issue.properties['coldtab']?.decision == 'released'"
+      errorMessage: "Cold Tab: this batch has no signed release decision. Open the Cold Tab panel and sign off first."
+      projectTypes:
+        - company-managed
+        - team-managed
+  jira:entityProperty:
+    - key: coldtab-issue-index
+      entityType: issue
+      propertyKey: coldtab
+      values:
+        - path: batch
+          type: string
+          searchAlias: coldTabBatch
+        - path: verdict
+          type: string
+          searchAlias: coldTabVerdict
+        - path: state
+          type: string
+          searchAlias: coldTabState
+        - path: balanceMinutes
+          type: number
+          searchAlias: coldTabMinutesLeft
+  trigger:
+    - key: coldtab-attachment-added
+      function: on-issue-updated
+      events:
+        - avi:jira:updated:issue
+      filter:
+        ignoreSelf: true
+  webtrigger:
+    - key: coldtab-feed
+      function: feed
+      urlFormat: v2
+      response:
+        type: static
+        outputs:
+          - key: accepted
+            statusCode: 200
+            contentType: application/json
+            body: '{"status":"accepted"}'
+          - key: in-range
+            statusCode: 200
+            contentType: application/json
+            body: '{"status":"in-range","detail":"No excursion found. Nothing was added to the tab."}'
+          - key: unauthorized
+            statusCode: 401
+            contentType: application/json
+            body: '{"error":"unauthorized"}'
+          - key: bad-request
+            statusCode: 400
+            contentType: application/json
+            body: '{"error":"bad-request","detail":"See the feed contract in docs/feed.md."}'
+          - key: unknown-batch
+            statusCode: 404
+            contentType: application/json
+            body: '{"error":"unknown-batch","detail":"Create the batch in Cold Tab first."}'
+          - key: not-configured
+            statusCode: 409
+            contentType: application/json
+            body: '{"error":"not-configured","detail":"Choose a project for feed tickets in Cold Tab settings, or send issueKey."}'
+          - key: error
+            statusCode: 500
+            contentType: application/json
+            body: '{"error":"internal"}'
+  function:
+    - key: panel-resolver
+      handler: index.panel
+    - key: hub-resolver
+      handler: index.hub
+    - key: admin-resolver
+      handler: index.admin
+    - key: on-issue-updated
+      handler: index.onIssueUpdated
+    - key: feed
+      handler: index.feed
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - storage:app
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
