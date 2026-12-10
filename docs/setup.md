@@ -17,7 +17,10 @@ npx forge site provision        # only if you have no development site yet
 npx forge register cold-tab     # writes a real app id into manifest.yml
 npx forge deploy
 npx forge install --product jira --site <your-site>.atlassian.net
+npx forge install --product confluence --site <your-site>.atlassian.net   # optional: needed for decision report pages
 ```
+
+Then, in Cold Tab settings, choose the Confluence space in which report pages are saved.
 
 `forge register` replaces the placeholder `app.id` in `manifest.yml`. Commit that change once, so the whole team deploys the same app.
 
@@ -54,6 +57,7 @@ Checked on 11 December 2026 on a Jira development site, with the app deployed to
 | Sign-off with a reason shows "Released" with the approver's name and writes the property | Pass |
 | JQL on `coldTabVerdict`, `coldTabBatch` and `coldTabMinutesLeft` finds the tickets | Pass |
 | The feed refuses a call with no secret, a wrong secret, or the wrong method (401), and stores nothing | Pass |
+| A signed decision saves a report page in Confluence, links it on the ticket, and the re-run check reports the same verdict | Pass |
 | The feed accepts a call with the right secret and opens a ticket | Not yet run on the site; covered by automated tests |
 | A file in Fahrenheit, and the same file on a second ticket | Not yet run on the site; covered by automated tests |
 | The handover-time editor | Not yet run on the site; covered by automated tests |

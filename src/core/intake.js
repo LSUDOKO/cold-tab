@@ -1,6 +1,9 @@
 // Intake and ticket logic: turns a logger file into a tab entry and keeps the ticket in step.
 import { assess, EngineError, fmtMinutes, normalizeReadings, parseLoggerCsv, parseTime, splitByLegs, unionIntervals } from '../engine/index.js';
-import { entriesOf, keys, listValues, packReadings, requireId, unpackReadings, UserError } from './store.js';
+import { ensureReport, recalculate } from './report.js';
+import { entriesOf, keys, listValues, NOTICE, packReadings, requireId, unpackReadings, UserError } from './store.js';
+
+export { NOTICE };
 
 export const MAX_FILE_BYTES = 1024 * 1024;
 // ponytail: one stored value per logger file (240 KiB limit). Split by day when real files exceed this.
@@ -8,7 +11,6 @@ export const MAX_READINGS = 5000;
 const MAX_LEGS = 20;
 const CHART_POINTS = 300;
 const MIN_REASON = 10;
-export const NOTICE = 'Decision support only. A qualified person makes the release decision.';
 
 const legsToMs = (legs = []) =>
   legs.map((l) => ({ name: l.name, custodian: l.custodian, start: parseTime(l.start), end: parseTime(l.end) }));
@@ -61,14 +63,14 @@ export async function assessFile(io, { issue, ticket, source, filename, attachme
   const { duplicate, ...assessment } = result;
   const entry = {
     ...assessment, batchId: batch.id, issueId: issue.id, ticketKey: issue.key, shipmentId: ticket.shipmentId,
-    source, filename, attachmentId, appliedAt: io.now(), profile,
+    source, filename, attachmentId, appliedAt: io.now(), profile, observed: observed ?? null,
   };
   await io.kv.set(keys.readings(batch.id, entry.fileHash), packReadings(parsed.readings));
   await io.kv.set(entryKey, entry);
   return { duplicate: false, entry };
 }
 
-const latestFor = (entries, issueId) => entries.filter((e) => e.issueId === issueId).at(-1) ?? null;
+export const latestFor = (entries, issueId) => entries.filter((e) => e.issueId === issueId).at(-1) ?? null;
 
 async function publish(io, ticket, latest) {
   const property = { batch: ticket.batchId, state: stateOf(ticket, latest), decision: ticket.signoff?.decision ?? null, approver: ticket.signoff?.by ?? null };
@@ -94,6 +96,7 @@ async function record(io, ticket, entry) {
   await saveTicket(io, ticket);
   await publish(io, ticket, entry);
   await io.jira.comment(ticket.issueKey, verdictComment(entry));
+  await ensureReport(io, ticket, entry); // only a release closed by rule has a decision to report here
 }
 
 /** Assesses data that did not arrive as an attachment (a feed or sample data) and records it on the ticket. */
@@ -221,6 +224,29 @@ export async function signOff(io, issue, accountId, { decision, reason }) {
   await publish(io, ticket, latest);
   await io.jira.comment(issue.key, `Cold Tab sign-off: ${decision.toUpperCase()}${override ? ` (overrides the ${latest.verdict.outcome} recommendation)` : ''}. Reason: ${ticket.signoff.reason}`);
   await io.jira.transitionTo(issue.key, TRANSITION[decision]);
+  await ensureReport(io, ticket, latest);
+}
+
+const latestOf = async (io, issue) => {
+  const ticket = await getTicket(io, issue);
+  const latest = ticket.batchId ? latestFor(await entriesOf(io.kv, ticket.batchId), issue.id) : null;
+  if (!latest) throw new UserError('There is no assessed logger file on this ticket yet.');
+  return { ticket, latest };
+};
+
+/** Re-runs the stored inputs and keeps the result on the ticket. Changes no number. */
+export async function recalculateTicket(io, issue) {
+  const { ticket, latest } = await latestOf(io, issue);
+  ticket.recalc = { ...(await recalculate(io, latest)), fileHash: latest.fileHash };
+  await saveTicket(io, ticket);
+  return ticket.recalc;
+}
+
+/** Writes the report again, for when Confluence was not ready at sign-off. */
+export async function publishReport(io, issue) {
+  const { ticket, latest } = await latestOf(io, issue);
+  if (!ticket.signoff) throw new UserError('Sign off the decision first; the report records it.');
+  return ensureReport(io, ticket, latest, { force: true });
 }
 
 function chartOf(readings, profile) {
@@ -253,6 +279,8 @@ export async function panelView(io, issue) {
   return {
     linked: true, notice: NOTICE, state: stateOf(ticket, latest),
     ticket: { issueKey: ticket.issueKey, batchId: ticket.batchId, shipmentId: ticket.shipmentId, signoff: ticket.signoff, errors: ticket.errors.slice(-5) },
+    report: ticket.signoff && ticket.report?.decisionAt === ticket.signoff.at ? ticket.report : null,
+    recalc: latest && ticket.recalc?.fileHash === latest.fileHash ? ticket.recalc : null,
     batch: { id: batch.id, priorMinutes: batch.priorMinutes ?? 0, priorNote: batch.priorNote ?? '' },
     profile: { name: profile.name, lowC: profile.lowC, highC: profile.highC, version: profile.version, source: profile.source },
     tab: tabOf(batch, entries),

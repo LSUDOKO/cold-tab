@@ -68,7 +68,18 @@ export async function adminView(io) {
     settings,
     feedUrl: await io.feedUrl(),
     hasSecret: Boolean(await io.kv.getSecret(keys.feedSecret)),
+    // null means the app is not connected to Confluence on this site (or Confluence refused the call).
+    spaces: await io.confluence.listSpaces().catch(() => null),
   };
+}
+
+/** Chooses the Confluence space in which decision reports are saved. */
+export async function saveReportSpace(io, spaceId) {
+  const space = (await io.confluence.listSpaces()).find((s) => s.id === String(spaceId));
+  if (!space) throw new UserError('Choose a Confluence space from the list.');
+  const settings = { ...(await io.kv.get(keys.settings)), reportSpaceId: space.id, reportSpaceKey: space.key, reportSpaceName: space.name };
+  await io.kv.set(keys.settings, settings);
+  return settings;
 }
 
 /** Makes a new feed secret and returns it once. Only its presence is ever shown again. */

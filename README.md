@@ -38,7 +38,8 @@ Checked one at a time, every incident is under the 12-hour limit and the batch g
 | 1. Engine | File reading, excursions, mean kinetic temperature, batch tab, verdict rules | Yes | Automated tests cover every value and edge case in the [engine spec](plan/04-engine-spec.md) |
 | 2. Main loop in Jira | Storage, attachment trigger, ticket panel, sign-off, issue properties, sample data | Yes | Automated tests, and checked on a live site: sample data, the trigger, the panel, sign-off and JQL |
 | 3. Custody | Handover times, custody split, feed with a shared secret, EPCIS mapping | Yes | Automated tests. On a live site: the custody split and the feed's refusal of a bad secret. An accepted feed call has not been run there yet |
-| 4 to 8 | Reports, portal, Rovo, Teamwork Graph, looking-ahead features, submission | No | |
+| 4. Report and portal | Confluence page per signed decision, re-run check | Report: yes. Portal: no | Automated tests, and checked on a live site |
+| 5 to 8 | Rovo, Teamwork Graph, looking-ahead features, submission | No | |
 
 Where the build differs from the plan:
 
@@ -63,7 +64,7 @@ To deploy, and to see what was checked on a live site, read [`docs/setup.md`](do
 | Path | What it holds |
 | --- | --- |
 | [`src/engine/`](src/engine/) | The calculation: fixed arithmetic, no AI, no I/O |
-| [`src/core/`](src/core/) | App logic: intake, batch tab, sign-off, custody, feed, sample data |
+| [`src/core/`](src/core/) | App logic: intake, batch tab, sign-off, custody, feed, decision report, sample data |
 | [`src/frontend/`](src/frontend/) | The ticket panel, the overview page and the admin page |
 | [`manifest.yml`](manifest.yml) | Forge modules, permissions and the feed's fixed answers |
 | [`test/`](test/) | Automated tests |

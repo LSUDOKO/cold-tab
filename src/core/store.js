@@ -8,6 +8,8 @@ export class UserError extends Error {
   }
 }
 
+export const NOTICE = 'Decision support only. A qualified person makes the release decision.';
+
 /** Ids appear inside storage keys, so they are limited to these characters. */
 export const ID_PATTERN = /^[A-Za-z0-9._-]{1,80}$/;
 
