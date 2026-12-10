@@ -95,9 +95,94 @@ modules:
             statusCode: 500
             contentType: application/json
             body: '{"error":"internal"}'
+  action:
+    - key: assess-excursion
+      name: Assess excursion
+      function: tool-assess-excursion
+      actionVerb: GET
+      description: >
+        Get the stored Cold Tab assessment of one deviation ticket: the recommendation and the rule behind it,
+        the warm time the logger file added, the time left on the batch tab, each excursion, who had the goods,
+        and any recorded decision. Read-only.
+      inputs:
+        issueKey:
+          title: Ticket key
+          type: string
+          required: true
+          description: "The key of the deviation ticket, for example COLD-2"
+    - key: get-lot-budget
+      name: Get batch warm-time budget
+      function: tool-lot-budget
+      actionVerb: GET
+      description: >
+        Get the warm-time tab of one batch of cold-chain medicine: its budget, the time used, the time left,
+        and every logger file counted on it. Read-only.
+      inputs:
+        batchId:
+          title: Batch id
+          type: string
+          required: true
+          description: "The batch or lot id, for example SAMPLE-LOT-B"
+    - key: lane-risk
+      name: Get route incident history
+      function: tool-lane-risk
+      actionVerb: GET
+      description: >
+        Get how many temperature incidents each transport route has had, the warm time they added and which
+        custodian held the goods, counted from files Cold Tab has assessed. A record of what happened, not a
+        forecast. Read-only.
+      inputs:
+        origin:
+          title: Origin
+          type: string
+          required: false
+          description: "Part of the origin name. Leave empty for every origin"
+        destination:
+          title: Destination
+          type: string
+          required: false
+          description: "Part of the destination name. Leave empty for every destination"
+  rovo:agent:
+    - key: excursion-analyst
+      name: Excursion Analyst
+      description: Explains Cold Tab results for cold-chain batches and drafts impact assessments from them. It quotes stored numbers and never decides.
+      prompt: resource:agent-prompts;excursion-analyst.txt
+      conversationStarters:
+        - Explain the excursion on this ticket
+        - Draft an impact assessment for COLD-2
+        - How much warm time is left on batch SAMPLE-LOT-B?
+        - Which routes have had repeat incidents?
+      actions:
+        - assess-excursion
+        - get-lot-budget
+        - lane-risk
+      skills:
+        - assess-cold-chain-excursion
+  rovo:skill:
+    - key: assess-cold-chain-excursion
+      source:
+        dir: skills/assess-cold-chain-excursion
+      dependencies:
+        tools:
+          - assess-excursion
+          - get-lot-budget
+          - lane-risk
+  rovo:mcp:
+    - key: coldtab-mcp
+      name: Cold Tab
+      tools:
+        - assess-excursion
+        - get-lot-budget
+        - lane-risk
   function:
     - key: panel-resolver
       handler: index.panel
+    - key: tool-assess-excursion
+      handler: index.assessExcursionTool
+    - key: tool-lot-budget
+      handler: index.lotBudgetTool
+    - key: tool-lane-risk
+      handler: index.laneRiskTool
     - key: hub-resolver
       handler: index.hub
     - key: admin-resolver
@@ -109,6 +194,8 @@ modules:
 resources:
   - key: main
     path: src/frontend/index.jsx
+  - key: agent-prompts
+    path: prompts
 permissions:
   scopes:
     - read:jira-work
@@ -123,6 +210,14 @@ app:
     architecture: arm64
   id: ari:cloud:ecosystem::app/7ee0466e-850d-4dc5-95d4-ecb37be1cc23
   # Jira is where the app lives. Confluence is optional: without it decisions are recorded, but no page is saved.
+  rovo:
+    tag: coldtab
+    description: Warm-time tab and release, hold or reject advice for cold-chain medicine batches.
+    keywords:
+      - cold chain
+      - excursion
+      - batch
+      - temperature
   compatibility:
     jira:
       required: true
