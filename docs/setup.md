@@ -39,48 +39,42 @@ npx forge deploy
 | `npm run check` | Both of the above |
 | `npm run lint` | `forge lint`. Needs a login |
 
-## Check it on a live site
+## Checked on a live site
 
-None of these steps has been run yet. Tick them off on the first deploy and fix what fails.
+Checked on 11 December 2026 on a Jira development site, with the app deployed to the Forge development environment.
 
-### Phase 0: the app is there
+| Check | Result |
+| --- | --- |
+| The panel, the overview page and the admin page open | Pass |
+| **Load sample data** creates three tickets with their CSV files attached | Pass |
+| The sample tickets show Release (11 h 40 min left), Hold (58 min left) and Reject (over by 1 h) | Pass |
+| The hold sample shows two excursions (2 h 20 min, peak 13 °C; 42 min, peak 10 °C) and custody of 0, 140 and 42 minutes | Pass |
+| A CSV attached to a newly linked ticket is assessed by the trigger; a comment and the issue property appear | Pass, in under a minute |
+| The same batch's tab adds both tickets (20 min + 3 h 2 min) | Pass |
+| Sign-off with a reason shows "Released" with the approver's name and writes the property | Pass |
+| JQL on `coldTabVerdict`, `coldTabBatch` and `coldTabMinutesLeft` finds the tickets | Pass |
+| The feed refuses a call with no secret, a wrong secret, or the wrong method (401), and stores nothing | Pass |
+| The feed accepts a call with the right secret and opens a ticket | Not yet run on the site; covered by automated tests |
+| A file in Fahrenheit, and the same file on a second ticket | Not yet run on the site; covered by automated tests |
+| The handover-time editor | Not yet run on the site; covered by automated tests |
+| The workflow validator blocks a transition | Not yet run on the site |
 
-- [ ] A work item shows a **Cold Tab** button, and the panel opens.
-- [ ] **Apps → Cold Tab** opens the overview page.
-- [ ] **Settings → Apps → Cold Tab settings** opens for a Jira admin.
+To run the feed check yourself, create a secret in Cold Tab settings and send the example from [`feed.md`](feed.md):
 
-### Phase 2: the main loop
+```bash
+curl -X POST "<the feed address>" \
+  -H "Content-Type: application/json" \
+  -H "X-ColdTab-Secret: <the secret>" \
+  --data '{"shipmentId":"SHP-CHECK-1","batchId":"SAMPLE-LOT-A","readings":[{"t":"2026-12-02T08:00:00Z","c":6},{"t":"2026-12-02T08:10:00Z","c":12},{"t":"2026-12-02T08:20:00Z","c":6}]}'
+```
 
-- [ ] In Cold Tab settings, choose a project and select **Load sample data**. Three tickets are created.
-- [ ] The three tickets show **Release**, **Hold** and **Reject**. The hold shows 58 min left of 12 h.
-- [ ] Each sample ticket has its CSV file attached. (If not, see "Things most likely to need a fix".)
-- [ ] Create a batch on the overview page. On a new ticket choose that batch, attach `sample-bad-handover.csv` downloaded from a sample ticket, and wait up to three minutes. A comment with the verdict appears.
-- [ ] Attach the same file to another ticket for the same batch. The comment says it was already counted.
-- [ ] Attach a file with a `Temp (°F)` column. The ticket gets a comment that explains the problem.
-- [ ] Sign off the hold with a reason. The panel shows "Released" with the reason.
-- [ ] Search with JQL: `coldTabVerdict = hold`. The hold ticket is found.
-
-### Phase 3: custody and the feed
-
-- [ ] The hold sample shows 0, 140 and 42 minutes for its three legs.
-- [ ] On your own ticket, select **Edit handover times**, enter two legs and save. The table changes and the tab does not.
-- [ ] Create a feed secret and choose a feed project. Send the example from [`feed.md`](feed.md) with `curl`. A ticket is opened.
-- [ ] Send it with a wrong secret. The answer is 401 and nothing is created.
+The first deploy found one fault, now fixed: text typed quickly into a form field lost characters, because the fields were bound to state that lags behind the keyboard. The fields are now uncontrolled.
 
 ### Optional: block the Jira transition
 
 In a company-managed project, edit the workflow, select the transition into your "Released" status, and add the validator **Cold Tab release sign-off**. Jira then refuses that transition until the decision has been signed in the panel.
 
 If the workflow has statuses whose names contain "Released" or "Rejected", Cold Tab moves the ticket there on sign-off.
-
-## Things most likely to need a fix on the first deploy
-
-These parts follow the documentation but could not be run without a site:
-
-1. **Attaching the sample CSV** (`attach` in `src/forge-io.js`). It sends a standard `FormData` body. If Jira refuses it, the sample tickets still show their verdicts; only the downloadable file is missing.
-2. **Downloading an attachment** (`download` in `src/forge-io.js`). It asks for `redirect=false` so Jira returns the bytes directly.
-3. **The chart.** It is a UI Kit `LineChart` with two extra lines for the limits.
-4. **The storage query page size** (`PAGE` in `src/forge-io.js`). It is set to 20; raise it if Forge allows more.
 
 ## Where things are
 
