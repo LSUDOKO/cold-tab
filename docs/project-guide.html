@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cold Tab project guide</title>
+<meta name="claude:search" content="A plain-language guide to Cold Tab, a Jira app that keeps a running tab of how long each batch of medicine has been too warm and gives a release, hold or reject verdict. It explains the problem, every feature and the architecture with hand-drawn diagrams, and includes a small ledger example the reader can change with sliders. Also called a cold chain stability budget ledger or temperature excursion release desk.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* layout: one reading column; figures and tables take the full 940px measure */
+  --bg: #f3f6f8;
+  --surface: #ffffff;
+  --ink: #13222c;
+  --muted: #566773;
+  --line: #d3dce2;
+  --accent: #0a6a8a;
+  --cold-wash: #dcedf3;
+  --ok: #1a7a4c;
+  --ok-wash: #dcf0e5;
+  --warn: #a36100;
+  --warn-wash: #fbecd0;
+  --bad: #b0352b;
+  --bad-wash: #f8dcd8;
+  --font-display: "Bricolage Grotesque", "IBM Plex Sans", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --font-hand: "Patrick Hand", "Segoe Print", "Comic Sans MS", cursive;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e181f;
+    --surface: #16242d;
+    --ink: #e4edf2;
+    --muted: #96a8b4;
+    --line: #2b3d49;
+    --accent: #62c4e2;
+    --cold-wash: #173746;
+    --ok: #62cf98;
+    --ok-wash: #153a2a;
+    --warn: #efb458;
+    --warn-wash: #40300f;
+    --bad: #f08a80;
+    --bad-wash: #47201c;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e181f;
+  --surface: #16242d;
+  --ink: #e4edf2;
+  --muted: #96a8b4;
+  --line: #2b3d49;
+  --accent: #62c4e2;
+  --cold-wash: #173746;
+  --ok: #62cf98;
+  --ok-wash: #153a2a;
+  --warn: #efb458;
+  --warn-wash: #40300f;
+  --bad: #f08a80;
+  --bad-wash: #47201c;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.6;
+}
+.wrap { max-width: 980px; margin: 0 auto; padding: 40px 20px 80px; }
+p, ul, ol, dl, h1, h2, h3, .lede { max-width: 68ch; }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.4rem, 6vw, 3.4rem); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 1.7rem; font-weight: 650; margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 1.15rem; font-weight: 600; margin-top: 32px; }
+p { margin: 14px 0 0; }
+ul, ol { margin: 14px 0 0; padding-left: 22px; }
+li + li { margin-top: 6px; }
+a { color: var(--accent); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+code { font-family: var(--font-mono); font-size: 0.86em; background: var(--cold-wash); padding: 1px 5px; border-radius: 4px; }
+strong { font-weight: 600; }
+
+.eyebrow { font-size: 0.82rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin: 0 0 10px; }
+.lede { font-size: 1.25rem; line-height: 1.5; margin-top: 16px; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin: 28px 0 0; padding: 0; list-style: none; max-width: none; }
+.facts li { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.facts b { display: block; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+
+.toc { margin-top: 32px; padding: 16px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.toc b { font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.toc ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 4px 24px; margin: 8px 0 0; padding-left: 22px; max-width: none; }
+.toc li { margin: 0; }
+
+/* figures */
+.fig { margin: 26px 0 0; }
+.fig .scroll { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+.fig svg { display: block; width: 100%; min-width: 760px; height: auto; color: var(--ink); }
+.fig figcaption { font-size: 0.92rem; color: var(--muted); margin-top: 10px; max-width: 72ch; }
+.fig figcaption b { color: var(--ink); font-weight: 600; }
+.dg text { font-family: var(--font-hand); font-size: 16px; fill: currentColor; }
+.dg .t-l { font-size: 18px; }
+.dg .t-s { font-size: 15px; }
+.dg .t-m { fill: var(--muted); }
+.dg .t-a { fill: var(--accent); }
+.dg .t-o { fill: var(--ok); }
+.dg .t-w { fill: var(--warn); }
+.dg .t-b { fill: var(--bad); }
+.dg .s { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.dg .thin { stroke-width: 1.2; }
+.dg .dash { stroke-dasharray: 6 6; }
+.dg .f-p { fill: var(--surface); }
+.dg .f-c { fill: var(--cold-wash); }
+.dg .f-o { fill: var(--ok-wash); }
+.dg .f-w { fill: var(--warn-wash); }
+.dg .f-b { fill: var(--bad-wash); }
+.dg .ns { stroke: none; }
+.dg .curve { fill: none; stroke: var(--accent); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* tables */
+.tbl { overflow-x: auto; margin-top: 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.95rem; }
+th, td { text-align: left; vertical-align: top; padding: 11px 14px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+td:first-child { font-weight: 600; white-space: nowrap; }
+td.eg { color: var(--muted); }
+.num { font-variant-numeric: tabular-nums; }
+
+/* chips */
+.chip { display: inline-block; font-size: 0.82rem; font-weight: 600; padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
+.chip.release { background: var(--ok-wash); color: var(--ok); }
+.chip.hold { background: var(--warn-wash); color: var(--warn); }
+.chip.reject { background: var(--bad-wash); color: var(--bad); }
+.chip.sample { background: var(--cold-wash); color: var(--accent); }
+
+/* ledger example */
+.ledger { margin-top: 22px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+.lhead { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; justify-content: space-between; }
+.lhead p { margin: 0; }
+.lrow { display: grid; grid-template-columns: minmax(150px, 1.3fr) minmax(170px, 1.4fr) 1fr 1fr 84px; gap: 10px 18px; align-items: center; padding: 14px 0; border-top: 1px solid var(--line); }
+.lrow:first-of-type { margin-top: 14px; }
+.lwho b { display: block; }
+.lwho span, .lab { font-size: 0.85rem; color: var(--muted); display: block; }
+.lslide { display: flex; align-items: center; gap: 10px; }
+.lslide input { flex: 1; min-width: 0; accent-color: var(--accent); }
+.lslide output { width: 5ch; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.lleft b { font-variant-numeric: tabular-nums; }
+.lrow > div:last-child { text-align: right; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.tabbar { position: relative; display: flex; height: 22px; margin-top: 18px; border-radius: 6px; overflow: hidden; background: var(--bg); border: 1px solid var(--line); }
+.seg { height: 100%; border-right: 1px solid var(--surface); }
+.seg.release { background: var(--accent); }
+.seg.hold { background: var(--warn); }
+.seg.reject { background: var(--bad); }
+.limit { position: absolute; top: -1px; bottom: -1px; width: 0; border-left: 2px dashed var(--ink); }
+.barnote { font-size: 0.85rem; color: var(--muted); margin-top: 6px; }
+.lsum { margin-top: 14px; font-weight: 500; max-width: none; }
+.lfoot { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; margin-top: 14px; }
+.lfoot p { margin: 0; font-size: 0.85rem; color: var(--muted); }
+button { font: inherit; font-size: 0.9rem; font-weight: 600; color: var(--accent); background: transparent; border: 1px solid var(--accent); border-radius: 8px; padding: 6px 14px; cursor: pointer; }
+button:hover { background: var(--cold-wash); }
+
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-top: 18px; }
+.two > div { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+.two h3 { margin-top: 0; }
+.two ul { margin-top: 10px; }
+
+dl { margin: 16px 0 0; display: grid; grid-template-columns: minmax(150px, max-content) 1fr; gap: 8px 20px; max-width: 80ch; }
+dt { font-weight: 600; }
+dd { margin: 0; }
+
+@media (max-width: 720px) {
+  body { font-size: 16px; }
+  .lrow { grid-template-columns: 1fr 1fr; }
+  .lwho, .lslide { grid-column: 1 / -1; }
+  dl { grid-template-columns: 1fr; gap: 2px 0; }
+  dd { margin-bottom: 10px; }
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+<header>
+  <p class="eyebrow">Project guide · Atlassian Codegeist 2026</p>
+  <h1>Cold Tab</h1>
+  <p class="lede">Cold Tab keeps a running tab of how long each batch of medicine has been too warm. It then tells the quality team whether the batch can still be used. It lives inside Jira, where that team already handles its tickets.</p>
+  <ul class="facts">
+    <li><b>Who it is for</b>Quality and logistics teams at medicine distributors, and the pharmacy or clinic that receives the goods.</li>
+    <li><b>Where it runs</b>On Atlassian Forge, using Jira, Jira Service Management, Confluence and Rovo.</li>
+    <li><b>What it decides</b>Release, hold for review, or reject. The numbers behind the answer are always shown.</li>
+  </ul>
+  <nav class="toc" aria-label="Contents">
+    <b>Contents</b>
+    <ol>
+      <li><a href="#problem">The problem</a></li>
+      <li><a href="#example">The idea, with an example you can change</a></li>
+      <li><a href="#steps">What happens, step by step</a></li>
+      <li><a href="#architecture">The architecture</a></li>
+      <li><a href="#parts">Every part, explained</a></li>
+      <li><a href="#custody">Who caused the warm minutes</a></li>
+      <li><a href="#ai">What AI does and does not do</a></li>
+      <li><a href="#platform">How it uses Atlassian</a></li>
+      <li><a href="#data">Where data is kept</a></li>
+      <li><a href="#limits-source">Product limits and their sources</a></li>
+      <li><a href="#cases">Three cases</a></li>
+      <li><a href="#honest">Honest notes</a></li>
+      <li><a href="#words">Words used here</a></li>
+    </ol>
+  </nav>
+</header>
+
+<section id="problem">
+  <h2>1. The problem</h2>
+  <p>Many medicines and vaccines must stay between 2 °C and 8 °C. Each product can survive only a limited amount of warm time over its whole life. The industry calls this the <strong>stability budget</strong>.</p>
+  <p>A batch passes through many hands: a warehouse, a truck, an airport, another truck, a clinic. Something small goes wrong at several of those stops. Each time, someone looks at that one incident, compares it with the limit and says it is fine. Nobody adds the incidents together.</p>
+  <p>This causes two kinds of harm. Good batches are thrown away because no one can prove they are still safe. Spoiled batches are used because every single check passed.</p>
+
+  <figure class="fig">
+    <div class="scroll">
+      <svg class="dg" viewBox="0 0 960 320" role="img" aria-label="Left: four warm incidents are each checked alone, all pass, and the batch is released although it was warm for 13 hours. Right: the same incidents on one running tab use up the 12 hour budget and the batch is rejected.">
+        <defs>
+          <marker id="a1" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1,1 L10,6 L1,11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+          <filter id="r1" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G"/></filter>
+        </defs>
+        <g filter="url(#r1)">
+          <rect class="s f-p" x="12" y="14" width="448" height="292" rx="14"/>
+          <rect class="s f-p" x="500" y="14" width="448" height="292" rx="14"/>
+          <rect class="s f-c" x="28" y="70" width="98" height="58" rx="10"/>
+          <rect class="s f-c" x="134" y="70" width="98" height="58" rx="10"/>
+          <rect class="s f-c" x="240" y="70" width="98" height="58" rx="10"/>
+          <rect class="s f-c" x="346" y="70" width="98" height="58" rx="10"/>
+          <path class="s" d="M236,160 L236,192" marker-end="url(#a1)"/>
+          <rect class="s f-o" x="126" y="198" width="220" height="46" rx="10"/>
+          <path class="s thin" d="M672,68 L672,236"/>
+          <rect class="s f-c" x="672" y="76" width="168" height="16" rx="3"/>
+          <rect class="s f-c" x="672" y="110" width="98" height="16" rx="3"/>
+          <rect class="s f-c" x="672" y="144" width="42" height="16" rx="3"/>
+          <rect class="s f-w" x="672" y="178" width="14" height="16" rx="3"/>
+          <rect class="s f-b" x="658" y="212" width="14" height="16" rx="3"/>
+          <rect class="s f-b" x="614" y="250" width="220" height="42" rx="10"/>
+        </g>
+        <text class="t-l" x="236" y="46" text-anchor="middle">Today: each incident is checked alone</text>
+        <text x="77" y="95" text-anchor="middle">Warehouse</text><text class="t-s t-m" x="77" y="116" text-anchor="middle">5 h warm</text>
+        <text x="183" y="95" text-anchor="middle">Truck</text><text class="t-s t-m" x="183" y="116" text-anchor="middle">4 h warm</text>
+        <text x="289" y="95" text-anchor="middle">Airport</text><text class="t-s t-m" x="289" y="116" text-anchor="middle">2 h warm</text>
+        <text x="395" y="95" text-anchor="middle">Clinic</text><text class="t-s t-m" x="395" y="116" text-anchor="middle">2 h warm</text>
+        <text class="t-s t-o" x="77" y="148" text-anchor="middle">passes alone</text>
+        <text class="t-s t-o" x="183" y="148" text-anchor="middle">passes alone</text>
+        <text class="t-s t-o" x="289" y="148" text-anchor="middle">passes alone</text>
+        <text class="t-s t-o" x="395" y="148" text-anchor="middle">passes alone</text>
+        <text class="t-o" x="236" y="226" text-anchor="middle">Batch released</text>
+        <text class="t-b" x="236" y="276" text-anchor="middle">It was warm for 13 h in total. Nobody added it up.</text>
+
+        <text class="t-l" x="724" y="46" text-anchor="middle">With Cold Tab: one running tab per batch</text>
+        <text x="520" y="89">Start</text><text class="t-s t-m" x="850" y="89">12 h left</text>
+        <text x="520" y="123">Warehouse</text><text class="t-s t-m" x="618" y="123">−5 h</text><text class="t-s t-m" x="780" y="123">7 h left</text>
+        <text x="520" y="157">Truck</text><text class="t-s t-m" x="618" y="157">−4 h</text><text class="t-s t-m" x="724" y="157">3 h left</text>
+        <text x="520" y="191">Airport</text><text class="t-s t-m" x="618" y="191">−2 h</text><text class="t-s t-w" x="696" y="191">1 h left</text>
+        <text x="520" y="225">Clinic</text><text class="t-s t-m" x="618" y="225">−2 h</text><text class="t-s t-b" x="684" y="225">over by 1 h</text>
+        <text class="t-b" x="724" y="277" text-anchor="middle">Batch rejected</text>
+      </svg>
+    </div>
+    <figcaption><b>Figure 1.</b> The same four incidents, judged two ways. Checked one at a time, each is under the 12-hour limit and the batch goes out. Added up on one tab, the batch ran out of budget at the clinic. The numbers are sample data.</figcaption>
+  </figure>
+</section>
+
+<section id="example">
+  <h2>2. The idea, with an example you can change</h2>
+  <p>Think of the budget as money in a bank account. Every warm hour is a withdrawal. Cold Tab keeps the account for each batch and looks at the balance before anyone decides.</p>
+  <p>Move the sliders to change how long the batch was warm at each stop. Watch the two answers: what a check of that one incident says, and what the tab says.</p>
+
+  <div class="ledger">
+    <div class="lhead">
+      <p><strong>Example vaccine</strong> · keep at 2–8 °C · budget of <span class="num">12 h</span> warm time</p>
+      <span class="chip sample">Sample data</span>
+    </div>
+
+    <div class="lrow">
+      <div class="lwho"><b>Warehouse</b><span>Door left open</span></div>
+      <label class="lslide" for="h1"><span class="sr">Hours warm at the warehouse</span><input type="range" id="h1" min="0" max="8" step="0.5" value="5"><output id="o1" for="h1">5 h</output></label>
+      <div><span class="lab">Checked alone</span><span class="chip release" id="a1c">Passes</span></div>
+      <div class="lleft"><span class="lab">On the tab</span><b id="l1">7 h left</b></div>
+      <div><span class="chip release" id="v1">Release</span></div>
+    </div>
+    <div class="lrow">
+      <div class="lwho"><b>Truck</b><span>Cooling unit failed</span></div>
+      <label class="lslide" for="h2"><span class="sr">Hours warm in the truck</span><input type="range" id="h2" min="0" max="8" step="0.5" value="4"><output id="o2" for="h2">4 h</output></label>
+      <div><span class="lab">Checked alone</span><span class="chip release" id="a2c">Passes</span></div>
+      <div class="lleft"><span class="lab">On the tab</span><b id="l2">3 h left</b></div>
+      <div><span class="chip release" id="v2">Release</span></div>
+    </div>
+    <div class="lrow">
+      <div class="lwho"><b>Airport</b><span>Waiting on the tarmac</span></div>
+      <label class="lslide" for="h3"><span class="sr">Hours warm at the airport</span><input type="range" id="h3" min="0" max="8" step="0.5" value="2"><output id="o3" for="h3">2 h</output></label>
+      <div><span class="lab">Checked alone</span><span class="chip release" id="a3c">Passes</span></div>
+      <div class="lleft"><span class="lab">On the tab</span><b id="l3">1 h left</b></div>
+      <div><span class="chip hold" id="v3">Hold</span></div>
+    </div>
+    <div class="lrow">
+      <div class="lwho"><b>Clinic</b><span>Delay at receiving</span></div>
+      <label class="lslide" for="h4"><span class="sr">Hours warm at the clinic</span><input type="range" id="h4" min="0" max="8" step="0.5" value="2"><output id="o4" for="h4">2 h</output></label>
+      <div><span class="lab">Checked alone</span><span class="chip release" id="a4c">Passes</span></div>
+      <div class="lleft"><span class="lab">On the tab</span><b id="l4">over by 1 h</b></div>
+      <div><span class="chip reject" id="v4">Reject</span></div>
+    </div>
+
+    <div class="tabbar" aria-hidden="true">
+      <span class="seg release" id="s1" style="width:38.46%"></span>
+      <span class="seg release" id="s2" style="width:30.77%"></span>
+      <span class="seg hold" id="s3" style="width:15.38%"></span>
+      <span class="seg reject" id="s4" style="width:15.38%"></span>
+      <i class="limit" id="lim" style="left:92.31%"></i>
+    </div>
+    <p class="barnote">Each block is one incident. The dashed line is where the 12-hour budget ends.</p>
+    <p class="lsum" id="sum" aria-live="polite">Total warm time is 13 h against a budget of 12 h. Checked one by one, every incident passes. On the tab, the batch is rejected at the clinic.</p>
+    <div class="lfoot">
+      <p>Example rule: release while at least a quarter of the budget is left, hold for review below that, reject when the budget is overdrawn. Real thresholds come from the product's stability data and the company's procedure.</p>
+      <button type="button" id="reset">Reset the example</button>
+    </div>
+  </div>
+</section>
+
+<section id="steps">
+  <h2>3. What happens, step by step</h2>
+  <p>Every incident follows the same six steps. A person is involved at the start and at the sign-off. The app does the rest.</p>
+
+  <figure class="fig">
+    <div class="scroll">
+      <svg class="dg" viewBox="0 0 960 186" role="img" aria-label="Six steps from left to right: a logger file arrives on a Jira ticket, the engine does the maths, the batch tab is updated, a verdict is shown, a person signs off, and a report is saved in Confluence.">
+        <defs>
+          <marker id="a2" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1,1 L10,6 L1,11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+          <filter id="r2" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G"/></filter>
+        </defs>
+        <g filter="url(#r2)">
+          <rect class="s f-p" x="8" y="56" width="130" height="64" rx="10"/>
+          <rect class="s f-c" x="172" y="56" width="130" height="64" rx="10"/>
+          <rect class="s f-c" x="336" y="56" width="130" height="64" rx="10"/>
+          <rect class="s f-c" x="500" y="56" width="130" height="64" rx="10"/>
+          <rect class="s f-p" x="664" y="56" width="130" height="64" rx="10"/>
+          <rect class="s f-p" x="828" y="56" width="124" height="64" rx="10"/>
+          <path class="s" d="M142,88 L166,88" marker-end="url(#a2)"/>
+          <path class="s" d="M306,88 L330,88" marker-end="url(#a2)"/>
+          <path class="s" d="M470,88 L494,88" marker-end="url(#a2)"/>
+          <path class="s" d="M634,88 L658,88" marker-end="url(#a2)"/>
+          <path class="s" d="M798,88 L822,88" marker-end="url(#a2)"/>
+        </g>
+        <text class="t-s t-a" x="73" y="38" text-anchor="middle">on a Jira ticket</text>
+        <text class="t-s t-a" x="237" y="38" text-anchor="middle">in the app</text>
+        <text class="t-s t-a" x="401" y="38" text-anchor="middle">in app storage</text>
+        <text class="t-s t-a" x="565" y="38" text-anchor="middle">on the Jira ticket</text>
+        <text class="t-s t-a" x="729" y="38" text-anchor="middle">in the Jira workflow</text>
+        <text class="t-s t-a" x="890" y="38" text-anchor="middle">in Confluence</text>
+
+        <text x="73" y="83" text-anchor="middle">1. Logger file</text><text x="73" y="104" text-anchor="middle">arrives</text>
+        <text x="237" y="83" text-anchor="middle">2. Engine does</text><text x="237" y="104" text-anchor="middle">the maths</text>
+        <text x="401" y="83" text-anchor="middle">3. Batch tab</text><text x="401" y="104" text-anchor="middle">is updated</text>
+        <text x="565" y="83" text-anchor="middle">4. Verdict</text><text x="565" y="104" text-anchor="middle">is shown</text>
+        <text x="729" y="83" text-anchor="middle">5. A person</text><text x="729" y="104" text-anchor="middle">signs off</text>
+        <text x="890" y="83" text-anchor="middle">6. Report</text><text x="890" y="104" text-anchor="middle">is saved</text>
+
+        <text class="t-s t-m" x="73" y="146" text-anchor="middle">temperature</text><text class="t-s t-m" x="73" y="164" text-anchor="middle">readings</text>
+        <text class="t-s t-m" x="237" y="146" text-anchor="middle">hours out</text><text class="t-s t-m" x="237" y="164" text-anchor="middle">of range</text>
+        <text class="t-s t-m" x="401" y="146" text-anchor="middle">hours left</text><text class="t-s t-m" x="401" y="164" text-anchor="middle">for the batch</text>
+        <text class="t-s t-m" x="565" y="146" text-anchor="middle">release, hold</text><text class="t-s t-m" x="565" y="164" text-anchor="middle">or reject</text>
+        <text class="t-s t-m" x="729" y="146" text-anchor="middle">a named</text><text class="t-s t-m" x="729" y="164" text-anchor="middle">approval</text>
+        <text class="t-s t-m" x="890" y="146" text-anchor="middle">a page for</text><text class="t-s t-m" x="890" y="164" text-anchor="middle">auditors</text>
+      </svg>
+    </div>
+    <figcaption><b>Figure 2.</b> The path of one incident. The line above each box says where the step happens. The line below says what comes out of it.</figcaption>
+  </figure>
+
+  <ol>
+    <li><strong>The logger file arrives.</strong> A small device in the box records the temperature every few minutes. Staff attach its file to a Jira ticket.</li>
+    <li><strong>The engine does the maths.</strong> It finds how long the batch was out of range and how hot it got.</li>
+    <li><strong>The tab is updated.</strong> The warm time is taken off the batch's remaining budget.</li>
+    <li><strong>A verdict is shown.</strong> Release, hold or reject, with every number visible on the ticket.</li>
+    <li><strong>A person signs off.</strong> The quality lead approves or overrides. The app never has the last word.</li>
+    <li><strong>A report is saved.</strong> A Confluence page records what was decided and why.</li>
+  </ol>
+</section>
+
+<section id="architecture">
+  <h2>4. The architecture</h2>
+  <p>Read the picture from top to bottom. Data comes in at the top, the app works on it in the middle, and people use the result at the bottom.</p>
+
+  <figure class="fig">
+    <div class="scroll">
+      <svg class="dg" viewBox="0 0 980 626" role="img" aria-label="Architecture. Top row: warehouse staff, the receiving pharmacy and the CargoFlow feed send data in through a Jira ticket, a service desk portal and a web trigger. Middle: the Cold Tab app on Forge runs intake, engine, custody split, batch tab and verdict, supported by storage, product profiles, route memory and a pre-ship check. Bottom: the Rovo agent, MCP tools, the Teamwork Graph, and Jira with Confluence.">
+        <defs>
+          <marker id="a3" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1,1 L10,6 L1,11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+          <filter id="r3" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="17" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G"/></filter>
+        </defs>
+        <g filter="url(#r3)">
+          <!-- sources -->
+          <rect class="s f-p" x="40" y="24" width="220" height="60" rx="10"/>
+          <rect class="s f-p" x="380" y="24" width="220" height="60" rx="10"/>
+          <rect class="s f-p" x="720" y="24" width="220" height="60" rx="10"/>
+          <path class="s" d="M150,88 L150,128" marker-end="url(#a3)"/>
+          <path class="s" d="M490,88 L490,128" marker-end="url(#a3)"/>
+          <path class="s" d="M830,88 L830,128" marker-end="url(#a3)"/>
+          <!-- entry points -->
+          <rect class="s f-p" x="40" y="134" width="220" height="60" rx="10"/>
+          <rect class="s f-p" x="380" y="134" width="220" height="60" rx="10"/>
+          <rect class="s f-p" x="720" y="134" width="220" height="60" rx="10"/>
+          <path class="s" d="M150,198 L150,232" marker-end="url(#a3)"/>
+          <path class="s" d="M490,198 L490,232" marker-end="url(#a3)"/>
+          <path class="s" d="M830,198 L830,232" marker-end="url(#a3)"/>
+          <!-- app container -->
+          <rect class="s f-c" x="16" y="238" width="948" height="262" rx="16"/>
+          <rect class="s f-p" x="36" y="280" width="156" height="60" rx="10"/>
+          <rect class="s f-p" x="222" y="280" width="156" height="60" rx="10"/>
+          <rect class="s f-p" x="408" y="280" width="156" height="60" rx="10"/>
+          <rect class="s f-p" x="594" y="280" width="156" height="60" rx="10"/>
+          <rect class="s f-p" x="780" y="280" width="156" height="60" rx="10"/>
+          <path class="s" d="M196,310 L216,310" marker-end="url(#a3)"/>
+          <path class="s" d="M382,310 L402,310" marker-end="url(#a3)"/>
+          <path class="s" d="M568,310 L588,310" marker-end="url(#a3)"/>
+          <path class="s" d="M754,310 L774,310" marker-end="url(#a3)"/>
+          <rect class="s f-p" x="36" y="410" width="156" height="60" rx="10"/>
+          <rect class="s f-p" x="222" y="410" width="156" height="60" rx="10"/>
+          <rect class="s f-p" x="408" y="410" width="156" height="60" rx="10"/>
+          <rect class="s f-p" x="594" y="410" width="156" height="60" rx="10"/>
+          <path class="s" d="M114,344 L114,404" marker-end="url(#a3)"/>
+          <path class="s" d="M300,406 L300,346" marker-end="url(#a3)"/>
+          <path class="s" d="M486,344 L486,404" marker-end="url(#a3)"/>
+          <path class="s" d="M672,344 L672,404" marker-end="url(#a3)"/>
+          <!-- bottom row -->
+          <rect class="s f-p" x="36" y="544" width="212" height="60" rx="10"/>
+          <rect class="s f-p" x="268" y="544" width="212" height="60" rx="10"/>
+          <rect class="s f-p" x="500" y="544" width="212" height="60" rx="10"/>
+          <rect class="s f-o" x="752" y="544" width="184" height="60" rx="10"/>
+          <path class="s" d="M142,540 L142,506" marker-end="url(#a3)"/>
+          <path class="s" d="M374,540 L374,506" marker-end="url(#a3)"/>
+          <path class="s" d="M606,504 L606,538" marker-end="url(#a3)"/>
+          <path class="s" d="M858,344 L858,538" marker-end="url(#a3)"/>
+        </g>
+        <!-- sources text -->
+        <text class="t-l" x="150" y="50" text-anchor="middle">Warehouse staff</text><text class="t-s t-m" x="150" y="70" text-anchor="middle">hold the logger file</text>
+        <text class="t-l" x="490" y="50" text-anchor="middle">Receiving pharmacy</text><text class="t-s t-m" x="490" y="70" text-anchor="middle">holds the logger file</text>
+        <text class="t-l" x="830" y="50" text-anchor="middle">CargoFlow</text><text class="t-s t-m" x="830" y="70" text-anchor="middle">sensor and custody feed</text>
+        <text class="t-s t-m" x="160" y="113">attach the file</text>
+        <text class="t-s t-m" x="500" y="113">upload at delivery</text>
+        <text class="t-s t-m" x="840" y="113">send readings</text>
+        <text class="t-l" x="150" y="160" text-anchor="middle">Jira ticket</text><text class="t-s t-m" x="150" y="180" text-anchor="middle">the deviation is logged here</text>
+        <text class="t-l" x="490" y="160" text-anchor="middle">Service desk portal</text><text class="t-s t-m" x="490" y="180" text-anchor="middle">a simple upload form</text>
+        <text class="t-l" x="830" y="160" text-anchor="middle">Web trigger</text><text class="t-s t-m" x="830" y="180" text-anchor="middle">the app's own address</text>
+        <text class="t-s t-m" x="160" y="220">ticket created</text>
+        <text class="t-s t-m" x="500" y="220">request created</text>
+        <text class="t-s t-m" x="840" y="220">readings + handovers</text>
+        <!-- container text -->
+        <text class="t-l t-a" x="36" y="264">Cold Tab app on Forge (runs inside Atlassian)</text>
+        <text class="t-l" x="114" y="305" text-anchor="middle">1. Intake</text><text class="t-s t-m" x="114" y="326" text-anchor="middle">reads files and feeds</text>
+        <text class="t-l" x="300" y="305" text-anchor="middle">2. Engine</text><text class="t-s t-m" x="300" y="326" text-anchor="middle">fixed maths, no AI</text>
+        <text class="t-l" x="486" y="305" text-anchor="middle">3. Custody split</text><text class="t-s t-m" x="486" y="326" text-anchor="middle">warm minutes per leg</text>
+        <text class="t-l" x="672" y="305" text-anchor="middle">4. Batch tab</text><text class="t-s t-m" x="672" y="326" text-anchor="middle">hours left per batch</text>
+        <text class="t-l" x="858" y="305" text-anchor="middle">5. Verdict</text><text class="t-s t-m" x="858" y="326" text-anchor="middle">release, hold, reject</text>
+        <text class="t-s t-m" x="122" y="379">saves readings</text>
+        <text class="t-s t-m" x="308" y="379">limits</text>
+        <text class="t-s t-m" x="494" y="379">minutes by route</text>
+        <text class="t-s t-m" x="680" y="379">hours left</text>
+        <text class="t-s t-m" x="868" y="432">verdict</text><text class="t-s t-m" x="868" y="450">+ numbers</text>
+        <text class="t-l" x="114" y="435" text-anchor="middle">Forge storage</text><text class="t-s t-m" x="114" y="456" text-anchor="middle">readings, tabs, history</text>
+        <text class="t-l" x="300" y="435" text-anchor="middle">Product profiles</text><text class="t-s t-m" x="300" y="456" text-anchor="middle">limits and their source</text>
+        <text class="t-l" x="486" y="435" text-anchor="middle">Route memory</text><text class="t-s t-m" x="486" y="456" text-anchor="middle">routes that keep failing</text>
+        <text class="t-l" x="672" y="435" text-anchor="middle">Pre-ship check</text><text class="t-s t-m" x="672" y="456" text-anchor="middle">enough left to ship?</text>
+        <!-- bottom text -->
+        <text class="t-s t-m" x="150" y="528">asks the engine</text>
+        <text class="t-s t-m" x="382" y="528">call app actions</text>
+        <text class="t-s t-m" x="614" y="528">who owns this?</text>
+        <text class="t-l" x="142" y="570" text-anchor="middle">Rovo agent + skill</text><text class="t-s t-m" x="142" y="590" text-anchor="middle">investigates, drafts the report</text>
+        <text class="t-l" x="374" y="570" text-anchor="middle">MCP tools</text><text class="t-s t-m" x="374" y="590" text-anchor="middle">for Rovo, Claude, Cursor</text>
+        <text class="t-l" x="606" y="570" text-anchor="middle">Teamwork Graph</text><text class="t-s t-m" x="606" y="590" text-anchor="middle">owners, teams, goals</text>
+        <text class="t-l" x="844" y="570" text-anchor="middle">Jira + Confluence</text><text class="t-s t-m" x="844" y="590" text-anchor="middle">sign-off, decision page</text>
+      </svg>
+    </div>
+    <figcaption><b>Figure 3.</b> The whole system. Three kinds of sender put temperature data in through three doors. Inside the app, five steps run in order (1 to 5) and four helpers support them. At the bottom, people and assistants use the result.</figcaption>
+  </figure>
+
+  <h3>The four layers in plain words</h3>
+  <ol>
+    <li><strong>Who has the data.</strong> Warehouse staff and the receiving pharmacy both hold a logger file. CargoFlow, our existing cold-chain system, can send readings and handover times on its own.</li>
+    <li><strong>How it gets in.</strong> Staff attach the file to a Jira ticket. A pharmacy uses a simple service desk form. CargoFlow calls a web address that belongs to the app.</li>
+    <li><strong>What the app does.</strong> It reads the data, does the maths, works out which carrier had the goods, updates the batch's tab and gives a verdict. Everything is stored inside Atlassian.</li>
+    <li><strong>Who uses the result.</strong> The quality lead signs off in Jira and the report lands in Confluence. The Rovo agent and outside assistants can ask the app questions. The app asks the Teamwork Graph who should approve.</li>
+  </ol>
+</section>
+
+<section id="parts">
+  <h2>5. Every part, explained</h2>
+  <p>Each row is one part of the app, what it does, and an example of what a user would see.</p>
+
+  <h3>The core engine</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Part</th><th>What it does</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td>Product profiles</td><td>Holds each product's safe range and warm-time budget, with the source of every number.</td><td class="eg">Example vaccine: 2–8 °C, 12 h budget. Marked as sample data.</td></tr>
+      <tr><td>Logger intake</td><td>Reads the temperature file from a ticket, a portal request or the CargoFlow feed.</td><td class="eg">A file with one reading every 10 minutes.</td></tr>
+      <tr><td>Excursion maths</td><td>Works out the time out of range, the highest and lowest temperature, and the mean kinetic temperature.</td><td class="eg">Out of range for 2 h 20 min. Peak 13 °C.</td></tr>
+      <tr><td>Batch tab</td><td>Takes each incident off the batch's budget and keeps the full history.</td><td class="eg">Lot 42: 12 h budget, 9 h used, 3 h left.</td></tr>
+      <tr><td>Verdict rules</td><td>Turns the balance into release, hold or reject. Small incidents are released without waiting for a person.</td><td class="eg">1 h left is under a quarter of the budget, so hold for review.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>The workflow in Jira</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Part</th><th>What it does</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td>Deviation ticket</td><td>Opens a ticket for each incident. A panel on the ticket shows the temperature chart and the batch's tab.</td><td class="eg">COLD-118: Lot 42 warm at airport handover.</td></tr>
+      <tr><td>Sign-off workflow</td><td>Moves the batch through Quarantined, Under assessment, then Released or Rejected. It asks the right person to approve.</td><td class="eg">Waiting for the quality lead since 09:40.</td></tr>
+      <tr><td>Custody split</td><td>Matches warm minutes to the leg of the trip and the carrier who had the goods.</td><td class="eg">Handover: 140 min. Carrier B: 42 min.</td></tr>
+      <tr><td>Claim pack</td><td>Collects the chart, the handover times and the verdict, ready for a claim against a carrier.</td><td class="eg">One page with the evidence for Carrier B.</td></tr>
+      <tr><td>Decision report</td><td>Saves a Confluence page for each verdict. It records the engine version, the profile version and a fingerprint of the file, so the verdict can be worked out again later.</td><td class="eg">Auditor opens the page a year later and gets the same answer.</td></tr>
+      <tr><td>Receipt portal</td><td>Lets a pharmacy upload the logger file at delivery and get a first answer straight away.</td><td class="eg">Hold this box. Our team will confirm within the hour.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Looking ahead</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Part</th><th>What it does</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td>Route memory</td><td>Remembers incidents by route and carrier. Opens a corrective-action ticket when the same place keeps failing.</td><td class="eg">Fourth incident at this handover in 60 days.</td></tr>
+      <tr><td>Pre-ship check</td><td>Compares the batch's remaining budget with what a route usually costs, before it is booked.</td><td class="eg">Lot 42 has 3 h left. This route usually costs 4 h. Choose another.</td></tr>
+      <tr><td>Incident fingerprint</td><td>Looks at the shape of the temperature curve, suggests a likely cause and finds similar past incidents.</td><td class="eg">Sharp spike: a door was open. Slow climb: the cooling pack ran out.</td></tr>
+      <tr><td>Saved-loss goal</td><td>Updates an Atlassian Goal with the value of batches that were kept instead of scrapped.</td><td class="eg">This quarter: 6 batches kept.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Help from Rovo and the Teamwork Graph</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Part</th><th>What it does</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td>Excursion Analyst agent</td><td>Gathers the batch's past incidents, the procedure page and its owner, then drafts the deviation report. It quotes the engine's numbers and never changes them.</td><td class="eg">"Draft the report for COLD-118."</td></tr>
+      <tr><td>Rovo skill</td><td>A reusable set of instructions that teaches any Rovo agent how to read a Cold Tab verdict.</td><td class="eg">Another team's agent explains a verdict correctly.</td></tr>
+      <tr><td>MCP tools</td><td>Three tools that let Rovo, or an outside assistant such as Claude, ask the app directly.</td><td class="eg">"Can lot 42 still ship to Delhi?"</td></tr>
+      <tr><td>Graph lookups</td><td>Finds who owns the product's procedure page, which team owns the route, and which goal the work supports.</td><td class="eg">Approver set to the owner of the vaccine handling procedure.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Trust and setup</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Part</th><th>What it does</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td>Sample data on install</td><td>Creates batches, trips and logger files the moment the app is installed.</td><td class="eg">A new user sees three ready-made cases, not an empty screen.</td></tr>
+      <tr><td>Tests for the maths</td><td>Automated tests check the engine against known answers.</td><td class="eg">A 140-minute incident must always cost 140 minutes.</td></tr>
+      <tr><td>Honest labels</td><td>Marks invented profiles as sample data and describes the app as decision support.</td><td class="eg">A "Sample data" badge next to the example vaccine.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="custody">
+  <h2>6. Who caused the warm minutes</h2>
+  <p>A logger file alone says <em>when</em> the box was warm. It does not say <em>who had it</em>. Cold Tab lines the temperature curve up against the handover times of the trip, so each warm minute lands on the right leg.</p>
+  <p>Handover times come from the CargoFlow feed. When there is no feed, staff type the legs into a short form. Minutes that cannot be matched are shown as "not attributed", never guessed.</p>
+
+  <figure class="fig">
+    <div class="scroll">
+      <svg class="dg" viewBox="0 0 960 344" role="img" aria-label="A temperature curve over a 24 hour trip with three legs. During leg one with Carrier A the box stays in the safe range. During the airport handover it rises to 13 degrees for 140 minutes. During leg two with Carrier B it rises to 10 degrees for 42 minutes.">
+        <defs>
+          <filter id="r4" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="23" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" xChannelSelector="R" yChannelSelector="G"/></filter>
+        </defs>
+        <rect class="f-c ns" x="70" y="170" width="840" height="82.5"/>
+        <polygon class="f-b ns" points="361.6,170 385,115 406,101.25 427,128.75 443.5,170"/>
+        <polygon class="f-w ns" points="693,170 705.25,142.5 717.5,170"/>
+        <g filter="url(#r4)">
+          <path class="s" d="M70,50 L70,282 L915,282"/>
+          <path class="s thin dash" d="M350,48 L350,282"/>
+          <path class="s thin dash" d="M490,48 L490,282"/>
+        </g>
+        <path class="s thin" d="M70,170 L910,170"/>
+        <path class="s thin" d="M70,252.5 L910,252.5"/>
+        <polyline class="curve" points="70,211.25 175,216.75 280,208.5 350,204.4 361.6,170 385,115 406,101.25 427,128.75 443.5,170 472.5,204.4 560,211.25 682.5,205.75 693,170 705.25,142.5 717.5,170 735,204.4 910,211.25"/>
+        <text class="t-l" x="210" y="36" text-anchor="middle">Leg 1 · Carrier A</text>
+        <text class="t-l" x="420" y="36" text-anchor="middle">Airport handover</text>
+        <text class="t-l" x="700" y="36" text-anchor="middle">Leg 2 · Carrier B</text>
+        <text class="t-s t-m" x="62" y="175" text-anchor="end">8 °C</text>
+        <text class="t-s t-m" x="62" y="257" text-anchor="end">2 °C</text>
+        <text class="t-s t-a" x="900" y="244" text-anchor="end">safe range</text>
+        <text class="t-s t-b" x="406" y="90" text-anchor="middle">13 °C</text>
+        <text class="t-s t-w" x="705" y="132" text-anchor="middle">10 °C</text>
+        <text class="t-s t-m" x="70" y="302" text-anchor="middle">0 h</text>
+        <text class="t-s t-m" x="350" y="302" text-anchor="middle">8 h</text>
+        <text class="t-s t-m" x="490" y="302" text-anchor="middle">12 h</text>
+        <text class="t-s t-m" x="910" y="302" text-anchor="middle">24 h</text>
+        <text class="t-l t-o" x="210" y="330" text-anchor="middle">0 min warm</text>
+        <text class="t-l t-b" x="420" y="330" text-anchor="middle">140 min warm</text>
+        <text class="t-l t-w" x="700" y="330" text-anchor="middle">42 min warm</text>
+      </svg>
+    </div>
+    <figcaption><b>Figure 4.</b> One 24-hour trip, split by who had the box. Carrier A kept it cold. Most of the damage happened while it sat at the airport between carriers. This trip cost the batch 182 minutes of its budget, just over 3 hours. Sample data.</figcaption>
+  </figure>
+</section>
+
+<section id="ai">
+  <h2>7. What AI does and does not do</h2>
+  <p>A verdict about medicine has to be the same every time and has to be explainable to an auditor. So the decision is plain arithmetic. AI is used only for the work around it.</p>
+  <div class="two">
+    <div>
+      <h3>Fixed maths decides</h3>
+      <ul>
+        <li>How long the batch was out of range</li>
+        <li>How much budget is left on the tab</li>
+        <li>Release, hold or reject</li>
+        <li>Which leg the warm minutes belong to</li>
+      </ul>
+      <p>The same file always gives the same answer.</p>
+    </div>
+    <div>
+      <h3>AI helps a person</h3>
+      <ul>
+        <li>Drafts the deviation report</li>
+        <li>Answers questions in plain language</li>
+        <li>Suggests a likely cause for a person to confirm</li>
+        <li>Finds similar incidents from the past</li>
+      </ul>
+      <p>The agent quotes the engine. It cannot change a number or a verdict.</p>
+    </div>
+  </div>
+</section>
+
+<section id="platform">
+  <h2>8. How it uses Atlassian</h2>
+  <p>The hackathon asks for a Forge app and rewards four extras: Rovo agents, MCP, the Teamwork Graph and a Marketplace listing. This is what Cold Tab uses each piece for.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Atlassian piece</th><th>What Cold Tab uses it for</th></tr></thead>
+    <tbody>
+      <tr><td>Forge</td><td>The whole app runs here: the functions, the storage and the screens. Nothing needs a server outside Atlassian.</td></tr>
+      <tr><td><code>jira:issuePanel</code></td><td>The panel on a deviation ticket that shows the chart, the tab and the verdict.</td></tr>
+      <tr><td><code>trigger</code></td><td>Starts the intake when a ticket or a portal request is created.</td></tr>
+      <tr><td><code>webtrigger</code></td><td>The address CargoFlow calls to send readings and handover times.</td></tr>
+      <tr><td>Jira Service Management</td><td>The upload form a pharmacy uses at delivery.</td></tr>
+      <tr><td>Confluence</td><td>The decision report for each verdict, and the procedure pages the team already keeps.</td></tr>
+      <tr><td><code>rovo:agent</code>, <code>rovo:skill</code>, <code>action</code></td><td>The Excursion Analyst agent, the reusable skill, and the actions that let them call the engine.</td></tr>
+      <tr><td><code>rovo:mcp</code></td><td>Three tools: <code>assess_excursion</code>, <code>get_lot_budget</code> and <code>lane_risk</code>.</td></tr>
+      <tr><td>Teamwork Graph API</td><td>Reads who owns a page, who is on a team, and which goal a ticket supports. This picks the approver and links the work to a goal.</td></tr>
+      <tr><td>Marketplace</td><td>The app is submitted for listing.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Two things are left out on purpose. The app does not push invented "shipment" objects into the Teamwork Graph, because the graph has no such type. It also does not use an agent hosted outside Atlassian, so customer data stays inside.</p>
+</section>
+
+<section id="data">
+  <h2>9. Where data is kept</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>What</th><th>Where it lives</th><th>Why there</th></tr></thead>
+    <tbody>
+      <tr><td>Temperature readings</td><td>Forge storage</td><td>They stay inside the customer's Atlassian site.</td></tr>
+      <tr><td>Batch tabs and history</td><td>Forge storage</td><td>The engine needs fast access to every past incident.</td></tr>
+      <tr><td>Product profiles</td><td>Forge storage</td><td>Each one is versioned, so old verdicts can be worked out again.</td></tr>
+      <tr><td>Status, approver, verdict</td><td>The Jira ticket</td><td>That is where the team already looks and reports.</td></tr>
+      <tr><td>Decision reports</td><td>Confluence pages</td><td>Auditors can read them without opening the app.</td></tr>
+      <tr><td>Owners, teams, goals</td><td>Teamwork Graph, read only</td><td>The app looks them up. It does not copy or change them.</td></tr>
+    </tbody>
+  </table></div>
+  <p>No patient data is involved at any point. The app handles batches and shipments only.</p>
+</section>
+
+<section id="limits-source">
+  <h2>10. Product limits and their sources</h2>
+  <p>A verdict is only as good as the limit behind it. So every product profile in the app shows where its numbers came from, with a link.</p>
+  <ul>
+    <li><strong>Method.</strong> The way of judging an incident follows published guidance: WHO's model guidance for storing and transporting temperature-sensitive medicines, and the tier-based approach described in the pharmacy literature.</li>
+    <li><strong>Real numbers.</strong> WHO publishes a table of vaccines approved for a controlled temperature chain. It gives a threshold temperature and a maximum time for each product. For example, it lists the cholera vaccine Shanchol at 40 °C for up to 14 days. These are one-time allowances before use, and the app labels them that way.</li>
+    <li><strong>Sample numbers.</strong> Any profile we made up for the demo carries a visible <span class="chip sample">Sample data</span> badge. The 12-hour example on this page is one of them.</li>
+    <li><strong>Real use.</strong> A company would load its own manufacturer stability data. Check every value against the current source before relying on it.</li>
+  </ul>
+</section>
+
+<section id="cases">
+  <h2>11. Three cases</h2>
+  <p>These three cases come with the sample data. Together they show every verdict the app can give.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Case</th><th>What happened</th><th>The tab</th><th>Verdict</th></tr></thead>
+    <tbody>
+      <tr><td>A small slip</td><td>A door was open during loading. The box read 9 °C for 20 minutes.</td><td class="num">12 h → 11 h 40 min</td><td><span class="chip release">Released automatically</span></td></tr>
+      <tr><td>A bad handover</td><td>The trip in figure 4. The box sat at the airport and was warm for 182 minutes in total.</td><td class="num">4 h → 58 min</td><td><span class="chip hold">Held for review</span></td></tr>
+      <tr><td>The last straw</td><td>A 2-hour delay at the clinic. Alone, it looks harmless.</td><td class="num">1 h → over by 1 h</td><td><span class="chip reject">Rejected</span></td></tr>
+    </tbody>
+  </table></div>
+  <p>The third case is the one that matters most. A tool that looks at one incident at a time would let that batch through.</p>
+</section>
+
+<section id="honest">
+  <h2>12. Honest notes</h2>
+  <ul>
+    <li><strong>The idea is not new to the industry.</strong> Tracking a stability budget is standard practice, and companies such as Controlant and ELPRO sell it on their own platforms. What Cold Tab adds is the decision inside Jira, tied to the approver, the procedure and the goal the team already keeps there.</li>
+    <li><strong>It supports a decision. It does not make it.</strong> A qualified person signs off every hold and every reject. We make no claim of regulatory certification.</li>
+    <li><strong>It needs good limits.</strong> With sample profiles it is a demo. Real use needs the manufacturer's stability data.</li>
+    <li><strong>The custody split needs handover times.</strong> Without them, warm minutes are shown as not attributed.</li>
+    <li><strong>It is not a monitoring system.</strong> It has no sensors and no live alarms. It works from the logger files and feeds a company already has.</li>
+    <li><strong>Installing the graph lookups needs an organisation admin.</strong> That is an Atlassian rule for Teamwork Graph permissions.</li>
+  </ul>
+</section>
+
+<section id="words">
+  <h2>13. Words used here</h2>
+  <dl>
+    <dt>Batch (or lot)</dt><dd>A group of medicine made together and tracked under one number.</dd>
+    <dt>Excursion</dt><dd>Any time the temperature leaves the safe range.</dd>
+    <dt>Stability budget</dt><dd>The total warm time a product can take over its life before it must not be used.</dd>
+    <dt>The tab</dt><dd>Our name for the running record of a batch's budget: what it started with, what each incident cost, and what is left.</dd>
+    <dt>Mean kinetic temperature</dt><dd>One number that sums up the heat stress of a whole trip. Hot periods count for more than cool ones.</dd>
+    <dt>Disposition</dt><dd>The decision about a batch: release it, hold it, or reject it.</dd>
+    <dt>Custody</dt><dd>Who had the goods at a given time.</dd>
+    <dt>Logger</dt><dd>A small device packed with the goods that records the temperature every few minutes.</dd>
+    <dt>Forge</dt><dd>Atlassian's platform for building apps that run inside Jira and Confluence.</dd>
+    <dt>Rovo</dt><dd>Atlassian's AI assistant and the agents built on it.</dd>
+    <dt>Teamwork Graph</dt><dd>Atlassian's map of how work, people, teams and goals connect.</dd>
+    <dt>MCP</dt><dd>A standard way for an AI assistant to call tools in another system.</dd>
+  </dl>
+
+  <h3>Sources</h3>
+  <ul>
+    <li><a href="https://www.who.int/publications/m/item/trs961-annex9">WHO Technical Report Series 961, Annex 9: model guidance for the storage and transport of time- and temperature-sensitive pharmaceutical products</a></li>
+    <li><a href="https://cdn.who.int/media/docs/default-source/immunization/supply-chain/table_vaccines_prequal_ctc.pdf?sfvrsn=aa6d0b1b_4">WHO table of vaccines prequalified for use in a controlled temperature chain</a></li>
+    <li><a href="https://consensus.app/papers/details/w:f3e0123e-11b7-4fbd-99ba-0a35f1f9624c/?utm_source=claude_desktop">Temperature Excursion Management: A Tier-Based Approach</a></li>
+    <li><a href="https://consensus.app/papers/details/w:73e5d8ef-8515-46f4-ac67-65273599c073/?utm_source=claude_desktop">Systematic approaches to determining the disposition of temperature-compromised drug products</a></li>
+    <li><a href="https://www.ema.europa.eu/en/scientific-guidelines/ich-q1a-r2-stability-testing-new-drug-substances-drug-products">ICH Q1A(R2): stability testing of new drug substances and drug products</a></li>
+  </ul>
+</section>
+
+</main>
+
+<script>
+(function () {
+  var BUDGET = 12;
+  var DEFAULTS = [5, 4, 2, 2];
+  var PLACES = ['the warehouse', 'the truck', 'the airport', 'the clinic'];
+  var WORD = { release: 'Release', hold: 'Hold', reject: 'Reject' };
+
+  // Running tab: subtract each incident, then judge the balance.
+  function ledger(budget, hours) {
+    var left = budget;
+    return hours.map(function (h) {
+      left -= h;
+      var verdict = left < 0 ? 'reject' : left < budget * 0.25 ? 'hold' : 'release';
+      return { h: h, left: left, verdict: verdict };
+    });
+  }
+  function fmt(x) { return String(Math.round(x * 10) / 10); }
+  function el(id) { return document.getElementById(id); }
+
+  var inputs = [1, 2, 3, 4].map(function (i) { return el('h' + i); });
+
+  function render() {
+    var hours = inputs.map(function (inp) { return parseFloat(inp.value) || 0; });
+    var rows = ledger(BUDGET, hours);
+    var total = hours.reduce(function (a, b) { return a + b; }, 0);
+    var scale = Math.max(BUDGET, total);
+    var firstBad = -1, firstHold = -1;
+
+    rows.forEach(function (r, i) {
+      var n = i + 1;
+      el('o' + n).textContent = fmt(r.h) + ' h';
+      var alone = r.h <= BUDGET;
+      el('a' + n + 'c').textContent = alone ? 'Passes' : 'Fails';
+      el('a' + n + 'c').className = 'chip ' + (alone ? 'release' : 'reject');
+      el('l' + n).textContent = r.left >= 0 ? fmt(r.left) + ' h left' : 'over by ' + fmt(-r.left) + ' h';
+      el('v' + n).textContent = WORD[r.verdict];
+      el('v' + n).className = 'chip ' + r.verdict;
+      el('s' + n).className = 'seg ' + r.verdict;
+      el('s' + n).style.width = (r.h / scale * 100) + '%';
+      if (r.verdict === 'reject' && firstBad < 0) firstBad = i;
+      if (r.verdict === 'hold' && firstHold < 0) firstHold = i;
+    });
+    el('lim').style.left = (BUDGET / scale * 100) + '%';
+
+    var s = 'Total warm time is ' + fmt(total) + ' h against a budget of ' + BUDGET + ' h. ';
+    if (firstBad >= 0) {
+      s += 'Checked one by one, every incident passes. On the tab, the batch is rejected at ' + PLACES[firstBad] + '.';
+    } else if (firstHold >= 0) {
+      s += 'The batch is still inside its budget, but less than a quarter is left, so it is held for review from ' + PLACES[firstHold] + ' onward.';
+    } else {
+      s += 'More than a quarter of the budget is left, so the batch is released.';
+    }
+    el('sum').textContent = s;
+  }
+
+  inputs.forEach(function (inp) { inp.addEventListener('input', render); });
+  el('reset').addEventListener('click', function () {
+    inputs.forEach(function (inp, i) { inp.value = DEFAULTS[i]; });
+    render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>
