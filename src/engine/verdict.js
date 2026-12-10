@@ -1,0 +1,80 @@
+// Verdict rules. They are checked in this order; the first match decides and is recorded by name.
+
+export const fmtMinutes = (m) => {
+  const sign = m < 0 ? '-' : '';
+  const abs = Math.abs(m);
+  const h = Math.floor(abs / 60);
+  const min = abs % 60;
+  if (h === 0) return `${sign}${min} min`;
+  return min === 0 ? `${sign}${h} h` : `${sign}${h} h ${min} min`;
+};
+
+export const RULE_NAMES = {
+  'absolute-max': 'Absolute maximum crossed',
+  freeze: 'Freeze limit crossed',
+  overdrawn: 'Warm-time budget overdrawn',
+  'data-gap': 'Data gap in the record',
+  'single-excursion': 'One excursion longer than allowed',
+  'low-balance': 'Little budget left',
+  'mkt-high': 'Mean kinetic temperature above range',
+  'in-budget': 'Within budget and limits',
+};
+
+/**
+ * @returns {{ outcome: 'release'|'hold'|'reject', rule: string, ruleName: string, reason: string, autoClose: boolean }}
+ * "reject" is a recommendation. A qualified person confirms every decision except an auto-closed release.
+ */
+export function decide({ profile, maxC, minC, tab, gaps, excursions, mktC }) {
+  const warm = excursions.filter((e) => e.direction === 'warm');
+  const cold = excursions.filter((e) => e.direction === 'cold');
+  const longest = warm.reduce((m, e) => Math.max(m, e.minutes), 0);
+  const holdBelow = (profile.holdBelowFraction ?? 0.25) * tab.budgetMinutes;
+  const left = fmtMinutes(tab.balanceMinutes);
+  const budget = fmtMinutes(tab.budgetMinutes);
+  const result = (outcome, rule, reason) => ({ outcome, rule, ruleName: RULE_NAMES[rule], reason, autoClose: false });
+
+  if (profile.absoluteMaxC != null && maxC > profile.absoluteMaxC) {
+    return result('reject', 'absolute-max', `Peak of ${maxC} °C is above the absolute maximum of ${profile.absoluteMaxC} °C.`);
+  }
+  if (profile.freezeSensitive && profile.freezeLimitC != null && minC < profile.freezeLimitC) {
+    return result('reject', 'freeze', `Lowest reading of ${minC} °C is below the freeze limit of ${profile.freezeLimitC} °C for a freeze-sensitive product.`);
+  }
+  if (tab.balanceMinutes < 0) {
+    return result('reject', 'overdrawn', `The batch has used ${fmtMinutes(tab.usedMinutes)} of its ${budget} budget: over by ${fmtMinutes(-tab.balanceMinutes)}.`);
+  }
+  if (gaps.length > 0) {
+    const missing = gaps.reduce((sum, g) => sum + g.minutes, 0);
+    return result('hold', 'data-gap', `The record has ${gaps.length} gap${gaps.length > 1 ? 's' : ''} (${fmtMinutes(missing)} with no readings). Missing time cannot be judged.`);
+  }
+  if (profile.singleExcursionMaxMinutes != null && longest > profile.singleExcursionMaxMinutes) {
+    return result('hold', 'single-excursion', `One excursion lasted ${fmtMinutes(longest)}, longer than the ${fmtMinutes(profile.singleExcursionMaxMinutes)} allowed for a single excursion.`);
+  }
+  if (tab.balanceMinutes < holdBelow) {
+    return result('hold', 'low-balance', `${left} of the ${budget} budget is left, less than the ${fmtMinutes(Math.round(holdBelow))} needed for release without review.`);
+  }
+  if (mktC > profile.highC) {
+    return result('hold', 'mkt-high', `Mean kinetic temperature of ${mktC.toFixed(2)} °C is above the ${profile.highC} °C limit.`);
+  }
+  const verdict = result('release', 'in-budget', `${left} of the ${budget} budget is left and no hard limit was crossed.`);
+  verdict.autoClose = cold.length === 0 && longest <= (profile.autoCloseMaxMinutes ?? 0);
+  return verdict;
+}
+
+/** Returns a list of problems with a product profile; empty when it is usable. */
+export function validateProfile(p) {
+  const errors = [];
+  const num = (v) => typeof v === 'number' && Number.isFinite(v);
+  const optional = (v) => v == null || num(v);
+  if (!p?.name?.trim()) errors.push('Name is required.');
+  if (!num(p?.lowC) || !num(p?.highC) || p.lowC >= p.highC) errors.push('The safe range needs a low limit below a high limit, in °C.');
+  if (!num(p?.budgetMinutes) || p.budgetMinutes <= 0) errors.push('The warm-time budget must be more than zero minutes.');
+  if (!optional(p?.holdBelowFraction) || (p?.holdBelowFraction != null && (p.holdBelowFraction < 0 || p.holdBelowFraction > 1))) errors.push('The hold fraction must be between 0 and 1.');
+  if (!optional(p?.absoluteMaxC) || (num(p?.absoluteMaxC) && num(p?.highC) && p.absoluteMaxC <= p.highC)) errors.push('The absolute maximum must be above the high limit.');
+  if (!optional(p?.freezeLimitC) || (num(p?.freezeLimitC) && num(p?.lowC) && p.freezeLimitC > p.lowC)) errors.push('The freeze limit must not be above the low limit.');
+  if (p?.freezeSensitive && !num(p?.freezeLimitC)) errors.push('A freeze-sensitive product needs a freeze limit.');
+  if (!optional(p?.singleExcursionMaxMinutes) || p?.singleExcursionMaxMinutes < 0) errors.push('The single-excursion maximum must be zero or more minutes.');
+  if (!optional(p?.autoCloseMaxMinutes) || p?.autoCloseMaxMinutes < 0) errors.push('The auto-close threshold must be zero or more minutes.');
+  if (!['real', 'sample'].includes(p?.source?.kind)) errors.push('The source must be marked as real or sample.');
+  if (p?.source?.kind === 'real' && !(p.source.title?.trim() && /^https:\/\//.test(p.source.url ?? ''))) errors.push('A real source needs a title and an https link.');
+  return errors;
+}
