@@ -18,6 +18,12 @@ async function jira(path, options = {}) {
 
 const json = async (path, options) => (await jira(path, options)).json();
 const send = (path, method, body) => jira(path, { method, body: JSON.stringify(body) });
+/** All text inside an Atlassian document, in reading order. */
+const plainText = (node) => (node ? `${node.text ?? ''}${(node.content ?? []).map(plainText).join(' ')}` : '');
+
+// In a service project a comment is shown to the customer unless it carries this property. It does nothing elsewhere.
+const INTERNAL = [{ key: 'sd.public.comment', value: { internal: true } }];
+
 const adf = (text, link) => ({
   type: 'doc', version: 1,
   content: [{ type: 'paragraph', content: [{ type: 'text', text }, ...(link ? [{ type: 'text', text: ' ' }, { type: 'text', text: link.text, marks: [{ type: 'link', attrs: { href: link.href } }] }] : [])] }],
@@ -59,11 +65,13 @@ export const io = {
 
   jira: {
     async getIssue(key) {
-      const issue = await json(route`/rest/api/3/issue/${key}?fields=summary,attachment`);
+      const issue = await json(route`/rest/api/3/issue/${key}?fields=summary,attachment,description,project`);
       return {
         id: issue.id,
         key: issue.key,
         summary: issue.fields.summary,
+        description: plainText(issue.fields.description).trim(),
+        projectKey: issue.fields.project.key,
         attachments: (issue.fields.attachment ?? []).map((a) => ({ id: a.id, filename: a.filename, size: a.size })),
       };
     },
@@ -73,7 +81,10 @@ export const io = {
       return Buffer.from(await response.arrayBuffer());
     },
     setProperty: (key, value) => send(route`/rest/api/3/issue/${key}/properties/${PROPERTY_KEY}`, 'PUT', value),
-    comment: (key, text, link) => send(route`/rest/api/3/issue/${key}/comment`, 'POST', { body: adf(text, link) }),
+    /** A note for the team. Customers of a service project do not see it. */
+    comment: (key, text, link) => send(route`/rest/api/3/issue/${key}/comment`, 'POST', { body: adf(text, link), properties: INTERNAL }),
+    /** An answer the customer of a service project sees. */
+    reply: (key, text) => send(route`/rest/api/3/issue/${key}/comment`, 'POST', { body: adf(text) }),
     /** Adds a web link on the ticket, shown under "Web links". */
     link: (key, url, title) => send(route`/rest/api/3/issue/${key}/remotelink`, 'POST', { globalId: `coldtab:${url}`, object: { url, title } }),
     async baseUrl() {

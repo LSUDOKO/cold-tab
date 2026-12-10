@@ -9,7 +9,7 @@ export function fakeIo() {
   const secrets = new Map();
   const issues = new Map();
   const files = new Map();
-  const log = { comments: [], properties: {}, transitions: [], pages: [], links: [] };
+  const log = { comments: [], replies: [], properties: {}, transitions: [], pages: [], links: [] };
   let clock = Date.UTC(2026, 11, 10);
   let n = 100;
   const io = {
@@ -31,12 +31,13 @@ export function fakeIo() {
       download: async (id) => files.get(id),
       setProperty: async (key, value) => void (log.properties[key] = clone(value)),
       comment: async (key, text, link) => void log.comments.push({ key, text, link }),
+      reply: async (key, text) => void log.replies.push({ key, text }),
       link: async (key, url, title) => void log.links.push({ key, url, title }),
       baseUrl: async () => 'https://site.invalid',
-      createIssue: async ({ projectKey, summary }) => {
+      createIssue: async ({ projectKey, summary, description = '' }) => {
         const id = String(++n);
         const key = `${projectKey}-${n}`;
-        issues.set(key, { id, key, summary, attachments: [] });
+        issues.set(key, { id, key, summary, description, projectKey, attachments: [] });
         return { id, key };
       },
       attach: async (key, filename, text) => {
@@ -46,7 +47,7 @@ export function fakeIo() {
         return id;
       },
       transitionTo: async (key, pattern) => void log.transitions.push({ key, pattern: String(pattern) }),
-      listProjects: async () => [{ key: 'CCD', name: 'Cold Chain Deviations' }],
+      listProjects: async () => [{ key: 'CCD', name: 'Cold Chain Deviations' }, { key: 'HELP', name: 'Customer Help' }],
       issueTypes: async () => [{ id: '1', name: 'Task', subtask: false }, { id: '2', name: 'Deviation', subtask: false }, { id: '3', name: 'Sub-task', subtask: true }],
     },
     confluence: {

@@ -54,6 +54,7 @@ modules:
       function: on-issue-updated
       events:
         - avi:jira:updated:issue
+        - avi:jira:created:issue
       filter:
         ignoreSelf: true
   webtrigger:

@@ -122,6 +122,22 @@ const Reports = ({ view, busy, act }) => {
   );
 };
 
+const Portal = ({ view, busy, act }) => {
+  const [project, setProject] = useState(null);
+  const { settings } = view;
+  return (
+    <Stack space="space.100">
+      <Heading size="medium">Customer requests</Heading>
+      <Text>When a customer reports a delivery in this project and names one batch, Cold Tab links the request, assesses the attached logger file and answers in plain words. It says "you can use it" only when the rules close the release themselves; otherwise the customer is asked to keep the goods in quarantine until quality decides.</Text>
+      <Label labelFor="portal-project">Project in which customers report deliveries</Label>
+      <Select inputId="portal-project" placeholder={settings.portalProjectKey ? `Now: ${settings.portalProjectName} (${settings.portalProjectKey})` : 'Choose a project'} options={view.projects.map((p) => ({ label: `${p.name} (${p.key})`, value: p.key }))} onChange={(option) => setProject(option?.value ?? null)} />
+      <Inline>
+        <LoadingButton isLoading={busy} isDisabled={!project} onClick={() => act('savePortalProject', { projectKey: project })}>Save project</LoadingButton>
+      </Inline>
+    </Stack>
+  );
+};
+
 const Samples = ({ view, busy, act }) => {
   const [project, setProject] = useState(null);
   const [loaded, setLoaded] = useState(view.settings.sample ?? null);
@@ -155,6 +171,7 @@ export const Admin = () => {
       <Samples view={view} busy={busy} act={act} />
       <Profiles view={view} busy={busy} act={act} />
       <Reports view={view} busy={busy} act={act} />
+      <Portal view={view} busy={busy} act={act} />
       <Feed view={view} busy={busy} act={act} />
     </Stack>
   );

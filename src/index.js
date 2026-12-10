@@ -1,8 +1,8 @@
 // Forge entry points: three resolvers (one per screen), the attachment trigger and the feed web trigger.
 import Resolver from '@forge/resolver';
-import { adminView, createBatch, hubView, loadSamples, rotateFeedSecret, saveFeedProject, saveProfile, saveReportSpace } from './core/admin.js';
+import { adminView, createBatch, hubView, loadSamples, rotateFeedSecret, saveFeedProject, savePortalProject, saveProfile, saveReportSpace } from './core/admin.js';
 import { handleFeed } from './core/feed.js';
-import { linkTicket, panelView, processIssue, publishReport, recalculateTicket, saveTicketLegs, signOff } from './core/intake.js';
+import { linkTicket, panelView, processCreated, processIssue, publishReport, recalculateTicket, saveTicketLegs, signOff } from './core/intake.js';
 import { UserError } from './core/store.js';
 import { EngineError } from './engine/index.js';
 import { io } from './forge-io.js';
@@ -72,13 +72,15 @@ const asAdmin = (handler) => safely((request) => (only('jira:adminPage', request
 adminResolver.define('view', asAdmin(() => adminView(io)));
 adminResolver.define('saveProfile', asAdmin(async ({ payload }) => (await saveProfile(io, payload), adminView(io))));
 adminResolver.define('saveFeedProject', asAdmin(async ({ payload }) => (await saveFeedProject(io, payload.projectKey), adminView(io))));
+adminResolver.define('savePortalProject', asAdmin(async ({ payload }) => (await savePortalProject(io, payload.projectKey), adminView(io))));
 adminResolver.define('saveReportSpace', asAdmin(async ({ payload }) => (await saveReportSpace(io, payload.spaceId), adminView(io))));
 adminResolver.define('rotateSecret', asAdmin(async () => ({ secret: await rotateFeedSecret(io) })));
 adminResolver.define('loadSamples', asAdmin(async ({ payload }) => ({ sample: await loadSamples(io, payload.projectKey) })));
 export const admin = adminResolver.getDefinitions();
 
-/** Runs when a work item changes. Only attachment changes on linked tickets lead to any work. */
+/** Runs when a work item is created or changes. Only customer requests and attachment changes on linked tickets lead to any work. */
 export async function onIssueUpdated(event) {
+  if (event.eventType === 'avi:jira:created:issue') return void (await processCreated(io, event.issue.key));
   const items = event.changelog?.items;
   if (items && !items.some((item) => /^attachment$/i.test(item.field ?? item.fieldId ?? ''))) return;
   await processIssue(io, event.issue.key);

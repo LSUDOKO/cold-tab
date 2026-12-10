@@ -1,5 +1,6 @@
 // Intake and ticket logic: turns a logger file into a tab entry and keeps the ticket in step.
 import { assess, EngineError, fmtMinutes, normalizeReadings, parseLoggerCsv, parseTime, splitByLegs, unionIntervals } from '../engine/index.js';
+import { answerCustomer, batchForRequest, decisionAnswer, firstAnswer, unreadableAnswer } from './portal.js';
 import { ensureReport, recalculate } from './report.js';
 import { entriesOf, keys, listValues, NOTICE, packReadings, requireId, unpackReadings, UserError } from './store.js';
 
@@ -96,6 +97,7 @@ async function record(io, ticket, entry) {
   await saveTicket(io, ticket);
   await publish(io, ticket, entry);
   await io.jira.comment(ticket.issueKey, verdictComment(entry));
+  await answerCustomer(io, ticket.issueKey, firstAnswer(entry));
   await ensureReport(io, ticket, entry); // only a release closed by rule has a decision to report here
 }
 
@@ -138,9 +140,23 @@ export async function processIssue(io, issueKey) {
       ticket.errors.push({ at: io.now(), filename: attachment.filename, code: error.code, message: error.message });
       await saveTicket(io, ticket);
       await io.jira.comment(issue.key, `Cold Tab could not read ${attachment.filename}. ${error.message}`);
+      await answerCustomer(io, issue.key, unreadableAnswer(attachment.filename));
     }
   }
   return { linked: true, assessed };
+}
+
+/**
+ * Runs for every new work item. Only a request in the customer-request project leads to any work:
+ * it is linked to the one batch it names, and its files are assessed.
+ */
+export async function processCreated(io, issueKey) {
+  const { portalProjectKey } = (await io.kv.get(keys.settings)) ?? {};
+  if (!portalProjectKey || !issueKey.startsWith(`${portalProjectKey}-`)) return { portal: false };
+  const issue = await io.jira.getIssue(issueKey);
+  if ((await getTicket(io, issue)).batchId) return { portal: true, ...(await processIssue(io, issueKey)) };
+  const batchId = await batchForRequest(io, issue);
+  return { portal: true, ...(batchId ? await linkTicket(io, issue, { batchId }) : { linked: false, assessed: 0 }) };
 }
 
 export async function linkTicket(io, issue, { batchId, shipmentId }) {
@@ -223,6 +239,7 @@ export async function signOff(io, issue, accountId, { decision, reason }) {
   await saveTicket(io, ticket);
   await publish(io, ticket, latest);
   await io.jira.comment(issue.key, `Cold Tab sign-off: ${decision.toUpperCase()}${override ? ` (overrides the ${latest.verdict.outcome} recommendation)` : ''}. Reason: ${ticket.signoff.reason}`);
+  await answerCustomer(io, issue.key, decisionAnswer(ticket.batchId, decision));
   await io.jira.transitionTo(issue.key, TRANSITION[decision]);
   await ensureReport(io, ticket, latest);
 }
