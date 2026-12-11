@@ -94,15 +94,35 @@ const Excursions = ({ latest }) => (
       </SectionMessage>
     )}
     <DynamicTable
-      head={head('Excursion', 'From', 'To', 'Length', 'Peak')}
+      head={head('Excursion', 'From', 'To', 'Length', 'Peak', 'Shape (a suggestion)')}
       rows={latest.excursions.map((e, i) => ({
         key: `e${i}`,
-        cells: cells(e.direction === 'warm' ? 'Above range' : 'Below range', when(e.start), when(e.end), `${fmtMinutes(e.minutes)}${e.open ? ' (open-ended)' : ''}`, `${e.peakC} °C`),
+        cells: cells(e.direction === 'warm' ? 'Above range' : 'Below range', when(e.start), when(e.end), `${fmtMinutes(e.minutes)}${e.open ? ' (open-ended)' : ''}`, `${e.peakC} °C`,
+          e.shapeLabel ? `${e.shapeLabel}${e.cause ? `: ${e.cause.toLowerCase()}` : ''}` : '–'),
       }))}
       emptyView={<Text>No reading was out of range.</Text>}
     />
   </Stack>
 );
+
+const Similar = ({ similar }) => {
+  if (!similar?.shape) return null;
+  return (
+    <Stack space="space.100">
+      <Heading size="small">Similar past incidents ({similar.label})</Heading>
+      <Text size="small">Earlier files whose longest excursion had the same shape. The shape is worked out by fixed rules and is a suggestion to confirm, not a finding.</Text>
+      <DynamicTable
+        head={head('Ticket', 'Batch', 'When', 'Warm time', 'Verdict', 'In common')}
+        rows={similar.items.map((s) => ({
+          key: s.ticketKey,
+          cells: cells(<Link href={`/browse/${s.ticketKey}`}>{s.ticketKey}</Link>, s.batchId, when(s.at), fmtMinutes(s.warmMinutes), <Outcome outcome={s.outcome} />,
+            [s.sameRoute && 'route', s.sameCustodian && 'custodian', s.sameProduct && 'product'].filter(Boolean).join(', ') || 'shape only'),
+        }))}
+        emptyView={<Text>No earlier incident had this shape.</Text>}
+      />
+    </Stack>
+  );
+};
 
 const blankLeg = { name: '', custodian: '', start: '', end: '' };
 
@@ -122,19 +142,42 @@ const Custody = ({ view, busy, act }) => {
     setLegs((now) => now.filter((_, j) => j !== i));
     setRound((n) => n + 1);
   };
+  const [route, setRoute] = useState({ origin: view.route?.origin ?? '', destination: view.route?.destination ?? '' });
   const save = async () => {
-    if (await act('saveLegs', { legs })) setLegs(null);
+    if (await act('saveLegs', { legs, ...route })) setLegs(null);
   };
+  const setRoutePart = (key) => (event) => {
+    const { value } = event.target;
+    setRoute((now) => ({ ...now, [key]: value }));
+  };
+  const claimable = custody.perLeg.some((l) => l.minutes > 0);
   return (
     <Stack space="space.100">
       <Heading size="small">Who had the goods while they were warm</Heading>
+      {view.route ? <Text size="small">Route: {view.route.name}</Text> : null}
       <DynamicTable head={head('Leg', 'Custodian', 'Warm time')} rows={rows} />
+      {view.corrective ? (
+        <SectionMessage appearance="warning" title="This route has repeat incidents">
+          <Text>
+            Corrective-action ticket <Link href={`/browse/${view.corrective.issueKey}`}>{view.corrective.issueKey}</Link>{view.corrective.team ? `, for the team ${view.corrective.team.name}` : ''}.
+          </Text>
+        </SectionMessage>
+      ) : null}
+      {view.claimPack ? (
+        <Text>Claim pack for {view.claimPack.custodian}: <Link href={view.claimPack.url} openNewTab>{view.claimPack.title}</Link></Text>
+      ) : null}
       {legs === null ? (
-        <Inline>
+        <Inline space="space.100">
           <Button onClick={() => setLegs(view.legs.length ? view.legs.map((l) => ({ ...l })) : [{ ...blankLeg }])}>Edit handover times</Button>
+          {claimable ? <LoadingButton isLoading={busy} onClick={() => act('claimPack')}>{view.claimPack ? 'Make a new claim pack' : 'Make a claim pack'}</LoadingButton> : null}
         </Inline>
       ) : (
         <Stack space="space.100">
+          <Text size="small">The route lets Cold Tab count repeat incidents and say what a route usually costs. Give both places, or neither.</Text>
+          <Inline space="space.100">
+            <Textfield placeholder="Origin" defaultValue={route.origin} onChange={setRoutePart('origin')} />
+            <Textfield placeholder="Destination" defaultValue={route.destination} onChange={setRoutePart('destination')} />
+          </Inline>
           <Text size="small">Times as YYYY-MM-DD HH:MM, in UTC unless a zone is given. Legs must not overlap.</Text>
           {legs.map((leg, i) => (
             <Inline key={`leg${round}-${i}`} space="space.100">
@@ -156,6 +199,40 @@ const Custody = ({ view, busy, act }) => {
   );
 };
 
+const Approver = ({ approver }) => {
+  if (!approver) return <Text size="small">Looking up the approver…</Text>;
+  return (
+    <Stack space="space.050">
+      {approver.accountId ? (
+        <Inline space="space.100" alignBlock="center" shouldWrap>
+          <Text>Approver:</Text>
+          <User accountId={approver.accountId} />
+          {approver.source === 'page-owner' ? (
+            <Text>owner of the procedure page <Link href={approver.page.url} openNewTab>{approver.page.title}</Link> (from the Teamwork Graph)</Text>
+          ) : (
+            <Text>default approver, chosen in Cold Tab settings</Text>
+          )}
+        </Inline>
+      ) : (
+        <Text>No approver is set, so anyone who can edit this ticket may sign off.</Text>
+      )}
+      {approver.note ? <Text size="small">{approver.note}</Text> : null}
+    </Stack>
+  );
+};
+
+const Goals = ({ goals }) => {
+  if (!goals) return null;
+  if (!goals.goals) return <Text size="small">{goals.note}</Text>;
+  if (!goals.goals.length) return null;
+  return (
+    <Inline space="space.100" alignBlock="center" shouldWrap>
+      <Text>Supports goal{goals.goals.length > 1 ? 's' : ''}:</Text>
+      {goals.goals.map((g) => (g.url ? <Link key={g.id} href={g.url} openNewTab>{g.name}</Link> : <Text key={g.id}>{g.name}</Text>))}
+    </Inline>
+  );
+};
+
 const SignOff = ({ view, busy, act }) => {
   const [decision, setDecision] = useState(null);
   const [reason, setReason] = useState('');
@@ -174,6 +251,7 @@ const SignOff = ({ view, busy, act }) => {
   return (
     <Stack space="space.100">
       <Heading size="small">Sign-off</Heading>
+      <Approver approver={view.ticket.approver} />
       <Text>The verdict is a recommendation. Record your decision and the reason; both are kept with the ticket under your name.</Text>
       <Label labelFor="decision">Decision</Label>
       <Select inputId="decision" placeholder="Choose a decision" options={DECISIONS} onChange={(option) => setDecision(option?.value ?? null)} />
@@ -233,7 +311,10 @@ export const Panel = () => {
         <Lozenge appearance={appearance}>{label}</Lozenge>
         <Text>{profile.name}, safe range {profile.lowC} to {profile.highC} °C. Limits from:</Text>
         <Source source={profile.source} />
+        {profile.allowance === 'one-time' ? <Lozenge appearance="inprogress">One-time allowance</Lozenge> : null}
       </Inline>
+      {profile.notes ? <Text size="small">{profile.notes}</Text> : null}
+      <Goals goals={view.goals} />
       {view.ticket.errors.map((e) => (
         <SectionMessage key={`${e.at}`} appearance="error" title={`Could not read ${e.filename}`}>
           <Text>{e.message}</Text>
@@ -245,6 +326,7 @@ export const Panel = () => {
           <Tab view={view} />
           <LineChart data={view.chart} xAccessor={0} yAccessor={1} colorAccessor={2} title="Temperature (°C)" height={280} />
           <Excursions latest={latest} />
+          <Similar similar={view.similar} />
           <Custody view={view} busy={busy} act={act} />
           <SignOff view={view} busy={busy} act={act} />
           <Report view={view} busy={busy} act={act} />

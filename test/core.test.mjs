@@ -29,12 +29,14 @@ test('sample data: a fresh install shows release, hold and reject', async () => 
   const before = io.data.size;
   assert.deepEqual(await loadSamples(io, 'CCD'), sample);
   assert.equal(io.data.size, before);
-  assert.equal(io.issues.size, 3);
+  // Three sample tickets, plus the corrective-action ticket the bad handover opens: it is the third incident on its route within 60 days.
+  assert.equal(io.issues.size, 4);
+  assert.equal([...io.issues.values()].filter((i) => i.summary === 'Repeat temperature incidents on Distribution centre to Regional clinic').length, 1);
   // The attached copy is the same file, so the trigger does not count it again.
   assert.deepEqual(await processIssue(io, sample.issueKeys[1]), { linked: true, assessed: 0 });
   const hub = await hubView(io);
   assert.deepEqual(hub.batches.map((b) => b.tab.balanceMinutes), [700, 58, -60]);
-  assert.equal(hub.profiles.length, 3);
+  assert.equal(hub.profiles.length, 5, 'three sample profiles and two sourced ones');
 });
 
 test('attachment flow: link, assess once, never count a file twice', async () => {

@@ -39,6 +39,12 @@ export async function recalculate(io, entry) {
   return { same: differences.length === 0, checkedAt: io.now(), engineVersion: again.engineVersion, recordedEngineVersion: entry.engineVersion, differences };
 }
 
+const approverBasis = (source, page) => {
+  if (source === 'page-owner' && page) return `Owner of the procedure page <a href="${esc(page.url)}">${esc(page.title)}</a>, found in the Teamwork Graph`;
+  if (source === 'default') return 'Default approver, chosen in Cold Tab settings';
+  return 'No approver was set, so anyone who could edit the ticket could sign off';
+};
+
 /** The report as a Confluence page body (storage format). Every value is escaped. */
 export function reportHtml({ ticket, entry, batch, history, legs, recalc, jiraUrl }) {
   const { signoff } = ticket;
@@ -52,6 +58,7 @@ export function reportHtml({ ticket, entry, batch, history, legs, recalc, jiraUr
     facts([
       ['Decision', `<strong>${esc(signoff.decision === 'released' ? 'Released' : 'Rejected')}</strong>${signoff.override ? ' (overrides the recommendation)' : ''}`],
       ['Decided by', approver],
+      ...(signoff.approverSource ? [['Allowed to decide as', approverBasis(signoff.approverSource, ticket.approver?.page)]] : []),
       ['Reason', esc(signoff.reason)],
       ['Decided at', esc(when(signoff.at))],
       ['Deviation ticket', ticketCell],
@@ -66,7 +73,9 @@ export function reportHtml({ ticket, entry, batch, history, legs, recalc, jiraUr
     facts([
       ['Batch', esc(batch.id)],
       ['Product', `${esc(p.name)}, safe range ${esc(p.lowC)} to ${esc(p.highC)} °C`],
-      ['Limits taken from', source],
+      ['Limits taken from', `${source}${p.source?.kind === 'real' && p.source.quote ? `<br/><em>"${esc(p.source.quote)}"</em>` : ''}`],
+      ['Kind of allowance', p.allowance === 'one-time' ? 'One-time: a single excursion just before use; a second one holds the batch' : 'Cumulative: every excursion is taken from one budget'],
+      ...(p.notes ? [['What Cold Tab does not check', esc(p.notes)]] : []),
       ['Warm-time budget', esc(fmtMinutes(entry.tab.budgetMinutes))],
       ['Warm time recorded before tracking', esc(batch.priorMinutes ? `${fmtMinutes(batch.priorMinutes)} (${batch.priorNote})` : 'None')],
       ['Added by this file', esc(fmtMinutes(entry.tab.addedMinutes))],
@@ -100,6 +109,64 @@ export function reportHtml({ ticket, entry, batch, history, legs, recalc, jiraUr
     '<p>The same readings, the same profile version and the same earlier entries always give the same verdict. No AI takes part in the calculation.</p>',
   ];
   return sections.join('');
+}
+
+const CLAIM_CHART_ROWS = 120;
+
+/** A line chart (Confluence chart macro) of the readings against both limits, thinned to a readable number of rows. */
+function chartHtml(readings, profile) {
+  if (!readings.length) return '<p>The readings are not stored, so no chart can be drawn. The file is attached to the ticket.</p>';
+  const stride = Math.max(1, Math.ceil(readings.length / CLAIM_CHART_ROWS));
+  const rows = readings.filter((_, i) => i % stride === 0 || i === readings.length - 1)
+    .map((r) => [esc(when(r.t).replace(' UTC', '')), esc(r.c), esc(profile.highC), esc(profile.lowC)]);
+  const param = (name, value) => `<ac:parameter ac:name="${name}">${esc(value)}</ac:parameter>`;
+  return `<ac:structured-macro ac:name="chart">${param('type', 'line')}${param('title', 'Temperature (°C), UTC')}${param('dataOrientation', 'vertical')}${param('width', '900')}${param('height', '400')}` +
+    `<ac:rich-text-body>${table(['Time', 'Temperature', 'High limit', 'Low limit'], rows)}</ac:rich-text-body></ac:structured-macro>`;
+}
+
+/** A claim pack as a Confluence page body: the chart, the handover times and the verdict, for one custodian. */
+export function claimPackHtml({ ticket, entry, shipment, readings, target, jiraUrl }) {
+  const p = entry.profile;
+  const ticketCell = jiraUrl ? `<a href="${esc(jiraUrl)}/browse/${esc(ticket.issueKey)}">${esc(ticket.issueKey)}</a>` : esc(ticket.issueKey);
+  const legs = shipment?.legs ?? [];
+  const decision = ticket.signoff
+    ? `${ticket.signoff.decision === 'released' ? 'Released' : 'Rejected'}${ticket.signoff.auto ? ' by rule' : ` on ${when(ticket.signoff.at)}`}`
+    : 'No decision recorded yet';
+  return [
+    macro('info', `<p>Prepared from Cold Tab records to support a claim. It states what the records show; it is not legal advice and not a certificate. ${esc(NOTICE)}</p>`),
+    '<h2>Claim</h2>',
+    facts([
+      ['Against', `<strong>${esc(target.custodian)}</strong>`],
+      ['Warm time while they had the goods', `<strong>${esc(fmtMinutes(target.minutes))}</strong> of ${esc(fmtMinutes(entry.custody.totalMinutes))} in this record`],
+      ['Deviation ticket', ticketCell],
+      ['Batch', esc(entry.batchId)],
+      ['Shipment', esc(shipment ? `${shipment.id}${shipment.origin ? `, ${shipment.origin} to ${shipment.destination}` : ''}` : 'Not recorded')],
+      ['Product and safe range', `${esc(p.name)}, ${esc(p.lowC)} to ${esc(p.highC)} °C${p.source?.kind === 'real' ? '' : ' (<strong>sample data</strong>, not real product limits)'}`],
+    ]),
+    '<h2>Temperature record</h2>',
+    chartHtml(readings, p),
+    '<h2>Who had the goods while they were warm</h2>',
+    table(['Leg', 'Custodian', 'Warm time'], [
+      ...entry.custody.perLeg.map((l) => [esc(l.name), esc(l.custodian), esc(fmtMinutes(l.minutes))]),
+      ...(entry.custody.notAttributedMinutes > 0 ? [['Not attributed', 'No handover times cover this', esc(fmtMinutes(entry.custody.notAttributedMinutes))]] : []),
+    ]),
+    '<h2>Handover times</h2>',
+    legs.length
+      ? table(['Leg', 'Custodian', 'From', 'To'], legs.map((l) => [esc(l.name), esc(l.custodian), esc(when(Date.parse(l.start))), esc(when(Date.parse(l.end)))]))
+      : '<p>No handover times are recorded.</p>',
+    '<h2>Excursions</h2>',
+    entry.excursions.length
+      ? table(['Direction', 'From', 'To', 'Length', 'Peak'], entry.excursions.map((x) => [x.direction === 'warm' ? 'Above range' : 'Below range', esc(when(x.start)), esc(when(x.end)), esc(fmtMinutes(x.minutes)), `${esc(x.peakC)} °C`]))
+      : '<p>None.</p>',
+    '<h2>Verdict</h2>',
+    facts([
+      ['Recommendation from the rules', `<strong>${esc(entry.verdict.outcome.toUpperCase())}</strong>: ${esc(entry.verdict.ruleName)}. ${esc(entry.verdict.reason)}`],
+      ['Decision', esc(decision)],
+      ['File', esc(entry.filename)],
+      ['File fingerprint (SHA-256)', `<code>${esc(entry.fileHash)}</code>`],
+      ['Engine version and product profile version', `${esc(entry.engineVersion)}, version ${esc(entry.profileVersion)}`],
+    ]),
+  ].join('');
 }
 
 const readingsHtml = (readings) => {

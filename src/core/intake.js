@@ -1,10 +1,13 @@
 // Intake and ticket logic: turns a logger file into a tab entry and keeps the ticket in step.
-import { assess, EngineError, fmtMinutes, normalizeReadings, parseLoggerCsv, parseTime, splitByLegs, unionIntervals } from '../engine/index.js';
+import { assess, classifyExcursions, EngineError, fmtMinutes, normalizeReadings, parseLoggerCsv, parseTime, SHAPES, splitByLegs } from '../engine/index.js';
 import { answerCustomer, batchForRequest, decisionAnswer, firstAnswer, unreadableAnswer } from './portal.js';
-import { ensureReport, recalculate } from './report.js';
+import { claimPackHtml, ensureReport, recalculate } from './report.js';
+import { checkRouteSafely, correctiveFor, routeName, tabOf } from './routes.js';
+import { noteReject, noteRelease } from './savings.js';
+import { similarIncidents } from './similar.js';
 import { entriesOf, keys, listValues, NOTICE, packReadings, requireId, unpackReadings, UserError } from './store.js';
 
-export { NOTICE };
+export { NOTICE, tabOf };
 
 export const MAX_FILE_BYTES = 1024 * 1024;
 // ponytail: one stored value per logger file (240 KiB limit). Split by day when real files exceed this.
@@ -16,22 +19,15 @@ const MIN_REASON = 10;
 const legsToMs = (legs = []) =>
   legs.map((l) => ({ name: l.name, custodian: l.custodian, start: parseTime(l.start), end: parseTime(l.end) }));
 
-const newTicket = (issue) => ({ issueId: issue.id, issueKey: issue.key, batchId: null, shipmentId: null, seen: {}, errors: [], signoff: null, log: [] });
+const newTicket = (issue) => ({ issueId: issue.id, issueKey: issue.key, batchId: null, shipmentId: null, seen: {}, errors: [], signoff: null, approver: null, log: [] });
 
 export const getTicket = async (io, issue) => (await io.kv.get(keys.ticket(issue.id))) ?? newTicket(issue);
-const saveTicket = (io, ticket) => io.kv.set(keys.ticket(ticket.issueId), { ...ticket, updatedAt: io.now() });
+export const saveTicket = (io, ticket) => io.kv.set(keys.ticket(ticket.issueId), { ...ticket, updatedAt: io.now() });
 
 const stateOf = (ticket, latest) => {
   if (!latest) return 'quarantined';
   return ticket.signoff ? ticket.signoff.decision : 'under-assessment';
 };
-
-/** Current tab of a batch, computed from its entries so that it can never drift from them. */
-export function tabOf(batch, entries) {
-  const warmMs = unionIntervals(entries.flatMap((e) => e.warmIntervals)).reduce((sum, [s, e]) => sum + (e - s), 0);
-  const usedMinutes = (batch.priorMinutes ?? 0) + Math.round(warmMs / 60000);
-  return { budgetMinutes: batch.budgetMinutes, priorMinutes: batch.priorMinutes ?? 0, usedMinutes, balanceMinutes: batch.budgetMinutes - usedMinutes };
-}
 
 /**
  * Assesses one file for a linked ticket and stores the entry. Safe to call twice for the same file:
@@ -63,7 +59,10 @@ export async function assessFile(io, { issue, ticket, source, filename, attachme
 
   const { duplicate, ...assessment } = result;
   const entry = {
-    ...assessment, batchId: batch.id, issueId: issue.id, ticketKey: issue.key, shipmentId: ticket.shipmentId,
+    ...assessment,
+    // A suggestion for a person to confirm. Kept beside the engine result; it never changes the tab or the verdict.
+    shapes: classifyExcursions(parsed.readings, assessment.excursions, profile.highC),
+    batchId: batch.id, issueId: issue.id, ticketKey: issue.key, shipmentId: ticket.shipmentId,
     source, filename, attachmentId, appliedAt: io.now(), profile, observed: observed ?? null,
   };
   await io.kv.set(keys.readings(batch.id, entry.fileHash), packReadings(parsed.readings));
@@ -86,7 +85,8 @@ async function publish(io, ticket, latest) {
 
 const verdictComment = (entry) =>
   `Cold Tab assessed ${entry.filename}: ${entry.verdict.outcome.toUpperCase()} (${entry.verdict.ruleName}). ${entry.verdict.reason} ` +
-  `This file added ${fmtMinutes(entry.tab.addedMinutes)} of warm time to batch ${entry.batchId}, which now has ${fmtMinutes(entry.tab.balanceMinutes)} left of ${fmtMinutes(entry.tab.budgetMinutes)}. ${NOTICE}`;
+  `This file added ${fmtMinutes(entry.tab.addedMinutes)} of warm time to batch ${entry.batchId}, which now has ${fmtMinutes(entry.tab.balanceMinutes)} left of ${fmtMinutes(entry.tab.budgetMinutes)}. ` +
+  `${entry.profile?.source?.kind === 'real' ? '' : 'The product limits are sample data, not real product limits. '}${NOTICE}`;
 
 /** Records a new entry on its ticket: clears any earlier sign-off, auto-closes trivial releases, tells Jira. */
 async function record(io, ticket, entry) {
@@ -99,6 +99,8 @@ async function record(io, ticket, entry) {
   await io.jira.comment(ticket.issueKey, verdictComment(entry));
   await answerCustomer(io, ticket.issueKey, firstAnswer(entry));
   await ensureReport(io, ticket, entry); // only a release closed by rule has a decision to report here
+  if (ticket.signoff?.decision === 'released') await noteRelease(io, ticket, entry);
+  await checkRouteSafely(io, entry.shipmentId);
 }
 
 /** Assesses data that did not arrive as an attachment (a feed or sample data) and records it on the ticket. */
@@ -206,10 +208,20 @@ export async function saveShipmentLegs(io, shipmentId, legs, extra = {}) {
   for (const entry of affected) {
     await io.kv.set(keys.entry(entry.batchId, entry.fileHash), { ...entry, custody: splitByLegs(entry.warmIntervals, legsToMs(shipment.legs)), custodyUpdatedAt: io.now() });
   }
+  // A shipment that just got its route may complete a repeat pattern on that route.
+  if (affected.length) await checkRouteSafely(io, id);
   return shipment;
 }
 
-export async function saveTicketLegs(io, issue, legs) {
+/** Origin and destination typed by a person. Both or neither. */
+export function cleanRoute({ origin, destination } = {}) {
+  const o = String(origin ?? '').trim().slice(0, 80);
+  const d = String(destination ?? '').trim().slice(0, 80);
+  if (Boolean(o) !== Boolean(d)) throw new UserError('Give both the origin and the destination, or neither.');
+  return o ? { origin: o, destination: d } : {};
+}
+
+export async function saveTicketLegs(io, issue, legs, route = {}) {
   const ticket = await getTicket(io, issue);
   if (!ticket.batchId) throw new UserError('Choose a batch for this ticket first.');
   if (!ticket.shipmentId) {
@@ -219,7 +231,7 @@ export async function saveTicketLegs(io, issue, legs) {
       await io.kv.set(keys.entry(entry.batchId, entry.fileHash), { ...entry, shipmentId: ticket.shipmentId });
     }
   }
-  await saveShipmentLegs(io, ticket.shipmentId, legs, { source: 'manual' });
+  await saveShipmentLegs(io, ticket.shipmentId, legs, { ...cleanRoute(route), source: 'manual' });
 }
 
 const TRANSITION = { released: /releas/i, rejected: /reject/i };
@@ -233,8 +245,16 @@ export async function signOff(io, issue, accountId, { decision, reason }) {
   const ticket = await getTicket(io, issue);
   const latest = ticket.batchId ? latestFor(await entriesOf(io.kv, ticket.batchId), issue.id) : null;
   if (!latest) throw new UserError('There is no assessed logger file on this ticket yet, so there is nothing to sign off.');
+  const { approver } = ticket;
+  if (approver?.accountId) {
+    const { defaultApprover } = (await io.kv.get(keys.settings)) ?? {};
+    if (accountId !== approver.accountId && accountId !== defaultApprover?.accountId) {
+      throw new UserError(`Only the approver for this ticket${approver.name ? `, ${approver.name},` : ''} or the default approver can sign off.`);
+    }
+  }
   const override = (decision === 'released' && latest.verdict.outcome === 'reject') || (decision === 'rejected' && latest.verdict.outcome === 'release');
-  ticket.signoff = { decision, reason: text.slice(0, 2000), by: accountId, at: io.now(), auto: false, override, verdict: latest.verdict.outcome, fileHash: latest.fileHash };
+  ticket.signoff = { decision, reason: text.slice(0, 2000), by: accountId, at: io.now(), auto: false, override, verdict: latest.verdict.outcome, fileHash: latest.fileHash,
+    approverSource: approver?.accountId ? (accountId === approver.accountId ? approver.source : 'default') : 'none' };
   ticket.log.push({ type: 'signed', ...ticket.signoff });
   await saveTicket(io, ticket);
   await publish(io, ticket, latest);
@@ -242,6 +262,8 @@ export async function signOff(io, issue, accountId, { decision, reason }) {
   await answerCustomer(io, issue.key, decisionAnswer(ticket.batchId, decision));
   await io.jira.transitionTo(issue.key, TRANSITION[decision]);
   await ensureReport(io, ticket, latest);
+  if (decision === 'released') await noteRelease(io, ticket, latest);
+  else await noteReject(io, ticket.batchId);
 }
 
 const latestOf = async (io, issue) => {
@@ -264,6 +286,37 @@ export async function publishReport(io, issue) {
   const { ticket, latest } = await latestOf(io, issue);
   if (!ticket.signoff) throw new UserError('Sign off the decision first; the report records it.');
   return ensureReport(io, ticket, latest, { force: true });
+}
+
+/**
+ * Saves a claim pack in Confluence: the chart, the handover times and the verdict, aimed at the custodian who
+ * had the goods for most of the warm time. A person decides whether to send it.
+ */
+export async function createClaimPack(io, issue) {
+  const { ticket, latest } = await latestOf(io, issue);
+  const [target] = [...latest.custody.perLeg].sort((a, b) => b.minutes - a.minutes);
+  if (!target || target.minutes <= 0) {
+    throw new UserError('No warm time is attributed to a custodian, so there is nothing to claim. Enter the handover times first.');
+  }
+  const settings = (await io.kv.get(keys.settings)) ?? {};
+  if (!settings.reportSpaceId) throw new UserError('No Confluence space is chosen for reports. A Jira admin can choose one in Cold Tab settings.');
+  const shipment = ticket.shipmentId ? await io.kv.get(keys.shipment(ticket.shipmentId)) : null;
+  const packed = await io.kv.get(keys.readings(latest.batchId, latest.fileHash));
+  const jiraUrl = await io.jira.baseUrl().catch(() => null);
+  const title = `Cold Tab claim pack: ${issue.key}, ${target.custodian} (${new Date(io.now()).toISOString().slice(0, 16).replace('T', ' ')} UTC)`;
+  const body = claimPackHtml({ ticket, entry: latest, shipment, readings: packed ? unpackReadings(packed) : [], target, jiraUrl });
+  let page;
+  try {
+    page = await io.confluence.createPage({ spaceId: settings.reportSpaceId, title, body });
+  } catch (error) {
+    console.warn(`Cold Tab: claim pack for ${issue.key} was not saved: ${error.message}`);
+    throw new UserError('The claim pack could not be saved in Confluence. Check that Cold Tab is connected to Confluence on this site.');
+  }
+  ticket.claimPack = { title, url: page.url, custodian: target.custodian, minutes: target.minutes, fileHash: latest.fileHash, at: io.now() };
+  await saveTicket(io, ticket);
+  await io.jira.link(issue.key, page.url, title).catch((error) => console.warn(`Cold Tab: could not link the claim pack to ${issue.key}: ${error.message}`));
+  await io.jira.comment(issue.key, `Cold Tab saved a claim pack for ${target.custodian} (${fmtMinutes(target.minutes)} of warm time while they had the goods):`, { text: title, href: page.url });
+  return ticket.claimPack;
 }
 
 function chartOf(readings, profile) {
@@ -293,13 +346,15 @@ export async function panelView(io, issue) {
   const shipment = ticket.shipmentId ? await io.kv.get(keys.shipment(ticket.shipmentId)) : null;
   const packed = latest && (await io.kv.get(keys.readings(latest.batchId, latest.fileHash)));
   const profile = latest?.profile ?? (await io.kv.get(keys.profile(batch.productProfileId)));
+  const corrective = await correctiveFor(io, shipment);
+  const similar = latest ? similarIncidents(latest, await listValues(io.kv, 'entry:'), await listValues(io.kv, 'shipment:')) : null;
   return {
     linked: true, notice: NOTICE, state: stateOf(ticket, latest),
-    ticket: { issueKey: ticket.issueKey, batchId: ticket.batchId, shipmentId: ticket.shipmentId, signoff: ticket.signoff, errors: ticket.errors.slice(-5) },
+    ticket: { issueKey: ticket.issueKey, batchId: ticket.batchId, shipmentId: ticket.shipmentId, signoff: ticket.signoff, errors: ticket.errors.slice(-5), approver: ticket.approver ?? null },
     report: ticket.signoff && ticket.report?.decisionAt === ticket.signoff.at ? ticket.report : null,
     recalc: latest && ticket.recalc?.fileHash === latest.fileHash ? ticket.recalc : null,
     batch: { id: batch.id, priorMinutes: batch.priorMinutes ?? 0, priorNote: batch.priorNote ?? '' },
-    profile: { name: profile.name, lowC: profile.lowC, highC: profile.highC, version: profile.version, source: profile.source },
+    profile: { name: profile.name, lowC: profile.lowC, highC: profile.highC, version: profile.version, source: profile.source, allowance: profile.allowance ?? 'cumulative', notes: profile.notes ?? '' },
     tab: tabOf(batch, entries),
     history: entries.map((e) => ({
       fileHash: e.fileHash, ticketKey: e.ticketKey, filename: e.filename, appliedAt: e.appliedAt, addedMinutes: e.tab.addedMinutes,
@@ -308,10 +363,17 @@ export async function panelView(io, issue) {
     latest: latest && {
       filename: latest.filename, fileHash: latest.fileHash, source: latest.source, appliedAt: latest.appliedAt, verdict: latest.verdict,
       tab: latest.tab, stats: latest.stats, mktC: latest.mktC, gaps: latest.gaps, custody: latest.custody,
-      excursions: latest.excursions.map(({ direction, start, end, minutes, peakC, openStart, openEnd }) => ({ direction, start, end, minutes, peakC, open: openStart || openEnd })),
+      excursions: latest.excursions.map(({ direction, start, end, minutes, peakC, openStart, openEnd }, i) => {
+        const shape = latest.shapes?.[i] ?? null;
+        return { direction, start, end, minutes, peakC, open: openStart || openEnd, shape, shapeLabel: shape && SHAPES[shape].label, cause: shape && SHAPES[shape].cause };
+      }),
       engineVersion: latest.engineVersion, profileVersion: latest.profileVersion,
     },
     legs: shipment?.legs ?? [],
+    route: shipment?.origin && shipment?.destination ? { origin: shipment.origin, destination: shipment.destination, name: routeName(shipment) } : null,
+    corrective: corrective && { issueKey: corrective.issueKey, route: corrective.route, team: corrective.team },
+    similar,
+    claimPack: latest && ticket.claimPack?.fileHash === latest.fileHash ? ticket.claimPack : null,
     chart: packed ? chartOf(unpackReadings(packed), profile) : [],
   };
 }

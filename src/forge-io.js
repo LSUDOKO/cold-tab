@@ -38,6 +38,34 @@ async function confluence(path, options = {}) {
   return response.json();
 }
 
+/**
+ * Teamwork Graph curated queries. The API is only offered as the user (not as the app), so every answer is
+ * filtered by what the person who opened the screen may see. Throws on any failure; callers fall back.
+ */
+async function teamworkGraph(query, variables) {
+  const response = await asUser().requestTeamworkGraph(query, variables);
+  const body = await response.json().catch(() => null);
+  if (!response.ok || !body) throw new Error(`Teamwork Graph request failed with status ${response.status}`);
+  if (body.errors?.length) throw new Error(`Teamwork Graph: ${body.errors.map((e) => e.message).join('; ')}`);
+  return body.data ?? {};
+}
+const nodesOf = (connection) => (connection?.edges ?? []).map((edge) => edge?.node).filter(Boolean);
+
+const PAGE_OWNERS = `query coldTab_pageOwners($id: ID!) {
+  confluencePageOwners(id: $id, first: 5) { edges { node { __typename ... on AtlassianUser { id accountId name } } } }
+}`;
+const WORK_ITEM_GOALS = `query coldTab_workItemGoals($id: ID!) {
+  jiraWorkItemGoals(id: $id, first: 5) { edges { node { __typename ... on AtlassianGoal { id key name url } } } }
+}`;
+
+const USER_TEAMS = `query coldTab_userTeams($userId: ID!) {
+  atlassianUserInTeams(userId: $userId, first: 25) { edges { node { __typename ... on AtlassianTeam { id displayName } } } }
+}`;
+const TEAM_MEMBERS = `query coldTab_teamMembers($teamAri: ID!) {
+  atlassianTeamMembers(teamAri: $teamAri, first: 25) { edges { node { __typename ... on AtlassianUser { id accountId name } } } }
+}`;
+const userOf = (n) => ({ accountId: n.accountId ?? String(n.id ?? '').split('/').pop(), name: n.name ?? null });
+
 let jiraBaseUrl;
 
 export const io = {
@@ -47,6 +75,7 @@ export const io = {
   kv: {
     get: (key) => kvs.get(key),
     set: (key, value) => kvs.set(key, value),
+    delete: (key) => kvs.delete(key),
     getSecret: (key) => kvs.getSecret(key),
     setSecret: (key, value) => kvs.setSecret(key, value),
     async list(prefix) {
@@ -65,10 +94,11 @@ export const io = {
 
   jira: {
     async getIssue(key) {
-      const issue = await json(route`/rest/api/3/issue/${key}?fields=summary,attachment,description,project`);
+      const issue = await json(route`/rest/api/3/issue/${key}?fields=summary,attachment,description,project,status`);
       return {
         id: issue.id,
         key: issue.key,
+        statusCategory: issue.fields.status?.statusCategory?.key ?? null, // 'new', 'indeterminate' or 'done'
         summary: issue.fields.summary,
         description: plainText(issue.fields.description).trim(),
         projectKey: issue.fields.project.key,
@@ -126,6 +156,8 @@ export const io = {
         return false;
       }
     },
+    /** Makes the person the ticket's assignee. */
+    assign: (key, accountId) => send(route`/rest/api/3/issue/${key}/assignee`, 'PUT', { accountId }),
     async listProjects() {
       const page = await json(route`/rest/api/3/project/search?maxResults=100&orderBy=name`);
       return page.values.map((p) => ({ key: p.key, name: p.name }));
@@ -148,6 +180,33 @@ export const io = {
         body: JSON.stringify({ spaceId, status: 'current', title, body: { representation: 'storage', value: body } }),
       });
       return { id: page.id, url: `${page._links.base}${page._links.webui}` };
+    },
+    async getPage(pageId) {
+      const page = await confluence(route`/wiki/api/v2/pages/${pageId}`);
+      return { id: String(page.id), title: page.title, url: `${page._links?.base ?? ''}${page._links?.webui ?? ''}` };
+    },
+  },
+
+  graph: {
+    /** Owners of a Confluence page, as { accountId, name }. */
+    async pageOwners(cloudId, pageId) {
+      const data = await teamworkGraph(PAGE_OWNERS, { id: `ari:cloud:confluence:${cloudId}:page/${pageId}` });
+      return nodesOf(data.confluencePageOwners).map(userOf).filter((u) => u.accountId);
+    },
+    /** Atlassian teams a user belongs to, as { id (team ARI), name }. */
+    async userTeams(accountId) {
+      const data = await teamworkGraph(USER_TEAMS, { userId: `ari:cloud:identity::user/${accountId}` });
+      return nodesOf(data.atlassianUserInTeams).filter((n) => n.id).map((n) => ({ id: n.id, name: n.displayName ?? 'Unnamed team' }));
+    },
+    /** Members of a team, as { accountId, name }. */
+    async teamMembers(teamAri) {
+      const data = await teamworkGraph(TEAM_MEMBERS, { teamAri });
+      return nodesOf(data.atlassianTeamMembers).map(userOf).filter((u) => u.accountId);
+    },
+    /** Atlassian goals linked to a Jira work item, as { id, key, name, url }. */
+    async workItemGoals(cloudId, issueId) {
+      const data = await teamworkGraph(WORK_ITEM_GOALS, { id: `ari:cloud:jira:${cloudId}:issue/${issueId}` });
+      return nodesOf(data.jiraWorkItemGoals).filter((n) => n.id).map((n) => ({ id: n.id, key: n.key ?? null, name: n.name ?? n.key ?? 'Unnamed goal', url: n.url ?? null }));
     },
   },
 };

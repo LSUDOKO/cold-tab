@@ -11,8 +11,11 @@ export { meanKineticTemperature } from './mkt.js';
 export { applyToTab, unionIntervals } from './tab.js';
 export { splitByLegs } from './custody.js';
 export { decide, fmtMinutes, RULE_NAMES, validateProfile } from './verdict.js';
+export { MIN_TRIPS, percentile75, preShipVerdict } from './preship.js';
+export { classifyExcursions, SHAPE_RULES, SHAPES } from './fingerprint.js';
 
-export const ENGINE_VERSION = '1.0.0';
+// 1.1.0 added the one-time allowance rule. Profiles without `allowance: 'one-time'` give the same results as 1.0.0.
+export const ENGINE_VERSION = '1.1.0';
 
 const round2 = (x) => Math.round(x * 100) / 100;
 
@@ -43,7 +46,9 @@ export function assess({ readings, fileHash, profile, batch, entries = [], legs 
     earlier: entries.flatMap((e) => e.warmIntervals),
     incoming: warmIntervals,
   });
-  const verdict = decide({ profile, maxC, minC, tab, gaps, excursions, mktC });
+  // Warm time before this file: earlier files on the tab, or warm time recorded before tracking began.
+  const earlierWarm = entries.some((e) => e.warmIntervals.length > 0) || (batch.priorMinutes ?? 0) > 0;
+  const verdict = decide({ profile, maxC, minC, tab, gaps, excursions, mktC, earlierWarm });
 
   return {
     duplicate: false,

@@ -142,6 +142,29 @@ modules:
           type: string
           required: false
           description: "Part of the destination name. Leave empty for every destination"
+    - key: pre-ship-check
+      name: Pre-ship check
+      function: tool-pre-ship
+      actionVerb: GET
+      description: >
+        Check whether a batch can go on a route: compares the warm time left on its tab with what the route
+        usually costs. Answers safe, risky, do not ship this way, or not enough history. Read-only.
+      inputs:
+        batchId:
+          title: Batch id
+          type: string
+          required: true
+          description: "The batch or lot id, for example SAMPLE-LOT-B"
+        destination:
+          title: Destination
+          type: string
+          required: true
+          description: "Part of the destination name, for example clinic"
+        origin:
+          title: Origin
+          type: string
+          required: false
+          description: "Part of the origin name. Needed only when more than one route goes to the destination"
   rovo:agent:
     - key: excursion-analyst
       name: Excursion Analyst
@@ -152,10 +175,12 @@ modules:
         - Draft an impact assessment for COLD-2
         - How much warm time is left on batch SAMPLE-LOT-B?
         - Which routes have had repeat incidents?
+        - Can SAMPLE-LOT-B ship to the Regional clinic?
       actions:
         - assess-excursion
         - get-lot-budget
         - lane-risk
+        - pre-ship-check
       skills:
         - assess-cold-chain-excursion
   rovo:skill:
@@ -167,6 +192,7 @@ modules:
           - assess-excursion
           - get-lot-budget
           - lane-risk
+          - pre-ship-check
   rovo:mcp:
     - key: coldtab-mcp
       name: Cold Tab
@@ -174,6 +200,7 @@ modules:
         - assess-excursion
         - get-lot-budget
         - lane-risk
+        - pre-ship-check
   function:
     - key: panel-resolver
       handler: index.panel
@@ -183,6 +210,8 @@ modules:
       handler: index.lotBudgetTool
     - key: tool-lane-risk
       handler: index.laneRiskTool
+    - key: tool-pre-ship
+      handler: index.preShipTool
     - key: hub-resolver
       handler: index.hub
     - key: admin-resolver
@@ -202,7 +231,14 @@ permissions:
     - write:jira-work
     - storage:app
     - read:space:confluence
+    - read:page:confluence
     - write:page:confluence
+    # Teamwork Graph (read-only): the owner of a procedure page, the goals linked to a ticket, and route teams.
+    - read:graph:page:confluence
+    - read:graph:user:atlassian
+    - read:graph:issue:jira
+    - read:graph:goal:atlassian
+    - read:graph:team:atlassian
 app:
   runtime:
     name: nodejs24.x

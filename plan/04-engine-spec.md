@@ -62,12 +62,14 @@ Check the rules in this order. The first one that matches decides, and its name 
 | 1 | Any reading above the profile's absolute maximum | Reject |
 | 2 | The product is freeze-sensitive and any reading is below its freeze limit | Reject |
 | 3 | The tab is overdrawn | Reject |
+| 3a | The profile is a one-time allowance and this is not the first warm excursion: the file has two or more, or the batch was warm before (an earlier file, or warm time recorded before tracking) | Hold |
 | 4 | The file has a data gap | Hold |
 | 5 | One excursion is longer than the profile's single-excursion maximum | Hold |
 | 6 | Less than the hold fraction of the budget is left (default one quarter) | Hold |
 | 7 | MKT over the whole record is above the profile's high limit | Hold |
 | 8 | None of the above | Release |
 
+- Rule 3a and the one-time allowance were added in engine 1.1.0, for products labelled for WHO's controlled temperature chain (a single excursion up to a stated temperature, for a stated time, just before use). For such a profile the budget is the permitted time, the absolute maximum is the permitted temperature, and rule 7 (MKT) does not apply, because the label already permits a stay far above the storage range. Profiles without a one-time allowance give the same results as engine 1.0.0.
 - "Reject" is a recommendation. A quality lead confirms it.
 - A quality lead can override any verdict with a written reason. The override and the reason are stored and shown in the report.
 - Only a release with no excursion longer than a few minutes should close automatically. Make that threshold a profile setting.
@@ -102,6 +104,20 @@ A rule-based label for the shape of a warm excursion. It is a suggestion for a p
 | Sawtooth | Repeated small peaks at regular intervals | Defrost cycles |
 
 Choose the thresholds from real sample files during the build and write them into this table.
+
+Thresholds as built (`src/engine/fingerprint.js`), chosen against the sample files and synthetic test curves. No real customer file has been checked yet. Rules are applied in this order; "near the peak" means at least 80 % of the way from the high limit to the peak.
+
+| Label | Rule |
+| --- | --- |
+| Sawtooth | The file has 3 or more warm excursions, none longer than 60 min, starting at regular intervals (coefficient of variation of the gaps between starts at most 0.25). All of them get this label |
+| Spike | The excursion lasts 45 min or less |
+| Step | It is near the peak within 30 min of crossing the limit, and at least half of its readings are near the peak |
+| Drift | It takes longer than 30 min to get near the peak, and peaks in the second half of the excursion |
+| Unclear | None of the above |
+
+The fingerprint is stored beside the engine result and never changes the tab or the verdict. Similar incidents are earlier files whose longest warm excursion has the same label, ranked by shared route (counts double), shared main custodian and shared product, then newest first.
+
+As built, route memory groups trips by origin and destination only. The custodian is shown per route, with the warm minutes each one held, rather than splitting a route by custodian: one trip usually has several custodians, so a repeat problem at a handover would otherwise be spread over several half-routes.
 
 ## Saved loss
 

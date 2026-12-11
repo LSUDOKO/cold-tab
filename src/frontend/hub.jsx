@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import {
-  DynamicTable, Heading, Inline, Label, Link, LoadingButton, Lozenge, Select, Spinner, Stack, Tab, TabList, TabPanel, Tabs, Text, Textfield,
+  DynamicTable, Heading, Inline, Label, Link, LoadingButton, Lozenge, SectionMessage, Select, Spinner, Stack, Tab, TabList, TabPanel, Tabs, Text, Textfield,
 } from '@forge/react';
 import { cells, ErrorNote, field, fmtMinutes, head, Outcome, useScreen } from './shared';
 
@@ -12,12 +12,14 @@ const NewBatch = ({ profiles, busy, act }) => {
   const [profile, setProfile] = useState(null);
   const [prior, setPrior] = useState('0');
   const [note, setNote] = useState('');
+  const [value, setValue] = useState('');
   const [round, setRound] = useState(0); // changes after a save, so the fields are redrawn empty
   const create = async () => {
-    if (await act('createBatch', { id: id.trim(), productProfileId: profile, priorMinutes: Number(prior), priorNote: note })) {
+    if (await act('createBatch', { id: id.trim(), productProfileId: profile, priorMinutes: Number(prior), priorNote: note, value: value.trim() })) {
       setId('');
       setPrior('0');
       setNote('');
+      setValue('');
       setRound((n) => n + 1);
     }
   };
@@ -32,6 +34,8 @@ const NewBatch = ({ profiles, busy, act }) => {
       <Textfield key={`prior${round}`} id="batch-prior" type="number" min={0} defaultValue={prior} onChange={field(setPrior)} />
       <Label labelFor="batch-note">Where that figure comes from</Label>
       <Textfield id="batch-note" key={`note${round}`} placeholder="Needed only when the figure above is not zero" defaultValue={note} onChange={field(setNote)} />
+      <Label labelFor="batch-value">Value of the batch (optional, for the saved-loss figure)</Label>
+      <Textfield id="batch-value" key={`value${round}`} type="number" min={0} placeholder="For example 48000" defaultValue={value} onChange={field(setValue)} />
       <Inline>
         <LoadingButton appearance="primary" isLoading={busy} isDisabled={!id.trim() || !profile} onClick={create}>Create batch</LoadingButton>
       </Inline>
@@ -39,10 +43,88 @@ const NewBatch = ({ profiles, busy, act }) => {
   );
 };
 
+const Routes = ({ view }) => (
+  <Stack space="space.100">
+    <Text>Trips and incidents per route, from assessed logger files and trips the feed reported in range. A route is flagged after {view.routeRule.count} incidents within {view.routeRule.days} days, and one corrective-action ticket is opened.</Text>
+    <DynamicTable
+      head={head('Route', 'Trips', 'Incidents', `In the last ${view.routeRule.days} days`, 'Warm time in incidents', 'Usual cost', 'Team', 'Corrective action')}
+      rows={view.routes.map((r) => ({
+        key: r.key,
+        cells: cells(
+          <Inline space="space.050" alignBlock="center"><Text>{r.route}</Text>{r.sampleHistory ? <Lozenge appearance="new">Sample data</Lozenge> : null}</Inline>,
+          String(r.trips), String(r.incidents), String(r.incidentsInWindow), fmtMinutes(r.warmMinutes),
+          r.usualMinutes == null ? 'Not enough history' : fmtMinutes(r.usualMinutes),
+          r.team?.name ?? '–',
+          r.corrective ? <Link href={`/browse/${r.corrective.issueKey}`}>{r.corrective.issueKey}</Link> : '–',
+        ),
+      }))}
+      emptyView={<Text>No shipment has an origin and a destination yet. They come from the feed, or from the handover times on a ticket.</Text>}
+    />
+  </Stack>
+);
+
+const PRESHIP = { safe: ['success', 'Safe'], risky: ['warning', 'Risky'], 'do-not-ship': ['error', 'Do not ship this way'], 'not-enough-history': ['information', 'Not enough history'] };
+
+const PreShip = ({ view, busy, act }) => {
+  const [batch, setBatch] = useState(null);
+  const [route, setRoute] = useState(null);
+  const [result, setResult] = useState(null);
+  const check = async () => setResult(await act('preShip', { batchId: batch, routeKey: route }, true));
+  const [appearance, label] = PRESHIP[result?.outcome] ?? [];
+  return (
+    <Stack space="space.150">
+      <Text>Before a batch leaves, compare what is left on its tab with what the route usually costs: the 75th percentile of warm time over the route's recent trips. A record of past trips, not a forecast.</Text>
+      <Label labelFor="preship-batch">Batch</Label>
+      <Select inputId="preship-batch" placeholder="Choose a batch" options={view.batches.map((b) => ({ label: `${b.id} (${fmtMinutes(b.tab.balanceMinutes)} left)`, value: b.id }))} onChange={(o) => { setBatch(o?.value ?? null); setResult(null); }} />
+      <Label labelFor="preship-route">Route</Label>
+      <Select inputId="preship-route" placeholder="Choose a route" options={view.routes.map((r) => ({ label: r.route, value: r.key }))} onChange={(o) => { setRoute(o?.value ?? null); setResult(null); }} />
+      <Inline>
+        <LoadingButton appearance="primary" isLoading={busy} isDisabled={!batch || !route} onClick={check}>Check</LoadingButton>
+      </Inline>
+      {result ? (
+        <SectionMessage appearance={appearance} title={`${label}: ${result.batchId} on ${result.route}`}>
+          <Text>{result.reason}</Text>
+          {result.sampleHistory ? <Text size="small">Part of this route's history is sample data.</Text> : null}
+          {result.limitsAreSample ? <Text size="small">The batch's product limits are sample data, not real product limits.</Text> : null}
+        </SectionMessage>
+      ) : null}
+    </Stack>
+  );
+};
+
+const SavedLoss = ({ saved }) => (
+  <Stack space="space.100">
+    <Text>
+      Batches the tab released that a blanket rule ("scrap any batch with an excursion over {fmtMinutes(saved.rule.scrapOverMinutes)}") would have thrown away.
+      A batch rejected later is taken off again.
+    </Text>
+    <Heading size="medium">
+      {saved.batches} batch{saved.batches === 1 ? '' : 'es'} kept{saved.value ? `, worth ${saved.value.toLocaleString('en')} ${saved.currency}`.trimEnd() : ''}
+    </Heading>
+    {saved.withoutValue ? <Text size="small">{saved.withoutValue} of them have no value recorded, so they add no money.</Text> : null}
+    <DynamicTable
+      head={head('Batch', 'Ticket', 'Longest excursion', 'Value')}
+      rows={saved.items.map((s) => ({
+        key: s.batchId,
+        cells: cells(s.batchId, <Link href={`/browse/${s.ticketKey}`}>{s.ticketKey}</Link>, fmtMinutes(s.longestMinutes), s.value == null ? 'Not recorded' : `${s.value.toLocaleString('en')} ${saved.currency}`.trim()),
+      }))}
+      emptyView={<Text>No batch has been kept that the blanket rule would have scrapped.</Text>}
+    />
+  </Stack>
+);
+
 export const Hub = () => {
   const { data: view, error, busy, act } = useScreen();
   if (!view) return error ? <ErrorNote error={error} /> : <Spinner label="Loading Cold Tab" />;
   const names = Object.fromEntries(view.profiles.map((p) => [p.id, p.name]));
+  const sourced = new Set(view.profiles.filter((p) => p.source?.kind === 'real').map((p) => p.id));
+  // The budget is a product limit, so an unsourced one carries the badge in the same row.
+  const product = (id) => (
+    <Inline space="space.050" alignBlock="center">
+      <Text>{names[id] ?? id}</Text>
+      {sourced.has(id) ? null : <Lozenge appearance="new">Sample data</Lozenge>}
+    </Inline>
+  );
   return (
     <Stack space="space.300">
       <Text>Every batch keeps one running tab of warm time. Each incident is subtracted from the same budget.</Text>
@@ -51,6 +133,9 @@ export const Hub = () => {
         <TabList>
           <Tab>Batches</Tab>
           <Tab>Incidents</Tab>
+          <Tab>Routes</Tab>
+          <Tab>Pre-ship check</Tab>
+          <Tab>Saved loss</Tab>
           <Tab>Product profiles</Tab>
         </TabList>
         <TabPanel>
@@ -59,7 +144,7 @@ export const Hub = () => {
               head={head('Batch', 'Product', 'Budget', 'Used', 'Left', 'Incidents')}
               rows={view.batches.map((b) => ({
                 key: b.id,
-                cells: cells(b.id, names[b.productProfileId] ?? b.productProfileId, fmtMinutes(b.tab.budgetMinutes), fmtMinutes(b.tab.usedMinutes),
+                cells: cells(b.id, product(b.productProfileId), fmtMinutes(b.tab.budgetMinutes), fmtMinutes(b.tab.usedMinutes),
                   b.tab.balanceMinutes < 0 ? `Over by ${fmtMinutes(-b.tab.balanceMinutes)}` : fmtMinutes(b.tab.balanceMinutes), String(b.history.length)),
               }))}
               emptyView={<Text>No batches yet. Create one below, or ask a Jira admin to load the sample data.</Text>}
@@ -79,11 +164,21 @@ export const Hub = () => {
           />
         </TabPanel>
         <TabPanel>
+          <Routes view={view} />
+        </TabPanel>
+        <TabPanel>
+          <PreShip view={view} busy={busy} act={act} />
+        </TabPanel>
+        <TabPanel>
+          <SavedLoss saved={view.savedLoss} />
+        </TabPanel>
+        <TabPanel>
           <DynamicTable
-            head={head('Product', 'Safe range', 'Warm-time budget', 'Source of the limits', 'Version')}
+            head={head('Product', 'Safe range', 'Warm-time budget', 'Kind', 'Source of the limits', 'Version')}
             rows={view.profiles.map((p) => ({
               key: p.id,
-              cells: cells(p.name, `${p.lowC} to ${p.highC} °C`, fmtMinutes(p.budgetMinutes), <Source source={p.source} />, String(p.version)),
+              cells: cells(p.name, `${p.lowC} to ${p.highC} °C`, fmtMinutes(p.budgetMinutes),
+                p.allowance === 'one-time' ? 'One-time allowance' : 'Cumulative', <Source source={p.source} />, String(p.version)),
             }))}
             emptyView={<Text>No product profiles yet. A Jira admin adds them under Cold Tab settings.</Text>}
           />

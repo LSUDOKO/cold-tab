@@ -2,8 +2,8 @@
 // calculated by a language model, and nothing here changes a verdict, a tab or a sign-off.
 import { fmtMinutes } from '../engine/index.js';
 import { panelView, tabOf } from './intake.js';
-import { routeStats } from './routes.js';
-import { entriesOf, keys, listValues, NOTICE } from './store.js';
+import { preShipCheck, routeStats } from './routes.js';
+import { entriesOf, keys, listValues, NOTICE, UserError } from './store.js';
 
 const ISSUE_KEY = /^[A-Z][A-Z0-9_]{1,9}-[1-9]\d{0,8}$/;
 const MAX_ROWS = 20;
@@ -13,7 +13,10 @@ const span = (minutes) => {
   const size = Math.abs(minutes);
   return { minutes, text: size >= 60 ? `${fmtMinutes(size)} (${size} minutes)` : fmtMinutes(size) };
 };
-const sourceOf = (source) => (source?.kind === 'real' ? { kind: 'real', title: source.title, url: source.url } : { kind: 'sample', note: 'Sample data, not real product limits.' });
+const sourceOf = (source) => (source?.kind === 'real' ? { kind: 'real', title: source.title, url: source.url, quote: source.quote ?? null } : { kind: 'sample', note: 'Sample data, not real product limits.' });
+const allowanceOf = (profile) => (profile.allowance === 'one-time'
+  ? { kind: 'one-time', meaning: 'A single excursion is allowed, just before use. A second one holds the batch.', notes: profile.notes || null }
+  : { kind: 'cumulative', meaning: 'Every excursion is taken from one running budget.', notes: profile.notes || null });
 const missing = (message) => ({ found: false, message, notice: NOTICE });
 
 /** The stored assessment of one deviation ticket. The caller must be allowed to see the ticket. */
@@ -27,7 +30,7 @@ export async function assessExcursion(io, { issueKey }) {
   const { latest, ticket, tab } = view;
   const base = {
     found: true, issueKey: key, batchId: ticket.batchId, shipmentId: ticket.shipmentId, state: view.state,
-    product: { name: view.profile.name, safeRangeC: { low: view.profile.lowC, high: view.profile.highC }, limitsSource: sourceOf(view.profile.source) },
+    product: { name: view.profile.name, safeRangeC: { low: view.profile.lowC, high: view.profile.highC }, limitsSource: sourceOf(view.profile.source), allowance: allowanceOf(view.profile) },
     batchTabNow: { budget: span(tab.budgetMinutes), used: span(tab.usedMinutes), left: span(tab.balanceMinutes), overdrawn: tab.balanceMinutes < 0 },
     notice: NOTICE,
   };
@@ -48,6 +51,14 @@ export async function assessExcursion(io, { issueKey }) {
     decision: ticket.signoff
       ? { decision: ticket.signoff.decision, closedByRule: Boolean(ticket.signoff.auto), byAccountId: ticket.signoff.by, at: iso(ticket.signoff.at), reason: ticket.signoff.reason, overridesRecommendation: Boolean(ticket.signoff.override) }
       : null,
+    approver: ticket.approver
+      ? {
+        accountId: ticket.approver.accountId, name: ticket.approver.name,
+        chosenBy: { 'page-owner': 'owner of the product procedure page, from the Teamwork Graph', default: 'default approver in Cold Tab settings', none: 'nobody: anyone who can edit the ticket may sign off' }[ticket.approver.source],
+        procedurePage: ticket.approver.page ? { title: ticket.approver.page.title, url: ticket.approver.page.url } : null,
+        note: ticket.approver.note,
+      }
+      : null,
     decisionNeeded: ticket.signoff ? null : 'No decision is recorded. A qualified person signs off in the Cold Tab panel on the ticket.',
     report: view.report?.published ? { title: view.report.title, url: view.report.url } : null,
     repeatable: { engineVersion: latest.engineVersion, profileVersion: latest.profileVersion, fileFingerprint: latest.fileHash },
@@ -65,11 +76,40 @@ export async function getLotBudget(io, { batchId }) {
   const profile = entries.at(-1)?.profile ?? (await io.kv.get(keys.profile(batch.productProfileId)));
   return {
     found: true, batchId: batch.id,
-    product: { name: profile.name, safeRangeC: { low: profile.lowC, high: profile.highC }, limitsSource: sourceOf(profile.source) },
+    product: { name: profile.name, safeRangeC: { low: profile.lowC, high: profile.highC }, limitsSource: sourceOf(profile.source), allowance: allowanceOf(profile) },
     budget: span(tab.budgetMinutes), used: span(tab.usedMinutes), left: span(tab.balanceMinutes), overdrawn: tab.balanceMinutes < 0,
     warmTimeBeforeTracking: batch.priorMinutes ? { ...span(batch.priorMinutes), note: batch.priorNote } : null,
     filesCounted: entries.length,
     history: entries.slice(-MAX_ROWS).map((e) => ({ ticket: e.ticketKey, file: e.filename, assessedAt: iso(e.appliedAt), added: span(e.tab.addedMinutes), leftAfter: span(e.tab.balanceMinutes), recommendation: e.verdict.outcome })),
+    notice: NOTICE,
+  };
+}
+
+/** Can this batch go on this route? Compares what is left on its tab with what the route usually costs. */
+export async function preShip(io, { batchId, origin, destination }) {
+  const wanted = String(batchId ?? '').trim();
+  if (!wanted) return missing('Give a batch id, for example SAMPLE-LOT-B.');
+  if (!String(destination ?? '').trim() && !String(origin ?? '').trim()) return missing('Give the destination of the planned shipment, and the origin if more than one route goes there.');
+  const batch = (await io.kv.get(keys.batch(wanted))) ?? (await listValues(io.kv, 'batch:')).find((b) => b.id.toLowerCase() === wanted.toLowerCase());
+  if (!batch) return missing(`Batch ${wanted} is not known to Cold Tab. Batches are created on the Cold Tab page in Jira.`);
+  let check;
+  try {
+    check = await preShipCheck(io, { batchId: batch.id, origin, destination });
+  } catch (error) {
+    if (error instanceof UserError) return missing(`${error.message} Call lane-risk with no filters to list every route.`);
+    throw error;
+  }
+  return {
+    found: true, batchId: check.batchId, route: check.route,
+    recommendation: { 'not-enough-history': 'not enough history', safe: 'safe', risky: 'risky', 'do-not-ship': 'do not ship this way' }[check.outcome],
+    reason: check.reason,
+    leftOnTabNow: span(check.balanceMinutes),
+    usualRouteCost: check.usualMinutes == null ? null : span(check.usualMinutes),
+    leftAfterUsualTrip: check.afterMinutes == null ? null : span(check.afterMinutes),
+    tripsOnRecord: check.trips,
+    basis: 'The usual cost is the 75th percentile of warm time over the route\'s recent recorded trips, incidents or not. A record of what happened, not a forecast.',
+    historyIsSample: check.sampleHistory ? 'Part of this route\'s history is sample data.' : null,
+    limitsAreSample: check.limitsAreSample ? 'The batch\'s product limits are sample data, not real product limits.' : null,
     notice: NOTICE,
   };
 }
@@ -87,7 +127,7 @@ export async function laneRisk(io, { origin, destination } = {}) {
     found: true,
     basis: 'Counts of files assessed by Cold Tab. An incident is a file with at least one excursion. This is a record of what happened, not a forecast.',
     routes: routes.slice(0, MAX_ROWS).map((r) => ({
-      route: r.route, origin: r.origin, destination: r.destination, shipments: r.shipments, filesAssessed: r.filesAssessed,
+      route: r.route, origin: r.origin, destination: r.destination, shipments: r.shipments, tripsRecorded: r.trips.length, filesAssessed: r.filesAssessed,
       incidents: r.incidents.length, warmTimeInIncidents: span(r.warmMinutes), recommendations: r.outcomes,
       warmTimeByCustodian: Object.entries(r.custodians).sort((a, b) => b[1] - a[1]).map(([custodian, minutes]) => ({ custodian, ...span(minutes) })),
       lastIncidents: r.incidents.slice(-5).map((i) => ({ ticket: i.ticketKey, batchId: i.batchId, at: iso(i.at), added: span(i.addedMinutes), recommendation: i.outcome })),

@@ -16,16 +16,19 @@ export async function isPortalTicket(io, issueKey) {
 }
 
 const AUTOMATIC = 'This is an automatic first answer.';
+// Said to the customer whenever the limits behind an answer were invented for a demonstration.
+const SAMPLE_LIMITS = 'Note: the product limits used here are sample data, set up for a demonstration, not real product limits.';
+const sampleNote = (entry) => (entry.profile?.source?.kind === 'real' ? '' : ` ${SAMPLE_LIMITS}`);
 
 /** "Use" is said only when the rules closed the release themselves. Anything else waits for a person. */
 export function firstAnswer(entry) {
   if (entry.verdict.outcome === 'release' && entry.verdict.autoClose) {
-    return `Thank you for the temperature record. We checked it for batch ${entry.batchId}: the delivery stayed within the limits set for this product, so you can use it. ${AUTOMATIC}`;
+    return `Thank you for the temperature record. We checked it for batch ${entry.batchId}: the delivery stayed within the limits set for this product, so you can use it. ${AUTOMATIC}${sampleNote(entry)}`;
   }
   if (entry.verdict.outcome === 'reject') {
-    return `Thank you for the temperature record. It shows that batch ${entry.batchId} was outside the limits set for this product. Do not use it. Keep it apart from other stock at its labelled storage temperature; our quality team will confirm what to do next. ${AUTOMATIC}`;
+    return `Thank you for the temperature record. It shows that batch ${entry.batchId} was outside the limits set for this product. Do not use it. Keep it apart from other stock at its labelled storage temperature; our quality team will confirm what to do next. ${AUTOMATIC}${sampleNote(entry)}`;
   }
-  return `Thank you for the temperature record. Batch ${entry.batchId} needs a review by our quality team. Please keep it in quarantine at its labelled storage temperature and do not use it until we reply here with the decision. ${AUTOMATIC}`;
+  return `Thank you for the temperature record. Batch ${entry.batchId} needs a review by our quality team. Please keep it in quarantine at its labelled storage temperature and do not use it until we reply here with the decision. ${AUTOMATIC}${sampleNote(entry)}`;
 }
 
 export const decisionAnswer = (batchId, decision) =>

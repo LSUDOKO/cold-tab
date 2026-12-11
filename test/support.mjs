@@ -9,7 +9,9 @@ export function fakeIo() {
   const secrets = new Map();
   const issues = new Map();
   const files = new Map();
-  const log = { comments: [], replies: [], properties: {}, transitions: [], pages: [], links: [] };
+  const log = { comments: [], replies: [], properties: {}, transitions: [], pages: [], links: [], assignments: [], graph: [] };
+  // The Teamwork Graph as tests see it: page id to owners, issue id to goals. `graphDown` makes every call fail.
+  const graph = { owners: new Map(), goals: new Map(), teams: new Map(), members: new Map() };
   let clock = Date.UTC(2026, 11, 10);
   let n = 100;
   const io = {
@@ -19,6 +21,7 @@ export function fakeIo() {
     kv: {
       get: async (k) => clone(data.get(k)),
       set: async (k, v) => void data.set(k, clone(v)),
+      delete: async (k) => void data.delete(k),
       list: async (prefix) => [...data].filter(([k]) => k.startsWith(prefix)).map(([key, value]) => ({ key, value: clone(value) })),
       getSecret: async (k) => secrets.get(k),
       setSecret: async (k, v) => void secrets.set(k, v),
@@ -48,6 +51,7 @@ export function fakeIo() {
         return id;
       },
       transitionTo: async (key, pattern) => void log.transitions.push({ key, pattern: String(pattern) }),
+      assign: async (key, accountId) => void log.assignments.push({ key, accountId }),
       listProjects: async () => [{ key: 'CCD', name: 'Cold Chain Deviations' }, { key: 'HELP', name: 'Customer Help' }],
       issueTypes: async () => [{ id: '1', name: 'Task', subtask: false }, { id: '2', name: 'Deviation', subtask: false }, { id: '3', name: 'Sub-task', subtask: true }],
     },
@@ -58,8 +62,35 @@ export function fakeIo() {
         log.pages.push({ spaceId, title, body });
         return { id: String(log.pages.length), url: `https://site.invalid/wiki/pages/${log.pages.length}` };
       },
+      getPage: async (id) => {
+        if (!graph.owners.has(id)) throw new Error('Confluence GET request failed with status 404');
+        return { id, title: `Procedure ${id}`, url: `https://site.invalid/wiki/spaces/QA/pages/${id}` };
+      },
+    },
+    graph: {
+      pageOwners: async (cloudId, pageId) => {
+        log.graph.push({ query: 'pageOwners', cloudId, id: pageId });
+        if (io.graphDown) throw new Error('Teamwork Graph request failed with status 503');
+        return clone(graph.owners.get(pageId) ?? []);
+      },
+      userTeams: async (accountId) => {
+        log.graph.push({ query: 'userTeams', id: accountId });
+        if (io.graphDown) throw new Error('Teamwork Graph request failed with status 503');
+        return clone(graph.teams.get(accountId) ?? []);
+      },
+      teamMembers: async (teamAri) => {
+        log.graph.push({ query: 'teamMembers', id: teamAri });
+        if (io.graphDown) throw new Error('Teamwork Graph request failed with status 503');
+        return clone(graph.members.get(teamAri) ?? []);
+      },
+      workItemGoals: async (cloudId, issueId) => {
+        log.graph.push({ query: 'workItemGoals', cloudId, id: issueId });
+        if (io.graphDown) throw new Error('Teamwork Graph request failed with status 503');
+        return clone(graph.goals.get(issueId) ?? []);
+      },
     },
   };
+  io.graphData = graph;
   return io;
 }
 

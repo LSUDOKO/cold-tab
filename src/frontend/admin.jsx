@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import {
-  Checkbox, Code, Heading, Inline, Label, LoadingButton, SectionMessage, Select, Spinner, Stack, Text, Textfield,
+  Checkbox, Code, DynamicTable, Heading, Inline, Label, Link, LoadingButton, SectionMessage, Select, Spinner, Stack, Text, Textfield, UserPicker,
 } from '@forge/react';
-import { ErrorNote, field, useScreen } from './shared';
+import { cells, ErrorNote, field, head, useScreen } from './shared';
 
 const KINDS = [
   { label: 'Real: taken from a document I can link to', value: 'real' },
@@ -10,13 +10,18 @@ const KINDS = [
 ];
 const BLANK = {
   id: null, name: '', lowC: '2', highC: '8', budgetMinutes: '', holdBelowFraction: '0.25', singleExcursionMaxMinutes: '', absoluteMaxC: '',
-  freezeLimitC: '', freezeSensitive: false, autoCloseMaxMinutes: '0', kind: 'real', title: '', url: '',
+  freezeLimitC: '', freezeSensitive: false, autoCloseMaxMinutes: '0', kind: 'real', title: '', url: '', allowance: 'cumulative', notes: '',
 };
+const ALLOWANCES = [
+  { label: 'Cumulative: every excursion comes off one budget', value: 'cumulative' },
+  { label: 'One-time: a single excursion just before use (for example WHO controlled temperature chain)', value: 'one-time' },
+];
 const text = (v) => (v == null ? '' : String(v));
 const toForm = (p) => ({
   id: p.id, name: p.name, lowC: text(p.lowC), highC: text(p.highC), budgetMinutes: text(p.budgetMinutes), holdBelowFraction: text(p.holdBelowFraction),
   singleExcursionMaxMinutes: text(p.singleExcursionMaxMinutes), absoluteMaxC: text(p.absoluteMaxC), freezeLimitC: text(p.freezeLimitC),
   freezeSensitive: Boolean(p.freezeSensitive), autoCloseMaxMinutes: text(p.autoCloseMaxMinutes), kind: p.source?.kind ?? 'real', title: p.source?.title ?? '', url: p.source?.url ?? '',
+  allowance: p.allowance ?? 'cumulative', notes: p.notes ?? '',
 });
 
 const NUMBER_FIELDS = [
@@ -58,6 +63,10 @@ const Profiles = ({ view, busy, act }) => {
         </Stack>
       ))}
       <Checkbox label="Freeze-sensitive: any reading below the freeze limit rejects the batch" isChecked={form.freezeSensitive} onChange={(event) => { const { checked } = event.target; setForm((now) => ({ ...now, freezeSensitive: checked })); }} />
+      <Label labelFor="profile-allowance">Kind of allowance</Label>
+      <Select inputId="profile-allowance" options={ALLOWANCES} value={ALLOWANCES.find((a) => a.value === form.allowance)} onChange={(option) => setForm((now) => ({ ...now, allowance: option?.value ?? 'cumulative' }))} />
+      <Label labelFor="profile-notes">What Cold Tab does not check for this product (shown with every verdict)</Label>
+      <Textfield key={`notes${round}`} id="profile-notes" defaultValue={form.notes} onChange={set('notes')} />
       <Label labelFor="profile-kind">Where the limits come from</Label>
       <Select inputId="profile-kind" options={KINDS} value={KINDS.find((k) => k.value === form.kind)} onChange={(option) => setForm((now) => ({ ...now, kind: option?.value ?? 'real' }))} />
       <Label labelFor="profile-title">Source document title</Label>
@@ -66,6 +75,120 @@ const Profiles = ({ view, busy, act }) => {
       <Textfield key={`url${round}`} id="profile-url" defaultValue={form.url} onChange={set('url')} />
       <Inline>
         <LoadingButton appearance="primary" isLoading={busy} isDisabled={!form.name.trim()} onClick={save}>{form.id ? 'Save new version' : 'Create profile'}</LoadingButton>
+      </Inline>
+    </Stack>
+  );
+};
+
+const Approvers = ({ view, busy, act }) => {
+  const [profileId, setProfileId] = useState(null);
+  const [page, setPage] = useState('');
+  const [round, setRound] = useState(0);
+  const [user, setUser] = useState(undefined); // undefined: unchanged; null: cleared
+  const current = view.settings.defaultApprover;
+  const linkPage = async (value) => {
+    if (await act('linkProcedurePage', { profileId, page: value })) {
+      setPage('');
+      setRound((n) => n + 1);
+    }
+  };
+  return (
+    <Stack space="space.100">
+      <Heading size="medium">Approvers</Heading>
+      <Text>Link each product to its procedure page in Confluence. The owner of that page, read from the Teamwork Graph, becomes the approver of every new deviation ticket for the product and is assigned the ticket. Only the approver or the default approver can then sign off. Change the page owner in Confluence and the next ticket goes to the new owner.</Text>
+      <DynamicTable
+        head={head('Product', 'Procedure page')}
+        rows={view.profiles.map((p) => ({ key: p.id, cells: cells(p.name, p.procedurePage ? <Link href={p.procedurePage.url} openNewTab>{p.procedurePage.title}</Link> : 'None') }))}
+        emptyView={<Text>No product profiles yet.</Text>}
+      />
+      <Label labelFor="procedure-profile">Product</Label>
+      <Select inputId="procedure-profile" placeholder="Choose a product" options={view.profiles.map((p) => ({ label: p.name, value: p.id }))} onChange={(option) => setProfileId(option?.value ?? null)} />
+      <Label labelFor="procedure-page">Link to the procedure page</Label>
+      <Textfield key={`page${round}`} id="procedure-page" placeholder="https://your-site.atlassian.net/wiki/spaces/QA/pages/123456/…" defaultValue={page} onChange={field(setPage)} />
+      <Inline space="space.100">
+        <LoadingButton isLoading={busy} isDisabled={!profileId || !page.trim()} onClick={() => linkPage(page)}>Link page</LoadingButton>
+        <LoadingButton appearance="subtle" isLoading={busy} isDisabled={!profileId || !view.profiles.find((p) => p.id === profileId)?.procedurePage} onClick={() => linkPage('')}>Remove link</LoadingButton>
+      </Inline>
+      <UserPicker
+        label="Default approver"
+        name="default-approver"
+        description="Used when a product has no procedure page, or the Teamwork Graph names no owner. The ticket says so when this happens. With no default, anyone who can edit the ticket may sign off."
+        defaultValue={current?.accountId}
+        onChange={(picked) => setUser(picked?.id ? { accountId: picked.id, name: picked.name } : null)}
+      />
+      <Inline space="space.100">
+        <LoadingButton isLoading={busy} isDisabled={user === undefined} onClick={() => act('saveDefaultApprover', { user })}>Save default approver</LoadingButton>
+        {current ? <LoadingButton appearance="subtle" isLoading={busy} onClick={() => act('saveDefaultApprover', { user: null })}>Remove default approver</LoadingButton> : null}
+      </Inline>
+    </Stack>
+  );
+};
+
+const RouteMemory = ({ view, busy, act }) => {
+  const [count, setCount] = useState(String(view.routeRule.count));
+  const [days, setDays] = useState(String(view.routeRule.days));
+  const [project, setProject] = useState(null);
+  const [route, setRoute] = useState(null);
+  const [team, setTeam] = useState(null);
+  const { settings } = view;
+  const chosen = view.routes.find((r) => r.key === route);
+  return (
+    <Stack space="space.100">
+      <Heading size="medium">Route memory</Heading>
+      <Text>A route with too many temperature incidents in a short time gets one corrective-action ticket. No second ticket is opened while it is open.</Text>
+      <Inline space="space.100" alignBlock="end">
+        <Stack space="space.050">
+          <Label labelFor="route-count">Incidents</Label>
+          <Textfield id="route-count" type="number" min={2} defaultValue={count} onChange={field(setCount)} />
+        </Stack>
+        <Stack space="space.050">
+          <Label labelFor="route-days">Within this many days</Label>
+          <Textfield id="route-days" type="number" min={1} defaultValue={days} onChange={field(setDays)} />
+        </Stack>
+      </Inline>
+      <Label labelFor="route-project">Project for corrective-action tickets</Label>
+      <Select inputId="route-project" placeholder={settings.correctiveProjectKey ? `Now: ${settings.correctiveProjectKey}` : 'Now: the project of the latest incident'} options={view.projects.map((p) => ({ label: `${p.name} (${p.key})`, value: p.key }))} onChange={(option) => setProject(option?.value ?? null)} />
+      <Inline>
+        <LoadingButton isLoading={busy} onClick={() => act('saveRouteMemory', { count, days, projectKey: project })}>Save route memory</LoadingButton>
+      </Inline>
+
+      <Heading size="small">Team that owns each route</Heading>
+      <Text>The first member of the route's team is assigned its corrective-action ticket. Teams and their members are read from the Teamwork Graph; you can choose from the teams you belong to.</Text>
+      {view.myTeams === null ? (
+        <SectionMessage appearance="warning" title="Teams could not be read from the Teamwork Graph">
+          <Text>An organisation admin may need to approve Cold Tab's Teamwork Graph permissions under Connected apps.</Text>
+        </SectionMessage>
+      ) : null}
+      <DynamicTable
+        head={head('Route', 'Team', 'Members')}
+        rows={view.routes.map((r) => ({ key: r.key, cells: cells(r.route, r.team?.name ?? 'None', r.team ? r.team.members.map((m) => m.name ?? m.accountId).join(', ') || 'No members found' : '–') }))}
+        emptyView={<Text>No routes yet. A route appears when a shipment has an origin and a destination.</Text>}
+      />
+      <Label labelFor="team-route">Route</Label>
+      <Select inputId="team-route" placeholder="Choose a route" options={view.routes.map((r) => ({ label: r.route, value: r.key }))} onChange={(option) => setRoute(option?.value ?? null)} />
+      <Label labelFor="team-team">Team</Label>
+      <Select inputId="team-team" placeholder="Choose a team" options={(view.myTeams ?? []).map((t) => ({ label: t.name, value: t.id }))} onChange={(option) => setTeam(option?.value ?? null)} />
+      <Inline space="space.100">
+        <LoadingButton isLoading={busy} isDisabled={!route || !team} onClick={() => act('saveRouteTeam', { routeKey: route, teamId: team })}>Save team</LoadingButton>
+        <LoadingButton appearance="subtle" isLoading={busy} isDisabled={!chosen?.team} onClick={() => act('saveRouteTeam', { routeKey: route, teamId: null })}>Remove team</LoadingButton>
+      </Inline>
+    </Stack>
+  );
+};
+
+const Savings = ({ view, busy, act }) => {
+  const [minutes, setMinutes] = useState(String(view.blanketRule.scrapOverMinutes));
+  const [currency, setCurrency] = useState(view.settings.currency ?? '');
+  return (
+    <Stack space="space.100">
+      <Heading size="medium">Saved loss</Heading>
+      <Text>The blanket rule Cold Tab is compared with: the rule a company would use without a tab. A release it would have scrapped counts as a saved batch, with the batch's value when one is recorded.</Text>
+      <Label labelFor="blanket-minutes">Scrap any batch with an excursion longer than, minutes</Label>
+      <Textfield id="blanket-minutes" type="number" min={0} defaultValue={minutes} onChange={field(setMinutes)} />
+      <Label labelFor="currency">Currency of batch values (a label only)</Label>
+      <Textfield id="currency" placeholder="For example EUR" defaultValue={currency} onChange={field(setCurrency)} />
+      <Inline>
+        <LoadingButton isLoading={busy} onClick={() => act('saveSavings', { scrapOverMinutes: minutes, currency })}>Save</LoadingButton>
       </Inline>
     </Stack>
   );
@@ -170,6 +293,9 @@ export const Admin = () => {
       <ErrorNote error={error} />
       <Samples view={view} busy={busy} act={act} />
       <Profiles view={view} busy={busy} act={act} />
+      <Approvers view={view} busy={busy} act={act} />
+      <RouteMemory view={view} busy={busy} act={act} />
+      <Savings view={view} busy={busy} act={act} />
       <Reports view={view} busy={busy} act={act} />
       <Portal view={view} busy={busy} act={act} />
       <Feed view={view} busy={busy} act={act} />

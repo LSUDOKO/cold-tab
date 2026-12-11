@@ -1,4 +1,5 @@
 // Storage keys and small helpers. `io.kv` is the only way the app touches storage, so tests can swap it.
+import { createHash } from 'node:crypto';
 
 /** A problem the user can fix; its message is safe to show in the UI. */
 export class UserError extends Error {
@@ -29,6 +30,9 @@ export const keys = {
   ticket: (issueId) => `ticket:${issueId}`,
   shipment: (id) => `shipment:${id}`,
   feedTicket: (batchId, shipmentId) => `feedticket:${batchId}:${shipmentId}`,
+  /** The corrective-action ticket of a route. Route keys contain spaces, so they are hashed into the key. */
+  corrective: (routeKey) => `corrective:${createHash('sha256').update(routeKey).digest('hex').slice(0, 32)}`,
+  saved: (batchId) => `saved:${batchId}`,
   settings: 'settings',
   feedSecret: 'feed-secret',
 };

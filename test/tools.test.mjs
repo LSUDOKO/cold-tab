@@ -78,9 +78,11 @@ test('lane-risk counts incidents per route and who held the goods', async () => 
   assert.equal(all.routes.length, 1);
   const [route] = all.routes;
   assert.equal(route.route, 'Distribution centre to Regional clinic');
-  assert.deepEqual([route.shipments, route.filesAssessed, route.incidents, route.warmTimeInIncidents.minutes], [1, 1, 1, 182]);
-  assert.equal(route.warmTimeByCustodian.reduce((sum, c) => sum + c.minutes, 0), 182);
-  assert.equal(route.lastIncidents[0].ticket, hold);
+  // The sample trip plus six earlier sample trips (three of them incidents: 30, 90 and 45 minutes).
+  assert.deepEqual([route.shipments, route.tripsRecorded, route.filesAssessed, route.incidents, route.warmTimeInIncidents.minutes], [7, 7, 1, 4, 347]);
+  assert.equal(route.warmTimeByCustodian.reduce((sum, c) => sum + c.minutes, 0), 347);
+  assert.equal(route.lastIncidents.at(-1).ticket, hold);
+  assert.equal(route.lastIncidents[0].ticket, null, 'a sample history trip has no ticket');
   assert.equal((await laneRisk(io, { origin: 'distribution', destination: 'CLINIC' })).routes.length, 1);
   assert.equal((await laneRisk(io, { origin: 'Mars' })).found, false);
   assert.match(all.basis, /not a forecast/);

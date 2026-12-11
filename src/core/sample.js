@@ -42,6 +42,24 @@ export const SAMPLE_SHIPMENT = {
   ],
 };
 
+const DAY = 1440;
+const pastTrip = (n, daysBefore, perLeg) => ({
+  id: `SAMPLE-SHP-H${n}`, origin: SAMPLE_SHIPMENT.origin, destination: SAMPLE_SHIPMENT.destination, legs: [], source: 'sample',
+  recorded: { at: SAMPLE_DAY - daysBefore * DAY * MIN, warmMinutes: perLeg.reduce((s, l) => s + l.minutes, 0), perLeg },
+});
+/**
+ * Six earlier trips on the sample route, recorded without files: the history route memory and the pre-ship
+ * check read. Two incidents fall within 60 days of the sample trip, so the bad handover is the third.
+ */
+export const SAMPLE_ROUTE_HISTORY = [
+  pastTrip(1, 85, []),
+  pastTrip(2, 70, [{ name: 'Road to airport', custodian: 'Carrier A', minutes: 30 }]),
+  pastTrip(3, 55, []),
+  pastTrip(4, 40, [{ name: 'Airport handover', custodian: 'Airport handler', minutes: 90 }]),
+  pastTrip(5, 25, []),
+  pastTrip(6, 10, [{ name: 'Flight and last mile', custodian: 'Carrier B', minutes: 45 }]),
+];
+
 /** Builds a 24-hour CSV at one reading every 10 minutes from (minute, °C) keyframes, joined by straight lines. */
 function csv(keyframes) {
   const lines = ['timestamp,temperature_c'];

@@ -104,7 +104,12 @@ export async function handleFeed(io, request) {
     const gaps = findGaps(readings);
     const outOfRange = findExcursions(readings, profile, gaps).length > 0 || gaps.length > 0
       || (profile.freezeSensitive && epcis.observed.minC < profile.freezeLimitC);
-    if (!outOfRange && !payload.issueKey) return 'in-range';
+    if (!outOfRange && !payload.issueKey) {
+      // A trip without an incident still counts for route memory: it is what makes a route's usual cost honest.
+      const shipment = await io.kv.get(keys.shipment(shipmentId));
+      await io.kv.set(keys.shipment(shipmentId), { ...shipment, recorded: { at: readings[0].t, warmMinutes: 0, perLeg: [] } });
+      return 'in-range';
+    }
 
     const issue = await ticketFor(io, payload, batchId, shipmentId);
     if (!issue) return 'not-configured';

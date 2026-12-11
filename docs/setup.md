@@ -11,7 +11,7 @@ The Forge CLI is installed inside this project. Always run it as `npx forge`, so
 
 ```bash
 nvm use
-npm install
+bun install
 npx forge login                 # asks for your Atlassian email and an API token
 npx forge site provision        # only if you have no development site yet
 npx forge register cold-tab     # writes a real app id into manifest.yml
@@ -37,15 +37,34 @@ npx forge deploy
 
 `npx forge tunnel` runs your local code against the site while you work. `npx forge logs` shows what the functions logged.
 
+### Approvers from the Teamwork Graph
+
+In Cold Tab settings, under **Approvers**, link each product to its procedure page in Confluence. When someone opens a deviation ticket for that product, Cold Tab asks the Teamwork Graph for the page's owner (`confluencePageOwners`), makes them the approver, assigns the ticket to them, and says so in a comment. Only the approver or the default approver can then sign off. The panel also shows any Atlassian goal linked to the ticket (`jiraWorkItemGoals`).
+
+Choose a **default approver** for when a product has no procedure page or the graph names no owner. Without one, anyone who can edit the ticket may sign off, and the ticket says so.
+
+The Teamwork Graph scopes (`read:graph:page:confluence`, `read:graph:user:atlassian`, `read:graph:issue:jira`, `read:graph:goal:atlassian`, `read:graph:team:atlassian`) and `read:page:confluence` were added in phases 6 and 7. After deploying, run `npx forge install --upgrade` for Jira (and Confluence, if installed) so an organisation admin can approve them. A scope that is not granted gives no error, only empty answers, so a missing approval looks like "no owner found". Check the grants under Atlassian Administration, Connected apps, Cold Tab, Permissions.
+
+To check it live: link a sample profile to a page you own, open a new ticket for that product, and confirm you are the approver. Change the page owner in Confluence, open another new ticket, and confirm the approver changed.
+
+### Routes, pre-ship check, saved loss and claim packs
+
+- **Route memory.** A shipment gets a route from the feed (`origin`, `destination`) or from the origin and destination fields next to the handover times on a ticket. When a route has 3 incidents within 60 days (both are settings under **Route memory**), Cold Tab opens one corrective-action ticket, in the chosen project or else the project of the latest incident, and opens no other while it is open. Choose the team that owns a route in the same section; its first member is assigned the ticket.
+- **Pre-ship check.** On the Cold Tab page, choose a batch and a route. The answer compares the batch's time left with the 75th percentile of warm time over the route's recent trips, and needs at least five trips. Rovo and MCP clients can ask the same through the `pre-ship-check` tool.
+- **Incident shape.** Each warm excursion is labelled spike, step, drift or sawtooth, with its likely cause, and the panel lists earlier incidents of the same shape. These are suggestions to confirm.
+- **Saved loss.** Give a batch a value when you create it, and set the blanket rule and currency under **Saved loss**. The Cold Tab page shows the batches the tab released that the blanket rule would have scrapped.
+- **Claim pack.** On a ticket with warm time attributed to a custodian, **Make a claim pack** saves a Confluence page in the report space with the chart, the handover times and the verdict.
+
 ### Rovo agent, skill and MCP tools
 
-The app adds an agent called **Excursion Analyst** to Rovo chat, a skill other agents can use, and three read-only tools:
+The app adds an agent called **Excursion Analyst** to Rovo chat, a skill other agents can use, and four read-only tools:
 
 | Tool | What it returns |
 | --- | --- |
 | `assess-excursion` | The stored assessment of one deviation ticket. The caller must be allowed to see the ticket. |
 | `get-lot-budget` | The warm-time tab of one batch and every file counted on it. |
-| `lane-risk` | Incidents per route, counted from assessed files. A record, not a forecast. |
+| `lane-risk` | Incidents per route, counted from recorded trips. A record, not a forecast. |
+| `pre-ship-check` | Whether a batch can ship on a route: safe, risky, do not ship this way, or not enough history. |
 
 The tools read stored results. No language model takes part in a verdict, and no tool can change one.
 

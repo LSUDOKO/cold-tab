@@ -4,7 +4,7 @@ A release desk for temperature-sensitive medicine, built inside Jira.
 
 Cold Tab keeps a running tab of how long each batch of medicine has been too warm. It then tells the quality team whether the batch can still be used: release, hold for review, or reject. The numbers behind every answer are shown.
 
-**Status: phases 0 to 3 of the [build plan](plan/05-build-plan.md) are built, deployed to a Forge development environment and checked on a Jira development site.** See [Status](#status).
+**Status: phases 0 to 5 of the [build plan](plan/05-build-plan.md) are built, deployed to a Forge development environment and checked on a Jira development site. Phases 6 (Teamwork Graph) and 7 (looking ahead) are built and pass their automated tests, but have not been deployed or checked on a live site yet.** See [Status](#status).
 
 Built for [Atlassian Codegeist 2026](https://codegeist2026.devpost.com/) ("Build with context. Ship with confidence."), in the Apps for Specialized Industries category.
 
@@ -40,21 +40,29 @@ Checked one at a time, every incident is under the 12-hour limit and the batch g
 | 3. Custody | Handover times, custody split, feed with a shared secret, EPCIS mapping | Yes | Automated tests. On a live site: the custody split and the feed's refusal of a bad secret. An accepted feed call has not been run there yet |
 | 4. Report and portal | Confluence page per signed decision, re-run check; customer requests linked to their batch and answered in plain words | Yes | Automated tests, and checked on a live site |
 | 5. Rovo | Three read-only tools, the Excursion Analyst agent, a skill and an MCP server | Yes | Automated tests, and the agent checked in Rovo chat on a live site |
-| 6 to 8 | Teamwork Graph, looking-ahead features, submission | No | |
+| 6. Teamwork Graph | Procedure page per product; its owner (from the graph) becomes the approver and assignee; default approver fallback; the team that owns a route gets its corrective-action tickets; goals linked to the ticket shown in the panel | Yes, not deployed | Automated tests. Not yet checked on a live site |
+| 7. Looking ahead | Route memory and the corrective-action ticket; pre-ship check (screen and Rovo tool); incident shape and similar incidents; saved-loss figure; claim pack | Yes, except the goal update (see below); not deployed | Automated tests against each "done when" line in the features list. Not yet checked on a live site |
+| 8. Proof, polish and submission | Sourced profiles, honest-label review, interviews, fresh-install test, Marketplace, video | Code parts only: two sourced profiles (Gardasil 9, MenFive) with a one-time allowance rule; every screen, comment and customer answer reviewed for the honest-label rules. The rest needs people or a live site | Automated tests |
 
 Where the build differs from the plan:
 
 - The screens use Forge UI Kit, not Custom UI. The chart shows the limits as two lines instead of a shaded band.
 - Sample data is loaded by a Jira admin with one click, not silently on first open.
 - The app keeps the ticket's state (quarantined, under assessment, released, rejected) itself and writes it to an issue property. It ships a workflow validator that an admin can add to block the Jira transition; it does not create a Jira workflow.
-- Until the Teamwork Graph lookup exists (phase 6), anyone who can edit the ticket can sign off. The decision is stored under their name.
-- All three bundled product profiles are sample data. No real, sourced profile is included yet.
+- The Teamwork Graph API can only be called as a user, so the approver is looked up when someone opens the ticket's panel, not by the background trigger. It is fixed once per assessed file, so an open ticket keeps its approver and the next ticket picks up a new page owner. The lookup sees only what the person viewing the ticket may see.
+- Only the approver or the default approver can sign off. With no procedure page linked and no default approver set, anyone who can edit the ticket can sign off, so the sample data works with no setup, and the ticket says so.
+- A route's team is chosen by a Jira admin from the teams they belong to, and its members are read from the Teamwork Graph then (and again when the settings page is opened more than an hour later), because the corrective-action ticket is opened by a trigger that cannot ask the graph. The first member is assigned the ticket.
+- Route memory groups trips by origin and destination, not also by custodian; the custodians are shown per route. See the engine spec.
+- Loading the sample data also loads six earlier sample trips on the sample route, so the pre-ship check has history, and the bad-handover sample opens a corrective-action ticket as the third incident on that route within 60 days.
+- The saved-loss figure is kept and shown, but no update is posted to an Atlassian Goal yet. The Goals API's `goals_createUpdate` is documented only for API-token access; whether a Forge app may call it, and with which scope, must be checked on a live site first.
+- The claim pack is aimed at the custodian who held the goods for most of the warm time. It is saved in the report space; a person decides whether to send it.
+- Three bundled profiles are sample data. Two are sourced from WHO-prequalified package inserts, as listed in WHO's table of vaccines prequalified for the controlled temperature chain: Gardasil 9 (up to 40 °C for 96 hours) and MenFive (up to 40 °C for 15 days). They are one-time allowances: a second excursion holds the batch, the mean kinetic temperature rule does not apply to them, and every excursion goes to a person. Each profile says what Cold Tab does not check (for example Gardasil 9's separate 72-hour allowance at 0 to 2 °C, and MenFive's vial monitor and expiry date). The figures were read from the inserts on 11 December 2026; recheck them before relying on them.
 
 ## Run it
 
 ```bash
 nvm use            # Node 24
-npm install
+bun install
 npm run check      # tests and manifest validation; no login needed
 ```
 

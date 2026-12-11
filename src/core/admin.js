@@ -1,8 +1,13 @@
 // Profiles, batches, feed settings and sample data.
 import { randomBytes } from 'node:crypto';
 import { validateProfile } from '../engine/index.js';
+import { MIN_TRIPS, percentile75 } from '../engine/index.js';
+import { myTeams, refreshRouteTeams } from './graph.js';
 import { assessData, getTicket, saveShipmentLegs, tabOf } from './intake.js';
-import { SAMPLE_BATCHES, SAMPLE_CASES, SAMPLE_PROFILES, SAMPLE_SHIPMENT } from './sample.js';
+import { repeatFlag, REPEAT_DEFAULTS, routeStats } from './routes.js';
+import { BLANKET_DEFAULT, savedLoss } from './savings.js';
+import { REFERENCE_PROFILES } from './profiles.js';
+import { SAMPLE_BATCHES, SAMPLE_CASES, SAMPLE_PROFILES, SAMPLE_ROUTE_HISTORY, SAMPLE_SHIPMENT } from './sample.js';
 import { keys, listValues, requireId, UserError } from './store.js';
 
 const slug = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
@@ -17,14 +22,24 @@ export async function saveProfile(io, input) {
     singleExcursionMaxMinutes: numberOrNull(input.singleExcursionMaxMinutes),
     absoluteMaxC: numberOrNull(input.absoluteMaxC), freezeLimitC: numberOrNull(input.freezeLimitC),
     freezeSensitive: Boolean(input.freezeSensitive), autoCloseMaxMinutes: numberOrNull(input.autoCloseMaxMinutes) ?? 0,
-    source: { kind: input.source?.kind, title: String(input.source?.title ?? '').trim(), url: String(input.source?.url ?? '').trim() },
+    allowance: input.allowance === 'one-time' ? 'one-time' : 'cumulative',
+    source: {
+      kind: input.source?.kind, title: String(input.source?.title ?? '').trim(), url: String(input.source?.url ?? '').trim(),
+      ...(input.source?.quote ? { quote: String(input.source.quote).trim().slice(0, 1000) } : {}),
+    },
+    notes: String(input.notes ?? '').trim().slice(0, 500),
   };
   const errors = validateProfile(profile);
   if (errors.length) throw new UserError(errors.join(' '));
   const id = input.id ? requireId(input.id, 'The profile id') : requireId(slug(profile.name), 'The profile name');
   const existing = await io.kv.get(keys.profile(id));
   if (existing && !input.id) throw new UserError(`A profile named "${existing.name}" already exists.`);
-  const saved = { ...profile, id, version: (existing?.version ?? 0) + 1, updatedAt: io.now() };
+  // The quoted passage belongs to the document: kept while the link stays the same, dropped when it changes.
+  if (existing?.source?.url && existing.source.url === profile.source.url && !profile.source.quote && existing.source.quote) {
+    profile.source = { ...profile.source, quote: existing.source.quote, ...(existing.source.alsoListedIn ? { alsoListedIn: existing.source.alsoListedIn } : {}) };
+  }
+  // The procedure page is not a limit, so it is kept as it was; it is set with linkProcedurePage.
+  const saved = { ...profile, id, procedurePage: existing?.procedurePage ?? null, version: (existing?.version ?? 0) + 1, updatedAt: io.now() };
   await io.kv.set(keys.profile(id), saved);
   return saved;
 }
@@ -39,16 +54,39 @@ export async function createBatch(io, input) {
   if (!Number.isInteger(priorMinutes) || priorMinutes < 0) throw new UserError('Earlier warm time must be a whole number of minutes, zero or more.');
   const priorNote = String(input.priorNote ?? '').trim().slice(0, 300);
   if (priorMinutes > 0 && !priorNote) throw new UserError('Say where the earlier warm time comes from.');
-  const batch = { id, productProfileId: profile.id, profileVersion: profile.version, budgetMinutes: profile.budgetMinutes, priorMinutes, priorNote, createdAt: io.now() };
+  const value = input.value === '' || input.value == null ? null : Number(input.value);
+  if (value !== null && !(Number.isFinite(value) && value >= 0)) throw new UserError('The batch value must be a number, zero or more.');
+  const batch = { id, productProfileId: profile.id, profileVersion: profile.version, budgetMinutes: profile.budgetMinutes, priorMinutes, priorNote, value, createdAt: io.now() };
   await io.kv.set(keys.batch(id), batch);
   return batch;
 }
 
-/** Batches with their current tab, and the profiles with their sources. */
+/** What the overview page shows about each route: its incidents, its usual cost and its corrective-action ticket. */
+async function routeSummaries(io) {
+  const settings = (await io.kv.get(keys.settings)) ?? {};
+  const rule = { ...REPEAT_DEFAULTS, ...settings.routeMemory };
+  const routes = await routeStats(io);
+  return Promise.all(routes.map(async (r) => {
+    const { inWindow } = repeatFlag(r.incidents, rule);
+    const corrective = await io.kv.get(keys.corrective(r.key));
+    return {
+      key: r.key, route: r.route, origin: r.origin, destination: r.destination, trips: r.trips.length, incidents: r.incidents.length,
+      incidentsInWindow: inWindow.length, warmMinutes: r.warmMinutes, usualMinutes: r.recentTripMinutes.length >= MIN_TRIPS ? percentile75(r.recentTripMinutes) : null,
+      sampleHistory: r.trips.some((t) => t.sample), corrective: corrective && { issueKey: corrective.issueKey, openedAt: corrective.openedAt },
+      team: settings.routeTeams?.[r.key] ? { name: settings.routeTeams[r.key].name } : null,
+    };
+  }));
+}
+
+/** Batches with their current tab, the profiles with their sources, routes and the saved-loss figure. */
 export async function hubView(io) {
   const [profiles, batches, entries] = await Promise.all([listValues(io.kv, 'profile:'), listValues(io.kv, 'batch:'), listValues(io.kv, 'entry:')]);
+  const settings = (await io.kv.get(keys.settings)) ?? {};
   // ponytail: reads every entry to build the list. Keep a per-batch summary once there are thousands.
   return {
+    routes: await routeSummaries(io),
+    routeRule: { ...REPEAT_DEFAULTS, ...settings.routeMemory },
+    savedLoss: await savedLoss(io),
     profiles: profiles.sort((a, b) => a.name.localeCompare(b.name)),
     batches: batches.sort((a, b) => a.id.localeCompare(b.id)).map((batch) => {
       const mine = entries.filter((e) => e.batchId === batch.id).sort((a, b) => a.appliedAt - b.appliedAt);
@@ -60,9 +98,15 @@ export async function hubView(io) {
   };
 }
 
-export async function adminView(io) {
+export async function adminView(io, { accountId } = {}) {
+  await refreshRouteTeams(io);
   const settings = (await io.kv.get(keys.settings)) ?? {};
   return {
+    routes: (await routeStats(io)).map((r) => ({ key: r.key, route: r.route, team: settings.routeTeams?.[r.key] ?? null })),
+    // Teams the admin belongs to, from the Teamwork Graph. null when the lookup is not possible.
+    myTeams: await myTeams(io, accountId),
+    routeRule: { ...REPEAT_DEFAULTS, ...settings.routeMemory },
+    blanketRule: { ...BLANKET_DEFAULT, ...settings.blanketRule },
     profiles: (await listValues(io.kv, 'profile:')).sort((a, b) => a.name.localeCompare(b.name)),
     projects: await io.jira.listProjects(),
     settings,
@@ -78,6 +122,24 @@ export async function savePortalProject(io, projectKey) {
   const project = (await io.jira.listProjects()).find((p) => p.key === projectKey);
   if (!project) throw new UserError('Choose a project from the list.');
   const settings = { ...(await io.kv.get(keys.settings)), portalProjectKey: project.key, portalProjectName: project.name };
+  await io.kv.set(keys.settings, settings);
+  return settings;
+}
+
+/** How many incidents within how many days flag a route, and where corrective-action tickets are opened. */
+export async function saveRouteMemory(io, { count, days, projectKey }) {
+  const c = Number(count);
+  const d = Number(days);
+  if (!Number.isInteger(c) || c < 2 || c > 50) throw new UserError('The number of incidents must be a whole number from 2 to 50.');
+  if (!Number.isInteger(d) || d < 1 || d > 730) throw new UserError('The number of days must be a whole number from 1 to 730.');
+  let correctiveProjectKey;
+  if (projectKey) {
+    const project = (await io.jira.listProjects()).find((p) => p.key === projectKey);
+    if (!project) throw new UserError('Choose a project from the list.');
+    correctiveProjectKey = project.key;
+  }
+  const current = (await io.kv.get(keys.settings)) ?? {};
+  const settings = { ...current, routeMemory: { count: c, days: d }, ...(correctiveProjectKey ? { correctiveProjectKey } : {}) };
   await io.kv.set(keys.settings, settings);
   return settings;
 }
@@ -119,11 +181,14 @@ export async function loadSamples(io, projectKey) {
   if (settings.sample?.issueKeys) return settings.sample;
   const type = await issueTypeFor(io, requireId(projectKey, 'The project key'));
 
-  for (const profile of SAMPLE_PROFILES) {
+  for (const profile of [...SAMPLE_PROFILES, ...REFERENCE_PROFILES]) {
     if (!(await io.kv.get(keys.profile(profile.id)))) await io.kv.set(keys.profile(profile.id), { ...profile, version: 1, updatedAt: io.now() });
   }
   for (const batch of SAMPLE_BATCHES) {
     if (!(await io.kv.get(keys.batch(batch.id)))) await createBatch(io, batch);
+  }
+  for (const trip of SAMPLE_ROUTE_HISTORY) {
+    if (!(await io.kv.get(keys.shipment(trip.id)))) await io.kv.set(keys.shipment(trip.id), { ...trip, updatedAt: io.now() });
   }
   await saveShipmentLegs(io, SAMPLE_SHIPMENT.id, SAMPLE_SHIPMENT.legs, { origin: SAMPLE_SHIPMENT.origin, destination: SAMPLE_SHIPMENT.destination, source: 'sample' });
 

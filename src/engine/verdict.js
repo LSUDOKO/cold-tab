@@ -13,6 +13,7 @@ export const RULE_NAMES = {
   'absolute-max': 'Absolute maximum crossed',
   freeze: 'Freeze limit crossed',
   overdrawn: 'Warm-time budget overdrawn',
+  'one-time-repeat': 'More than one excursion on a one-time allowance',
   'data-gap': 'Data gap in the record',
   'single-excursion': 'One excursion longer than allowed',
   'low-balance': 'Little budget left',
@@ -24,7 +25,7 @@ export const RULE_NAMES = {
  * @returns {{ outcome: 'release'|'hold'|'reject', rule: string, ruleName: string, reason: string, autoClose: boolean }}
  * "reject" is a recommendation. A qualified person confirms every decision except an auto-closed release.
  */
-export function decide({ profile, maxC, minC, tab, gaps, excursions, mktC }) {
+export function decide({ profile, maxC, minC, tab, gaps, excursions, mktC, earlierWarm = false }) {
   const warm = excursions.filter((e) => e.direction === 'warm');
   const cold = excursions.filter((e) => e.direction === 'cold');
   const longest = warm.reduce((m, e) => Math.max(m, e.minutes), 0);
@@ -42,6 +43,11 @@ export function decide({ profile, maxC, minC, tab, gaps, excursions, mktC }) {
   if (tab.balanceMinutes < 0) {
     return result('reject', 'overdrawn', `The batch has used ${fmtMinutes(tab.usedMinutes)} of its ${budget} budget: over by ${fmtMinutes(-tab.balanceMinutes)}.`);
   }
+  // A one-time allowance (such as WHO's controlled temperature chain) permits a single excursion just before use.
+  // A second one, in this file or before it, means the goods went back into the cold chain and out again.
+  if (profile.allowance === 'one-time' && warm.length > 0 && (earlierWarm || warm.length > 1)) {
+    return result('hold', 'one-time-repeat', `${profile.name} has a one-time allowance for a single excursion, and this is not the first: ${earlierWarm ? 'the batch was already warm before this file' : `this file has ${warm.length} excursions above range`}.`);
+  }
   if (gaps.length > 0) {
     const missing = gaps.reduce((sum, g) => sum + g.minutes, 0);
     return result('hold', 'data-gap', `The record has ${gaps.length} gap${gaps.length > 1 ? 's' : ''} (${fmtMinutes(missing)} with no readings). Missing time cannot be judged.`);
@@ -52,7 +58,10 @@ export function decide({ profile, maxC, minC, tab, gaps, excursions, mktC }) {
   if (tab.balanceMinutes < holdBelow) {
     return result('hold', 'low-balance', `${left} of the ${budget} budget is left, less than the ${fmtMinutes(Math.round(holdBelow))} needed for release without review.`);
   }
-  if (mktC > profile.highC) {
+  // Not for a one-time allowance: its label already permits a stay far above the storage range (for example up
+  // to 40 °C for days), so the mean kinetic temperature would hold every use the label allows. The allowance is
+  // checked by its own limits instead: the absolute maximum, the budget and the single excursion.
+  if (profile.allowance !== 'one-time' && mktC > profile.highC) {
     return result('hold', 'mkt-high', `Mean kinetic temperature of ${mktC.toFixed(2)} °C is above the ${profile.highC} °C limit.`);
   }
   const verdict = result('release', 'in-budget', `${left} of the ${budget} budget is left and no hard limit was crossed.`);
@@ -74,6 +83,7 @@ export function validateProfile(p) {
   if (p?.freezeSensitive && !num(p?.freezeLimitC)) errors.push('A freeze-sensitive product needs a freeze limit.');
   if (!optional(p?.singleExcursionMaxMinutes) || p?.singleExcursionMaxMinutes < 0) errors.push('The single-excursion maximum must be zero or more minutes.');
   if (!optional(p?.autoCloseMaxMinutes) || p?.autoCloseMaxMinutes < 0) errors.push('The auto-close threshold must be zero or more minutes.');
+  if (![undefined, null, 'cumulative', 'one-time'].includes(p?.allowance)) errors.push('The allowance must be cumulative or one-time.');
   if (!['real', 'sample'].includes(p?.source?.kind)) errors.push('The source must be marked as real or sample.');
   if (p?.source?.kind === 'real' && !(p.source.title?.trim() && /^https:\/\//.test(p.source.url ?? ''))) errors.push('A real source needs a title and an https link.');
   return errors;

@@ -1,7 +1,7 @@
 ---
 name: assess-cold-chain-excursion
-description: Explain a temperature excursion on a batch of cold-chain medicine from the results Cold Tab has already calculated, and draft an impact assessment, a carrier note or a customer reply from them. Use it when someone asks about a deviation ticket, the warm time left on a batch, or how often a route has had incidents.
-allowed-tools: assess-excursion get-lot-budget lane-risk
+description: Explain a temperature excursion on a batch of cold-chain medicine from the results Cold Tab has already calculated, and draft an impact assessment, a carrier note or a customer reply from them. Use it when someone asks about a deviation ticket, the warm time left on a batch, how often a route has had incidents, or whether a batch can ship on a route.
+allowed-tools: assess-excursion get-lot-budget lane-risk pre-ship-check
 ---
 # Assess a cold-chain excursion
 
@@ -16,6 +16,7 @@ You never calculate, estimate or change a result.
 | One deviation ticket | `assess-excursion` | `issueKey`, for example `COLD-2`. If the user is viewing a work item and names no ticket, use that work item. |
 | A batch: budget, time used, time left, history | `get-lot-budget` | `batchId`, for example `SAMPLE-LOT-B` |
 | A route or a carrier: how often it has had incidents | `lane-risk` | `origin` and `destination`, both optional. With no input it lists every route. |
+| Whether a batch can ship on a route | `pre-ship-check` | `batchId` and `destination`; `origin` only when several routes go there |
 
 For an impact assessment, call `assess-excursion` first. Call `get-lot-budget` when the history of the batch
 matters, and `lane-risk` when the question is whether the route is a repeat problem.
@@ -30,7 +31,17 @@ matters, and `lane-risk` when the question is whether the route is a repeat prob
 - `left.minutes` below zero, or `overdrawn: true`, means the batch has used more warm time than its budget.
 - `custody.notAttributed` is warm time that no handover times cover. Say so; do not assign it to a carrier.
 - `limitsSource.kind: "sample"` means the limits are sample data, not real product limits. Say so in every draft.
+  With `kind: "real"`, name the source document; quote its `quote` only word for word.
+- `allowance.kind: "one-time"` means the product may leave its storage range once, just before use (for example
+  WHO's controlled temperature chain). A second excursion holds the batch. Pass on `allowance.notes`: it says what
+  Cold Tab does not check for this product.
 - `lane-risk` counts what happened. It is not a forecast. Do not call a route "safe" or "unsafe".
+- `pre-ship-check` gives one `recommendation` for one batch on one route: safe, risky, do not ship this way, or not
+  enough history. Quote it with its `reason` and `basis`. It compares the batch's tab with the route's past trips;
+  it is not a prediction and not a decision. With not enough history, say so and do not guess.
+- An excursion's `shape` (spike, step, drift, sawtooth) and its likely cause come from fixed rules about the curve.
+  Call them a suggestion for a person to confirm, never a finding.
+- `approver` says who may sign off and why. Quote it as returned.
 
 ## When data is missing
 
