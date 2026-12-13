@@ -1,6 +1,6 @@
 # Proof: checks on a live site
 
-Screenshots taken on 13 December 2026 on a Jira development site, with versions 4.1.0 to 4.3.0 of the app deployed to the Forge development environment. Each picture shows one feature working with real Forge storage, the Jira and Confluence REST APIs and the Teamwork Graph. The checklist with pass and fail results is in [`../setup.md`](../setup.md#checked-on-a-live-site).
+Screenshots taken on 13 December 2026 on a Jira development site, with versions 4.1.0 to 4.4.0 of the app deployed to the Forge development environment. Each picture shows one feature working with real Forge storage, the Jira and Confluence REST APIs and the Teamwork Graph. The checklist with pass and fail results is in [`../setup.md`](../setup.md#checked-on-a-live-site).
 
 Everything on the three `SAMPLE-LOT` batches is sample data. Batch `GARD-LOT-7` is a test batch on the Gardasil 9 profile, whose limits come from the WHO-prequalified package insert.
 
@@ -16,6 +16,7 @@ Everything on the three `SAMPLE-LOT` batches is sample data. Batch `GARD-LOT-7` 
 
 | Picture | What it shows |
 | --- | --- |
+| [22](22-overview-stats-row.jpg) | Version 4.4.0: the stats row above the tabs (batches on a tab, batches that need attention, files assessed, routes with a corrective action, batches kept from scrap) |
 | [04](04-overview-batches.jpg) | Every batch with its budget, the warm time used and what is left |
 | [05](05-overview-incidents.jpg) | Every assessed file with its verdict |
 | [06](06-overview-routes-corrective-ticket.jpg) | Route memory: 3 incidents within 60 days flagged the route and opened one corrective-action ticket, COLD-5 |
@@ -54,3 +55,7 @@ Everything on the three `SAMPLE-LOT` batches is sample data. Batch `GARD-LOT-7` 
 | Picture | What it shows |
 | --- | --- |
 | [18](18-rovo-agent-pre-ship-check.jpg) | The Excursion Analyst agent answers "Can SAMPLE-LOT-B ship to the Regional clinic?" with the `pre-ship-check` tool. Its numbers match the overview page: 58 min left, a usual cost of 1 h 30 min, over by 32 min |
+
+## GIF tours
+
+The GIFs in [`../media/`](../media/) are built from these screenshots: the overview page, the ticket panel, the sourced profile and the paper trail.

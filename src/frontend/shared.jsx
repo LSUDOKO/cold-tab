@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { invoke } from '@forge/bridge';
-import { Lozenge, SectionMessage, Text } from '@forge/react';
+import { Box, Heading, Inline, Lozenge, SectionMessage, Stack, Text, xcss } from '@forge/react';
 
 export { fmtMinutes } from '../engine/verdict.js';
 
@@ -54,3 +54,21 @@ export const ErrorNote = ({ error }) =>
 
 export const cells = (...content) => content.map((c, i) => ({ key: `c${i}`, content: c }));
 export const head = (...titles) => ({ cells: titles.map((t, i) => ({ key: `h${i}`, content: t })) });
+
+const statCard = xcss({ borderRadius: 'border.radius.200', flexGrow: 1, minWidth: '150px' });
+const TONES = { neutral: 'color.background.neutral', good: 'color.background.success', warn: 'color.background.warning', bad: 'color.background.danger', info: 'color.background.information' };
+
+/** A row of key numbers. Each stat is { label, value, hint?, tone? }; the tone only colours the card. */
+export const Stats = ({ stats }) => (
+  <Inline space="space.150" shouldWrap grow="fill">
+    {stats.map((stat) => (
+      <Box key={stat.label} xcss={statCard} padding="space.150" backgroundColor={TONES[stat.tone] ?? TONES.neutral}>
+        <Stack space="space.050">
+          <Text size="small" weight="medium">{stat.label}</Text>
+          <Heading size="medium">{stat.value}</Heading>
+          {stat.hint ? <Text size="small">{stat.hint}</Text> : null}
+        </Stack>
+      </Box>
+    ))}
+  </Inline>
+);

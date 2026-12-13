@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import {
   DynamicTable, Heading, Inline, Label, Link, LoadingButton, Lozenge, SectionMessage, Select, Spinner, Stack, Tab, TabList, TabPanel, Tabs, Text, Textfield,
 } from '@forge/react';
-import { cells, ErrorNote, field, fmtMinutes, head, Outcome, useScreen } from './shared';
+import { cells, ErrorNote, field, fmtMinutes, head, Outcome, Stats, useScreen } from './shared';
 
 const Source = ({ source }) =>
   source?.kind === 'real' ? <Link href={source.url} openNewTab>{source.title}</Link> : <Lozenge appearance="new">Sample data</Lozenge>;
@@ -114,6 +114,20 @@ const SavedLoss = ({ saved }) => (
   </Stack>
 );
 
+/** The page's headline numbers. A batch needs attention when it is overdrawn or has under a quarter of its budget left. */
+const summary = (view) => {
+  const attention = view.batches.filter((b) => b.tab.balanceMinutes < b.tab.budgetMinutes * 0.25).length;
+  const flagged = view.routes.filter((r) => r.corrective).length;
+  const saved = view.savedLoss;
+  return [
+    { label: 'Batches on a tab', value: String(view.batches.length) },
+    { label: 'Need attention', value: String(attention), hint: 'Overdrawn, or under a quarter left', tone: attention ? 'warn' : 'good' },
+    { label: 'Files assessed', value: String(view.batches.reduce((n, b) => n + b.history.length, 0)) },
+    { label: 'Routes with a corrective action', value: String(flagged), tone: flagged ? 'warn' : 'neutral' },
+    { label: 'Batches kept from scrap', value: String(saved.batches), hint: saved.value ? `Worth ${saved.value.toLocaleString('en')} ${saved.currency}`.trim() : undefined, tone: saved.batches ? 'good' : 'neutral' },
+  ];
+};
+
 export const Hub = () => {
   const { data: view, error, busy, act } = useScreen();
   if (!view) return error ? <ErrorNote error={error} /> : <Spinner label="Loading Cold Tab" />;
@@ -130,6 +144,7 @@ export const Hub = () => {
     <Stack space="space.300">
       <Text>Every batch keeps one running tab of warm time. Each incident is subtracted from the same budget.</Text>
       <ErrorNote error={error} />
+      <Stats stats={summary(view)} />
       <Tabs id="coldtab-hub">
         <TabList>
           <Tab>Batches</Tab>
