@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" width="1600" height="560" role="img" aria-label="Cold Tab: a running tab of warm time for every batch of cold-chain medicine">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B1D33"/>
+      <stop offset="1" stop-color="#102B4C"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="560" rx="32" fill="url(#bg)"/>
+  <!-- mark -->
+  <g transform="translate(96 92) scale(0.875)">
+    <rect width="128" height="128" rx="28" fill="#0F2744" stroke="#1E3A5F" stroke-width="2"/>
+    <circle cx="64" cy="64" r="38" fill="none" stroke="#1E3A5F" stroke-width="10"/>
+    <circle cx="64" cy="64" r="38" fill="none" stroke="#38BDF8" stroke-width="10" stroke-linecap="round" stroke-dasharray="171 239" transform="rotate(-90 64 64)"/>
+    <circle cx="64" cy="64" r="38" fill="none" stroke="#F59E0B" stroke-width="10" stroke-linecap="round" stroke-dasharray="34 239" stroke-dashoffset="-190" transform="rotate(-90 64 64)"/>
+    <g stroke="#E6F6FE" stroke-width="6" stroke-linecap="round"><path d="M64 46v36M48.4 55l31.2 18M48.4 73l31.2-18"/></g>
+  </g>
+  <text x="232" y="176" font-family="Space Grotesk, Inter Tight, sans-serif" font-weight="700" font-size="84" fill="#F5F9FC" letter-spacing="-2">Cold Tab</text>
+  <text x="96" y="286" font-family="Inter Tight, sans-serif" font-weight="600" font-size="38" fill="#E6F6FE">A running tab of warm time for every batch of medicine.</text>
+  <text x="96" y="336" font-family="Inter Tight, sans-serif" font-weight="400" font-size="28" fill="#9DB7D1">Release, hold or reject, decided by fixed rules inside Jira. A qualified person signs off.</text>
+
+  <!-- the idea: four incidents on one 12-hour tab -->
+  <text x="96" y="412" font-family="Inter Tight, sans-serif" font-weight="600" font-size="20" fill="#9DB7D1" letter-spacing="2">ONE BATCH, 12 HOURS OF WARM TIME (SAMPLE NUMBERS)</text>
+  <g font-family="Inter Tight, sans-serif" font-weight="600" font-size="20">
+    <rect x="96" y="432" width="1200" height="52" rx="14" fill="#16314F"/>
+    <rect x="96" y="432" width="500" height="52" rx="14" fill="#38BDF8"/>
+    <rect x="582" y="432" width="414" height="52" fill="#7DD3FC"/>
+    <rect x="996" y="432" width="200" height="52" fill="#F59E0B"/>
+    <rect x="1196" y="432" width="200" height="52" fill="#EF4444"/>
+    <path d="M1396 432a14 14 0 0 1 14 14v24a14 14 0 0 1 -14 14z" fill="#EF4444"/>
+    <line x1="1296" y1="420" x2="1296" y2="496" stroke="#F5F9FC" stroke-width="3" stroke-dasharray="6 5"/>
+    <text x="116" y="465" fill="#0B1D33">Door left open · 5 h</text>
+    <text x="616" y="465" fill="#0B1D33">Truck cooling fails · 4 h</text>
+    <text x="1012" y="465" fill="#0B1D33">Tarmac · 2 h</text>
+    <text x="1212" y="465" fill="#FFFFFF">Clinic · 2 h</text>
+    <text x="1296" y="524" text-anchor="middle" fill="#F5F9FC" font-weight="400" font-size="18">the 12 h budget ends here</text>
+    <text x="1504" y="465" text-anchor="middle" fill="#FCA5A5" font-size="22">Reject</text>
+  </g>
+</svg>

@@ -3,7 +3,7 @@ import {
   Button, DynamicTable, Heading, Inline, Label, LineChart, Link, LoadingButton, Lozenge, ProgressBar,
   SectionMessage, Select, Spinner, Stack, Text, TextArea, Textfield, User,
 } from '@forge/react';
-import { cells, ErrorNote, field, fmtMinutes, head, Outcome, useScreen, when } from './shared';
+import { cells, ErrorNote, field, fmtMinutes, head, Outcome, Stats, useScreen, when } from './shared';
 
 const STATES = {
   quarantined: ['default', 'Quarantined'],
@@ -49,18 +49,31 @@ const Choose = ({ view, busy, act }) => {
   );
 };
 
-const Verdict = ({ latest }) => (
-  <Stack space="space.100">
-    <Inline space="space.100" alignBlock="center">
-      <Outcome outcome={latest.verdict.outcome} />
-      <Heading size="small">{latest.verdict.ruleName}</Heading>
-    </Inline>
-    <Text>{latest.verdict.reason}</Text>
-    <Text size="small">
-      From {latest.filename}, assessed {when(latest.appliedAt)}. This file added {fmtMinutes(latest.tab.addedMinutes)} of warm time.
-    </Text>
-  </Stack>
-);
+const VERDICTS = { release: ['success', 'Release'], hold: ['warning', 'Hold'], reject: ['error', 'Reject'] };
+
+/** The recommendation first, in the colour of its outcome, then the four numbers behind it. */
+const Verdict = ({ latest }) => {
+  const [appearance, label] = VERDICTS[latest.verdict.outcome] ?? ['information', latest.verdict.outcome];
+  const { tab } = latest;
+  const over = tab.balanceMinutes < 0;
+  const low = !over && tab.balanceMinutes < tab.budgetMinutes * 0.25;
+  return (
+    <Stack space="space.150">
+      <SectionMessage appearance={appearance} title={`Recommendation: ${label}. ${latest.verdict.ruleName}`}>
+        <Text>{latest.verdict.reason}</Text>
+        <Text size="small">From {latest.filename}, assessed {when(latest.appliedAt)}.</Text>
+      </SectionMessage>
+      <Stats
+        stats={[
+          { label: over ? 'Over budget by' : 'Left on the tab', value: fmtMinutes(Math.abs(tab.balanceMinutes)), tone: over ? 'bad' : low ? 'warn' : 'good' },
+          { label: 'Added by this file', value: fmtMinutes(tab.addedMinutes) },
+          { label: 'Used so far', value: fmtMinutes(tab.usedMinutes) },
+          { label: 'Budget', value: fmtMinutes(tab.budgetMinutes) },
+        ]}
+      />
+    </Stack>
+  );
+};
 
 const Tab = ({ view }) => {
   const { tab, history, batch } = view;
@@ -68,7 +81,7 @@ const Tab = ({ view }) => {
   return (
     <Stack space="space.100">
       <Heading size="small">Batch tab: {batch.id}</Heading>
-      <ProgressBar ariaLabel={`${fmtMinutes(tab.balanceMinutes)} left of ${fmtMinutes(tab.budgetMinutes)}`} value={share} />
+      <ProgressBar ariaLabel={`${fmtMinutes(tab.balanceMinutes)} left of ${fmtMinutes(tab.budgetMinutes)}`} value={share} appearance={share >= 0.25 ? 'success' : 'default'} />
       <Text>
         {tab.balanceMinutes < 0 ? `Over by ${fmtMinutes(-tab.balanceMinutes)}` : `${fmtMinutes(tab.balanceMinutes)} left`} of {fmtMinutes(tab.budgetMinutes)}. Used so far: {fmtMinutes(tab.usedMinutes)}.
       </Text>

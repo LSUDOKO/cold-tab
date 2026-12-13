@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cold Tab · a release desk for cold-chain medicine, inside Jira</title>
+<meta name="description" content="Cold Tab keeps one running tab of warm time per batch of medicine and recommends release, hold or reject inside Jira, with every number shown. Built on Atlassian Forge for Codegeist 2026.">
+<meta property="og:title" content="Cold Tab">
+<meta property="og:description" content="One running tab of warm time per batch. Release, hold or reject, inside Jira.">
+<meta property="og:image" content="/brand/banner.png">
+<link rel="icon" href="/brand/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0B1D33;--navy2:#12294A;--ring:#1E3A5F;--ice:#38BDF8;--frost:#E6F6FE;--amber:#F59E0B;--red:#EF4444;--green:#22C55E;--text:#D7E3F1;--mute:#8FA6C1}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--navy);color:var(--text);font:17px/1.6 "Inter Tight",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--ice);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3{font-family:"Space Grotesk",sans-serif;color:#fff;line-height:1.15;letter-spacing:-.01em}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+nav{position:sticky;top:0;z-index:5;background:rgba(11,29,51,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--ring)}
+nav .wrap{display:flex;align-items:center;gap:28px;height:64px}
+nav .brand{display:flex;align-items:center;gap:10px;font:700 19px "Space Grotesk";color:#fff}
+nav .brand img{width:30px;height:30px}
+nav .links{margin-left:auto;display:flex;gap:24px;font-size:15px}
+nav .links a{color:var(--mute)}nav .links a:hover{color:#fff;text-decoration:none}
+.hero{padding:96px 0 72px;display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center}
+.eyebrow{display:inline-block;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ice);border:1px solid var(--ring);border-radius:99px;padding:5px 12px;margin-bottom:22px}
+.hero h1{font-size:clamp(40px,5.4vw,64px);margin-bottom:22px}
+.hero h1 em{font-style:normal;color:var(--ice)}
+.hero p.lead{font-size:20px;color:var(--text);max-width:34em;margin-bottom:32px}
+.cta{display:flex;gap:14px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 22px;border-radius:10px;font-weight:600;font-size:16px}
+.btn.primary{background:var(--ice);color:var(--navy)}
+.btn.ghost{border:1px solid var(--ring);color:#fff}
+.btn:hover{text-decoration:none;filter:brightness(1.08)}
+.hero-logo{justify-self:center;width:min(360px,80%);filter:drop-shadow(0 30px 60px rgba(56,189,248,.18))}
+section{padding:80px 0;border-top:1px solid var(--ring)}
+section h2{font-size:clamp(30px,3.6vw,42px);margin-bottom:14px}
+section p.sub{color:var(--mute);font-size:18px;max-width:42em;margin-bottom:40px}
+.bar{position:relative;height:64px;border-radius:12px;background:var(--navy2);display:flex;overflow:visible;margin:28px 0 14px}
+.seg{height:100%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:var(--navy);border-right:2px solid var(--navy)}
+.seg:first-child{border-radius:12px 0 0 12px}.seg:last-child{border-radius:0 12px 12px 0;border-right:0}
+.budget-line{position:absolute;top:-14px;bottom:-14px;border-left:2px dashed #fff}
+.budget-line span{position:absolute;top:-24px;left:8px;font-size:13px;white-space:nowrap;color:#fff}
+.legend{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:22px}
+.legend div{background:var(--navy2);border:1px solid var(--ring);border-radius:12px;padding:16px}
+.legend b{display:block;color:#fff;font-size:15px}.legend small{color:var(--mute);font-size:14px}
+.verdict{margin-top:24px;padding:18px 22px;border-radius:12px;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.4);color:#FECACA}
+.verdict b{color:#fff}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;counter-reset:s}
+.step{background:var(--navy2);border:1px solid var(--ring);border-radius:14px;padding:22px;counter-increment:s}
+.step:before{content:counter(s,decimal-leading-zero);font:700 14px "Space Grotesk";color:var(--ice);display:block;margin-bottom:10px}
+.step h3{font-size:18px;margin-bottom:6px}.step p{color:var(--mute);font-size:15px}
+.tour{display:grid;grid-template-columns:.8fr 1.2fr;gap:40px;align-items:center;margin-bottom:64px}
+.tour:nth-child(even){grid-template-columns:1.2fr .8fr}.tour:nth-child(even) .tour-text{order:2}
+.tour img{width:100%;border-radius:14px;border:1px solid var(--ring);box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.tour h3{font-size:26px;margin-bottom:12px}.tour p{color:var(--mute)}
+.tour ul{margin:14px 0 0 18px;color:var(--text);font-size:15px}.tour li{margin:5px 0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{background:var(--navy2);border:1px solid var(--ring);border-radius:14px;padding:24px}
+.card .tag{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--amber)}
+.card h3{font-size:19px;margin:8px 0}.card p{color:var(--mute);font-size:15px}
+.honest{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.honest .card{border-left:3px solid var(--ice)}
+.gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.gallery a{display:block;border-radius:10px;overflow:hidden;border:1px solid var(--ring);aspect-ratio:16/9;background:var(--navy2)}
+.gallery img{width:100%;height:100%;object-fit:cover;object-position:top left;transition:transform .3s}
+.gallery a:hover img{transform:scale(1.04)}
+.stack{display:flex;flex-wrap:wrap;gap:10px}
+.stack span{border:1px solid var(--ring);border-radius:99px;padding:6px 14px;font-size:14px;color:var(--text)}
+footer{padding:40px 0;border-top:1px solid var(--ring);color:var(--mute);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+@media (max-width:860px){.hero,.tour,.honest{grid-template-columns:1fr}.tour:nth-child(even){grid-template-columns:1fr}.tour:nth-child(even) .tour-text{order:0}.steps,.grid{grid-template-columns:1fr 1fr}.gallery{grid-template-columns:1fr 1fr}.legend{grid-template-columns:1fr 1fr}nav .links{display:none}.hero-logo{width:200px}}
+@media (max-width:560px){.steps,.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="brand" href="#"><img src="/brand/logo.svg" alt="">Cold Tab</a>
+  <div class="links"><a href="#idea">The idea</a><a href="#how">How it works</a><a href="#tour">Tour</a><a href="#features">Features</a><a href="#proof">Proof</a></div>
+</div></nav>
+
+<header class="wrap hero">
+  <div>
+    <span class="eyebrow">Atlassian Forge · Codegeist 2026</span>
+    <h1>Every batch keeps <em>one tab</em> of warm time.</h1>
+    <p class="lead">Cold Tab is a release desk for temperature-sensitive medicine, built inside Jira. It adds every excursion to the same budget and recommends release, hold or reject, with every number shown, for a person to sign off.</p>
+    <div class="cta">
+      <a class="btn primary" href="#tour">See it working</a>
+      <a class="btn ghost" href="https://github.com/LSUDOKO/cold-tab">Source on GitHub</a>
+    </div>
+  </div>
+  <img class="hero-logo" src="/brand/logo.svg" alt="Cold Tab logo: a budget ring with an ice arc and an amber segment around a snowflake">
+</header>
+
+<section id="idea"><div class="wrap">
+  <h2>Each incident looks fine. The batch is not.</h2>
+  <p class="sub">A vaccine can take 12 hours of warm time over its whole life (sample numbers). Checked one at a time, every incident below is under the limit. Added up on one tab, the batch ran out at the clinic.</p>
+  <div class="bar" role="img" aria-label="Warm time: warehouse 5 h, truck 4 h, tarmac 2 h, clinic 2 h; the 12 hour budget ends during the clinic delay">
+    <div class="seg" style="width:38.46%;background:#7DD3FC">Warehouse 5 h</div>
+    <div class="seg" style="width:30.77%;background:#38BDF8">Truck 4 h</div>
+    <div class="seg" style="width:15.38%;background:var(--amber)">Tarmac 2 h</div>
+    <div class="seg" style="width:15.39%;background:linear-gradient(90deg,var(--amber) 50%,var(--red) 50%)">Clinic 2 h</div>
+    <div class="budget-line" style="left:92.3%"><span>12 h budget ends</span></div>
+  </div>
+  <div class="legend">
+    <div><b>Warehouse door open</b><small>5 h warm · 7 h left</small></div>
+    <div><b>Truck cooling fails</b><small>4 h warm · 3 h left</small></div>
+    <div><b>Tarmac wait</b><small>2 h warm · 1 h left</small></div>
+    <div><b>Clinic delay</b><small>2 h warm · over by 1 h</small></div>
+  </div>
+  <div class="verdict"><b>Recommendation: Reject.</b> The batch's cumulative budget is spent. Cold Tab is the thing that adds them up, inside the tool where the quality team already works.</div>
+</div></section>
+
+<section id="how"><div class="wrap">
+  <h2>How it works</h2>
+  <p class="sub">The verdict comes from fixed arithmetic that is tested against a written spec. No AI decides anything about a batch.</p>
+  <div class="steps">
+    <div class="step"><h3>A logger file arrives</h3><p>On a Jira ticket, a service desk request, or an automatic feed with a shared secret.</p></div>
+    <div class="step"><h3>Warm time is measured</h3><p>Excursions, their shape (drift or spike) and mean kinetic temperature, by a deterministic engine.</p></div>
+    <div class="step"><h3>The tab is updated</h3><p>The warm time comes off the batch's remaining budget, across every ticket the batch has ever had.</p></div>
+    <div class="step"><h3>A verdict, with its rule</h3><p>Release, hold or reject on the ticket, naming the rule that fired and showing all the numbers.</p></div>
+    <div class="step"><h3>A person signs off</h3><p>The procedure page owner, found through the Teamwork Graph, signs off or overrides.</p></div>
+    <div class="step"><h3>An audit page is saved</h3><p>A Confluence decision report with the numbers, the engine version and a re-run check.</p></div>
+  </div>
+</div></section>
+
+<section id="tour"><div class="wrap">
+  <h2>See it working</h2>
+  <p class="sub">Recorded on a live Jira development site with the app deployed to Forge. Sample batches are labelled as sample data.</p>
+  <div class="tour">
+    <div class="tour-text"><h3>The overview page</h3><p>Every batch on its tab, at a glance.</p>
+      <ul><li>Which batches are overdrawn or under a quarter left</li><li>Route memory opens one corrective-action ticket for the route's team</li><li>Pre-ship check: "Do not ship this way"</li><li>Saved loss: batches kept from a blanket scrap rule</li></ul></div>
+    <img src="/media/overview-tour.gif" alt="Animated tour of the Cold Tab overview page in Jira" loading="lazy">
+  </div>
+  <div class="tour">
+    <div class="tour-text"><h3>The ticket panel</h3><p>The verdict where the work happens.</p>
+      <ul><li>Assigned to the procedure page owner from the Teamwork Graph</li><li>Hold, the rule that fired, and the batch tab</li><li>Temperature chart, excursion shapes and similar incidents</li><li>Custody split, the goal the ticket supports, and the claim pack</li></ul></div>
+    <img src="/media/ticket-tour.gif" alt="Animated tour of the Cold Tab panel on a Jira ticket" loading="lazy">
+  </div>
+  <div class="tour">
+    <div class="tour-text"><h3>Sourced product profiles</h3><p>Limits taken from WHO-prequalified package inserts. Gardasil 9: the first excursion inside the 96 h allowance is a release for a person to confirm; a second one on the same batch is held.</p></div>
+    <img src="/media/sourced-profile.gif" alt="Animated: first excursion release, second excursion hold" loading="lazy">
+  </div>
+  <div class="tour">
+    <div class="tour-text"><h3>The paper trail</h3><p>A claim pack for the custodian with the most warm time, a decision report for auditors, and the corrective-action ticket route memory opened.</p></div>
+    <img src="/media/audit-trail.gif" alt="Animated: Confluence claim pack, decision report and corrective-action ticket" loading="lazy">
+  </div>
+</div></section>
+
+<section id="features"><div class="wrap">
+  <h2>Built on the whole Atlassian platform</h2>
+  <p class="sub">Jira holds the work, Confluence holds the record, the Teamwork Graph says who owns what, and Rovo answers questions with the same numbers.</p>
+  <div class="grid">
+    <div class="card"><span class="tag">Jira</span><h3>Ticket panel and hub</h3><p>Attachment trigger, verdict panel, sign-off, issue properties for JQL and a workflow validator.</p></div>
+    <div class="card"><span class="tag">Teamwork Graph</span><h3>Owners, teams, goals</h3><p>Page owner becomes approver; a route's team gets its corrective ticket; the goal a ticket supports is shown.</p></div>
+    <div class="card"><span class="tag">Rovo</span><h3>Excursion Analyst</h3><p>A read-only agent, three tools, a skill and an MCP server. "Can SAMPLE-LOT-B ship to the clinic?"</p></div>
+    <div class="card"><span class="tag">Confluence</span><h3>Decision reports</h3><p>One page per signed decision, with a re-run check, plus claim packs for custodians.</p></div>
+    <div class="card"><span class="tag">Looking ahead</span><h3>Route memory and pre-ship</h3><p>Three incidents on a route within 60 days open one corrective ticket. Pre-ship checks the usual cost first.</p></div>
+    <div class="card"><span class="tag">Custody</span><h3>Who held it warm</h3><p>Handover times split the warm time by custodian. EPCIS mapping and a feed with a shared secret.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Honest by design</h2>
+  <p class="sub">A quality decision on medicine needs a person and a paper trail, so Cold Tab is careful about what it claims.</p>
+  <div class="honest">
+    <div class="card"><h3>No AI in the verdict</h3><p>The engine is fixed arithmetic with automated tests for every value in its spec. Rovo only reads and explains.</p></div>
+    <div class="card"><h3>Recommendations, not decisions</h3><p>Every verdict is a recommendation for a named approver to sign off or override, and every override is recorded.</p></div>
+    <div class="card"><h3>Sample data says so</h3><p>Sample profiles and batches carry a visible label. Sourced profiles link the insert they came from and list what they do not check.</p></div>
+    <div class="card"><h3>Drafts, not posts</h3><p>Goal updates and claim packs are drafted for a person to send. Forge has no Goals write scope, and Cold Tab does not pretend otherwise.</p></div>
+  </div>
+</div></section>
+
+<section id="proof"><div class="wrap">
+  <h2>Proof from a live site</h2>
+  <p class="sub">Each screenshot shows one feature working with real Forge storage, the Jira and Confluence REST APIs and the Teamwork Graph.</p>
+  <div class="gallery">
+    <a href="/proof/22-overview-stats-row.jpg"><img src="/proof/22-overview-stats-row.jpg" alt="Overview stats row" loading="lazy"></a>
+    <a href="/proof/07-overview-pre-ship-check.jpg"><img src="/proof/07-overview-pre-ship-check.jpg" alt="Pre-ship check" loading="lazy"></a>
+    <a href="/proof/06-overview-routes-corrective-ticket.jpg"><img src="/proof/06-overview-routes-corrective-ticket.jpg" alt="Route memory" loading="lazy"></a>
+    <a href="/proof/08-overview-saved-loss.jpg"><img src="/proof/08-overview-saved-loss.jpg" alt="Saved loss" loading="lazy"></a>
+    <a href="/proof/23-ticket-verdict-banner-and-stats.jpg"><img src="/proof/23-ticket-verdict-banner-and-stats.jpg" alt="Verdict banner and stat cards" loading="lazy"></a>
+    <a href="/proof/11-ticket-chart-shapes-similar-incidents.jpg"><img src="/proof/11-ticket-chart-shapes-similar-incidents.jpg" alt="Chart and shapes" loading="lazy"></a>
+    <a href="/proof/12-ticket-custody-route-flag-approver.jpg"><img src="/proof/12-ticket-custody-route-flag-approver.jpg" alt="Custody and approver" loading="lazy"></a>
+    <a href="/proof/20-ticket-goal-and-drafted-update.jpg"><img src="/proof/20-ticket-goal-and-drafted-update.jpg" alt="Goal and drafted update" loading="lazy"></a>
+    <a href="/proof/03-settings-route-team-from-teamwork-graph.jpg"><img src="/proof/03-settings-route-team-from-teamwork-graph.jpg" alt="Route team from Teamwork Graph" loading="lazy"></a>
+    <a href="/proof/17-confluence-decision-report.jpg"><img src="/proof/17-confluence-decision-report.jpg" alt="Decision report" loading="lazy"></a>
+    <a href="/proof/18-rovo-agent-pre-ship-check.jpg"><img src="/proof/18-rovo-agent-pre-ship-check.jpg" alt="Rovo agent" loading="lazy"></a>
+    <a href="/proof/19-corrective-action-ticket.jpg"><img src="/proof/19-corrective-action-ticket.jpg" alt="Corrective action ticket" loading="lazy"></a>
+  </div>
+  <div class="stack" style="margin-top:36px">
+    <span>Forge UI Kit</span><span>Forge KVS</span><span>Jira REST</span><span>Confluence REST</span><span>Teamwork Graph</span><span>Rovo agent and MCP</span><span>Runs on Atlassian eligible</span>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <span>Cold Tab · built for Atlassian Codegeist 2026, Apps for Specialized Industries.</span>
+  <span>Recommendations only. A qualified person makes every release decision.</span>
+</div></footer>
+</body>
+</html>

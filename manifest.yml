@@ -6,7 +6,7 @@ modules:
         function: panel-resolver
       render: native
       title: Cold Tab
-      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+      icon: resource:assets;icon.svg
   jira:globalPage:
     - key: coldtab-hub
       resource: main
@@ -14,6 +14,7 @@ modules:
         function: hub-resolver
       render: native
       title: Cold Tab
+      icon: resource:assets;icon.svg
   jira:adminPage:
     - key: coldtab-admin
       resource: main
@@ -21,6 +22,7 @@ modules:
         function: admin-resolver
       render: native
       title: Cold Tab settings
+      icon: resource:assets;icon.svg
   jira:workflowValidator:
     - key: coldtab-release-needs-signoff
       name: Cold Tab release sign-off
@@ -225,6 +227,8 @@ resources:
     path: src/frontend/index.jsx
   - key: agent-prompts
     path: prompts
+  - key: assets
+    path: assets
 permissions:
   scopes:
     - read:jira-work
