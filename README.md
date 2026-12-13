@@ -80,6 +80,7 @@ To deploy, and to see what was checked on a live site, read [`docs/setup.md`](do
 | [`test/`](test/) | Automated tests |
 | [`docs/setup.md`](docs/setup.md) | Set up, deploy, and the checklist for a live site |
 | [`docs/proof/`](docs/proof/) | Screenshots of each feature working on a live site |
+| [`docs/submission.md`](docs/submission.md) | A draft of the Devpost entry, the video shot list and the submission checklist |
 | [`docs/feed.md`](docs/feed.md) | The feed contract for a transport system such as CargoFlow |
 | [`docs/project-guide.html`](docs/project-guide.html) | An illustrated guide with diagrams and a working example. Download it and open it in a browser |
 | [`plan/`](plan/) | The plan: product, features, architecture, engine spec, build order, judging, references, risks. Start with [`plan/01-product.md`](plan/01-product.md) |
