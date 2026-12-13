@@ -81,7 +81,7 @@ To use the tools from another AI client, a site admin first turns them on in Atl
 
 ## Checked on a live site
 
-Checked on 11 December 2026 on a Jira development site, with the app deployed to the Forge development environment.
+Checked on 11 and 13 December 2026 on a Jira development site, with the app deployed to the Forge development environment. Screenshots are in [`proof/`](proof/).
 
 | Check | Result |
 | --- | --- |
@@ -97,6 +97,18 @@ Checked on 11 December 2026 on a Jira development site, with the app deployed to
 | A signed decision saves a report page in Confluence, links it on the ticket, and the re-run check reports the same verdict | Pass |
 | A customer request that names one batch is linked and assessed; the customer answer is public and the verdict note is internal; a request with no batch number is not guessed | Pass |
 | The Excursion Analyst agent appears in Rovo chat, calls the tools, and its draft for the hold sample quotes 3 h 2 min (182 minutes) added and 58 min left, as the panel shows; it refuses to change a verdict | Pass |
+| After an upgrade, **Add new sample data** adds the two sourced profiles and the earlier sample trips, and creates no ticket | Pass |
+| A procedure page linked to a product: the page owner, read from the Teamwork Graph, becomes the approver and the assignee of an open ticket, and the ticket gets a comment saying why | Pass |
+| The team list for a route and the team's members are read from the Teamwork Graph | Pass |
+| Route memory flags the sample route (3 incidents within 60 days) and opens one corrective-action ticket; the ticket panel links it | Pass |
+| The pre-ship check answers "Do not ship this way" for the batch with 58 min left on a route that usually costs 1 h 30 min | Pass |
+| Excursions show a shape (drift, spike, step), also for files assessed before the upgrade | Pass |
+| A claim pack page is saved in Confluence for the custodian with the most warm time | Pass |
+| A release that a blanket "scrap over 1 h" rule would have scrapped appears in the saved-loss figure with the batch's value | Pass |
+| Gardasil 9 profile: a first excursion of 2 h is recommended for release; a second excursion on the same batch is held by the one-time allowance rule | Pass |
+| Goals linked to a ticket are shown in the panel | Not yet run on the site: the test project has no Goals field on its screen; covered by automated tests |
+| The corrective-action ticket is assigned to the first member of the route's team | Not yet run on the site (the ticket was opened before a team was chosen); covered by automated tests |
+| The `pre-ship-check` tool answered through the Rovo agent | Not yet run on the site; the same check passes on the overview page |
 | The feed accepts a call with the right secret and opens a ticket | Not yet run on the site; covered by automated tests |
 | A file in Fahrenheit, and the same file on a second ticket | Not yet run on the site; covered by automated tests |
 | The handover-time editor | Not yet run on the site; covered by automated tests |
@@ -110,6 +122,12 @@ curl -X POST "<the feed address>" \
   -H "X-ColdTab-Secret: <the secret>" \
   --data '{"shipmentId":"SHP-CHECK-1","batchId":"SAMPLE-LOT-A","readings":[{"t":"2026-12-02T08:00:00Z","c":6},{"t":"2026-12-02T08:10:00Z","c":12},{"t":"2026-12-02T08:20:00Z","c":6}]}'
 ```
+
+The check on 13 December found three faults, now fixed, each with a test:
+
+- An install that had loaded sample data before an upgrade never received the sample profiles and trips the upgrade added. Loading sample data now tops these up every time and still creates tickets only once.
+- A ticket opened before its product had a procedure page kept "no approver" after an admin linked the page. The approver is now worked out again when the linked page or the default approver changes.
+- Files assessed before incident shapes existed showed no shape. They now get their shapes the first time their ticket is opened.
 
 The first deploy found one fault, now fixed: text typed quickly into a form field lost characters, because the fields were bound to state that lags behind the keyboard. The fields are now uncontrolled.
 

@@ -178,9 +178,8 @@ export async function saveFeedProject(io, projectKey) {
 /** Loads the three sample profiles, three batches and three ready-made tickets. Running it again adds nothing. */
 export async function loadSamples(io, projectKey) {
   const settings = (await io.kv.get(keys.settings)) ?? {};
-  if (settings.sample?.issueKeys) return settings.sample;
-  const type = await issueTypeFor(io, requireId(projectKey, 'The project key'));
-
+  // Profiles, batches and route history are topped up on every run, so an install that loaded samples
+  // before an upgrade still gets what the upgrade added. Tickets are only ever created once.
   for (const profile of [...SAMPLE_PROFILES, ...REFERENCE_PROFILES]) {
     if (!(await io.kv.get(keys.profile(profile.id)))) await io.kv.set(keys.profile(profile.id), { ...profile, version: 1, updatedAt: io.now() });
   }
@@ -191,6 +190,8 @@ export async function loadSamples(io, projectKey) {
     if (!(await io.kv.get(keys.shipment(trip.id)))) await io.kv.set(keys.shipment(trip.id), { ...trip, updatedAt: io.now() });
   }
   await saveShipmentLegs(io, SAMPLE_SHIPMENT.id, SAMPLE_SHIPMENT.legs, { origin: SAMPLE_SHIPMENT.origin, destination: SAMPLE_SHIPMENT.destination, source: 'sample' });
+  if (settings.sample?.issueKeys) return settings.sample;
+  const type = await issueTypeFor(io, requireId(projectKey, 'The project key'));
 
   const issueKeys = [];
   for (const sample of SAMPLE_CASES) {

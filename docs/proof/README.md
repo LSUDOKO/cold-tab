@@ -1,0 +1,47 @@
+# Proof: checks on a live site
+
+Screenshots taken on 13 December 2026 on a Jira development site, with version 4.1.0 of the app deployed to the Forge development environment. Each picture shows one feature working with real Forge storage, the Jira and Confluence REST APIs and the Teamwork Graph. The checklist with pass and fail results is in [`../setup.md`](../setup.md#checked-on-a-live-site).
+
+Everything on the three `SAMPLE-LOT` batches is sample data. Batch `GARD-LOT-7` is a test batch on the Gardasil 9 profile, whose limits come from the WHO-prequalified package insert.
+
+## Settings
+
+| Picture | What it shows |
+| --- | --- |
+| [01](01-settings-sample-data-top-up.jpg) | Sample data is loaded. **Add new sample data** adds what an upgrade brings (here the two sourced profiles and six earlier trips) without creating tickets again |
+| [02](02-settings-procedure-page-linked.jpg) | A Confluence procedure page is linked to a product. Its owner becomes the approver |
+| [03](03-settings-route-team-from-teamwork-graph.jpg) | The team that owns a route. The team list and the members were read from the Teamwork Graph |
+
+## Overview page
+
+| Picture | What it shows |
+| --- | --- |
+| [04](04-overview-batches.jpg) | Every batch with its budget, the warm time used and what is left |
+| [05](05-overview-incidents.jpg) | Every assessed file with its verdict |
+| [06](06-overview-routes-corrective-ticket.jpg) | Route memory: 3 incidents within 60 days flagged the route and opened one corrective-action ticket, COLD-5 |
+| [07](07-overview-pre-ship-check.jpg) | Pre-ship check: the batch has 58 min left and the route usually costs 1 h 30 min, so the answer is "Do not ship this way" |
+| [08](08-overview-saved-loss.jpg) | Saved loss: one batch kept that a blanket "scrap over 1 h" rule would have thrown away, worth 48,000 |
+
+## The ticket panel
+
+| Picture | What it shows |
+| --- | --- |
+| [09](09-ticket-assigned-to-page-owner.jpg) | The ticket is assigned to the owner of the procedure page |
+| [10](10-ticket-hold-verdict-and-batch-tab.jpg) | Hold, the rule that fired, and the batch tab |
+| [11](11-ticket-chart-shapes-similar-incidents.jpg) | The temperature chart, each excursion with its shape (drift, spike), and similar past incidents |
+| [12](12-ticket-custody-route-flag-approver.jpg) | Who held the goods while they were warm, the repeat-incident flag with its ticket, and the approver "from the Teamwork Graph" |
+| [13](13-ticket-claim-pack-link.jpg) | The claim pack made for the custodian with the most warm time |
+
+## A sourced profile with a one-time allowance
+
+| Picture | What it shows |
+| --- | --- |
+| [14](14-sourced-profile-first-excursion-release.jpg) | Gardasil 9, limits linked to the package insert. The first excursion (2 h at 12 °C) is inside the 96 h allowance: Release, for a person to confirm |
+| [15](15-sourced-profile-second-excursion-hold.jpg) | A second excursion on the same batch: Hold, "More than one excursion on a one-time allowance" |
+
+## Confluence
+
+| Picture | What it shows |
+| --- | --- |
+| [16](16-confluence-claim-pack.jpg) | The claim pack page |
+| [17](17-confluence-decision-report.jpg) | The decision report saved at sign-off, with the reason, the numbers, engine version 1.1.0 and the re-run check |

@@ -4,7 +4,7 @@ A release desk for temperature-sensitive medicine, built inside Jira.
 
 Cold Tab keeps a running tab of how long each batch of medicine has been too warm. It then tells the quality team whether the batch can still be used: release, hold for review, or reject. The numbers behind every answer are shown.
 
-**Status: phases 0 to 5 of the [build plan](plan/05-build-plan.md) are built, deployed to a Forge development environment and checked on a Jira development site. Phases 6 (Teamwork Graph) and 7 (looking ahead) are built and pass their automated tests, but have not been deployed or checked on a live site yet.** See [Status](#status).
+**Status: phases 0 to 7 of the [build plan](plan/05-build-plan.md), and the code parts of phase 8, are built, deployed to a Forge development environment and checked on a Jira development site. Screenshots of each feature on the live site are in [`docs/proof/`](docs/proof/).** See [Status](#status).
 
 Built for [Atlassian Codegeist 2026](https://codegeist2026.devpost.com/) ("Build with context. Ship with confidence."), in the Apps for Specialized Industries category.
 
@@ -40,16 +40,16 @@ Checked one at a time, every incident is under the 12-hour limit and the batch g
 | 3. Custody | Handover times, custody split, feed with a shared secret, EPCIS mapping | Yes | Automated tests. On a live site: the custody split and the feed's refusal of a bad secret. An accepted feed call has not been run there yet |
 | 4. Report and portal | Confluence page per signed decision, re-run check; customer requests linked to their batch and answered in plain words | Yes | Automated tests, and checked on a live site |
 | 5. Rovo | Three read-only tools, the Excursion Analyst agent, a skill and an MCP server | Yes | Automated tests, and the agent checked in Rovo chat on a live site |
-| 6. Teamwork Graph | Procedure page per product; its owner (from the graph) becomes the approver and assignee; default approver fallback; the team that owns a route gets its corrective-action tickets; goals linked to the ticket shown in the panel | Yes, not deployed | Automated tests. Not yet checked on a live site |
-| 7. Looking ahead | Route memory and the corrective-action ticket; pre-ship check (screen and Rovo tool); incident shape and similar incidents; saved-loss figure; claim pack | Yes, except the goal update (see below); not deployed | Automated tests against each "done when" line in the features list. Not yet checked on a live site |
-| 8. Proof, polish and submission | Sourced profiles, honest-label review, interviews, fresh-install test, Marketplace, video | Code parts only: two sourced profiles (Gardasil 9, MenFive) with a one-time allowance rule; every screen, comment and customer answer reviewed for the honest-label rules. The rest needs people or a live site | Automated tests |
+| 6. Teamwork Graph | Procedure page per product; its owner (from the graph) becomes the approver and assignee; default approver fallback; the team that owns a route gets its corrective-action tickets; goals linked to the ticket shown in the panel | Yes | Automated tests, and checked on a live site: the page owner became the approver and assignee, and a route's team and its members were read from the graph. Goals shown in the panel are not checked there yet: the test project has no Goals field on its screen |
+| 7. Looking ahead | Route memory and the corrective-action ticket; pre-ship check (screen and Rovo tool); incident shape and similar incidents; saved-loss figure; claim pack | Yes, except the goal update (see below) | Automated tests against each "done when" line in the features list, and checked on a live site: route memory opened one corrective-action ticket, the pre-ship check, incident shapes, the saved-loss figure and the claim pack |
+| 8. Proof, polish and submission | Sourced profiles, honest-label review, interviews, fresh-install test, Marketplace, video | Code parts only: two sourced profiles (Gardasil 9, MenFive) with a one-time allowance rule; every screen, comment and customer answer reviewed for the honest-label rules. The rest needs people | Automated tests, and checked on a live site: a first excursion on the Gardasil 9 profile was recommended for release, and a second one on the same batch was held |
 
 Where the build differs from the plan:
 
 - The screens use Forge UI Kit, not Custom UI. The chart shows the limits as two lines instead of a shaded band.
 - Sample data is loaded by a Jira admin with one click, not silently on first open.
 - The app keeps the ticket's state (quarantined, under assessment, released, rejected) itself and writes it to an issue property. It ships a workflow validator that an admin can add to block the Jira transition; it does not create a Jira workflow.
-- The Teamwork Graph API can only be called as a user, so the approver is looked up when someone opens the ticket's panel, not by the background trigger. It is fixed once per assessed file, so an open ticket keeps its approver and the next ticket picks up a new page owner. The lookup sees only what the person viewing the ticket may see.
+- The Teamwork Graph API can only be called as a user, so the approver is looked up when someone opens the ticket's panel, not by the background trigger. It is fixed once per assessed file, so an open ticket keeps its approver and the next ticket picks up a new page owner. It is worked out again only when an admin links a different procedure page or changes the default approver. The lookup sees only what the person viewing the ticket may see.
 - Only the approver or the default approver can sign off. With no procedure page linked and no default approver set, anyone who can edit the ticket can sign off, so the sample data works with no setup, and the ticket says so.
 - A route's team is chosen by a Jira admin from the teams they belong to, and its members are read from the Teamwork Graph then (and again when the settings page is opened more than an hour later), because the corrective-action ticket is opened by a trigger that cannot ask the graph. The first member is assigned the ticket.
 - Route memory groups trips by origin and destination, not also by custodian; the custodians are shown per route. See the engine spec.
@@ -73,12 +73,13 @@ To deploy, and to see what was checked on a live site, read [`docs/setup.md`](do
 | Path | What it holds |
 | --- | --- |
 | [`src/engine/`](src/engine/) | The calculation: fixed arithmetic, no AI, no I/O |
-| [`src/core/`](src/core/) | App logic: intake, batch tab, sign-off, custody, feed, decision report, customer requests, Rovo tools, sample data |
+| [`src/core/`](src/core/) | App logic: intake, batch tab, sign-off, custody, feed, decision report, customer requests, Rovo tools, Teamwork Graph lookups, route memory, saved loss, sample data |
 | [`skills/`](skills/), [`prompts/`](prompts/) | The Rovo skill and the Excursion Analyst agent's instructions |
 | [`src/frontend/`](src/frontend/) | The ticket panel, the overview page and the admin page |
 | [`manifest.yml`](manifest.yml) | Forge modules, permissions and the feed's fixed answers |
 | [`test/`](test/) | Automated tests |
 | [`docs/setup.md`](docs/setup.md) | Set up, deploy, and the checklist for a live site |
+| [`docs/proof/`](docs/proof/) | Screenshots of each feature working on a live site |
 | [`docs/feed.md`](docs/feed.md) | The feed contract for a transport system such as CargoFlow |
 | [`docs/project-guide.html`](docs/project-guide.html) | An illustrated guide with diagrams and a working example. Download it and open it in a browser |
 | [`plan/`](plan/) | The plan: product, features, architecture, engine spec, build order, judging, references, risks. Start with [`plan/01-product.md`](plan/01-product.md) |

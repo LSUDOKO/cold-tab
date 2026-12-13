@@ -194,3 +194,19 @@ test('claim pack: one click saves a page with the chart, the handover times and 
   // The release sample has no handover times, so no custodian to claim against.
   await assert.rejects(createClaimPack(io, await io.jira.getIssue(issueKeys[0])), /nothing to claim/);
 });
+
+test('shapes: a file assessed before shapes existed gets them when its ticket is opened', async () => {
+  const io = await setup();
+  const issue = await io.jira.createIssue({ projectKey: 'CCD', summary: 'Old file' });
+  await io.jira.attach(issue.key, 'logger.csv', warmCsv(90));
+  await linkTicket(io, issue, { batchId: 'LOT-1' });
+  const before = (await panelView(io, issue)).latest.excursions[0];
+  assert.ok(before.shape, 'a new file has a shape');
+
+  // The older stored form: the same entry without shapes.
+  const [{ key, value }] = await io.kv.list('entry:LOT-1:');
+  delete value.shapes;
+  await io.kv.set(key, value);
+  assert.equal((await panelView(io, issue)).latest.excursions[0].shape, before.shape);
+  assert.deepEqual((await io.kv.get(key)).shapes, [before.shape]);
+});

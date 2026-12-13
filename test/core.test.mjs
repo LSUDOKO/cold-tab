@@ -128,3 +128,15 @@ test('profiles and batches are validated', async () => {
   await assert.rejects(createBatch(io, { id: 'LOT-10', productProfileId: 'none' }), /product profile/);
   await assert.rejects(createBatch(io, { id: 'LOT-10', productProfileId: 'vaccine-a', priorMinutes: 30 }), /where the earlier warm time/);
 });
+
+test('loading samples again after an upgrade adds new profiles and route history, but no tickets', async () => {
+  const { keys } = await import('../src/core/store.js');
+  const { SAMPLE_ROUTE_HISTORY } = await import('../src/core/sample.js');
+  const io = fakeIo();
+  const first = await loadSamples(io, 'CCD');
+  // Simulate an install that loaded samples before the upgrade: drop what the upgrade added.
+  await io.kv.delete(keys.shipment(SAMPLE_ROUTE_HISTORY[0].id));
+  const again = await loadSamples(io, 'CCD');
+  assert.deepEqual(again, first);
+  assert.ok(await io.kv.get(keys.shipment(SAMPLE_ROUTE_HISTORY[0].id)));
+});
