@@ -14,6 +14,7 @@ export const routeName = (shipment) => `${shipment.origin} to ${shipment.destina
 export const routeKey = (shipment) => routeName(shipment).toLowerCase().replace(/\s+/g, ' ').trim();
 
 export const REPEAT_DEFAULTS = { count: 3, days: 60 };
+const MAX_ASSIGN_TRIES = 10;
 /** How many recent trips the pre-ship check reads. */
 const RECENT_TRIPS = 20;
 const DAY = 86400000;
@@ -102,7 +103,7 @@ function correctiveText(route, inWindow, rule, team) {
 
 /**
  * Opens one corrective-action ticket when a route has too many incidents in the window, and no other while that
- * ticket is open. Assigns it to the first member of the route's team, when an admin has chosen one.
+ * ticket is open. Assigns it to the first member of the route's team that Jira accepts, when an admin has chosen one.
  * ponytail: two assessments on one route in the same instant could each open a ticket (no conditional writes).
  */
 export async function checkRoute(io, shipmentId) {
@@ -131,8 +132,18 @@ export async function checkRoute(io, shipmentId) {
     summary: `Repeat temperature incidents on ${route.route}`,
     description: correctiveText(route, inWindow, rule, team),
   });
-  const assignee = team?.members?.[0]?.accountId ?? null;
-  if (assignee) await io.jira.assign(issue.key, assignee).catch((error) => console.warn(`Cold Tab: could not assign ${issue.key}: ${error.message}`));
+  // The first member Jira accepts as an assignee. A team can list accounts that cannot hold a ticket (an app or
+  // a bot, or someone without access to the project), so a refusal moves on to the next member.
+  let assignee = null;
+  for (const member of (team?.members ?? []).slice(0, MAX_ASSIGN_TRIES)) {
+    try {
+      await io.jira.assign(issue.key, member.accountId);
+      assignee = member.accountId;
+      break;
+    } catch (error) {
+      console.warn(`Cold Tab: could not assign ${issue.key} to a member of ${team.name}: ${error.message}`);
+    }
+  }
   const record = { issueKey: issue.key, issueId: issue.id, route: route.route, openedAt: io.now(), incidents: inWindow.length, team: team ? { id: team.id, name: team.name } : null, assignee };
   await io.kv.set(keys.corrective(key), record);
   if (latestTicket) {

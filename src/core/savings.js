@@ -1,4 +1,5 @@
 // Saved loss: batches the tab released that a blanket rule would have scrapped, and what they were worth.
+import { fmtMinutes } from '../engine/index.js';
 import { keys, listValues, UserError } from './store.js';
 
 /** The blanket rule a company might use without a tab. The spec's example; an admin can change it. */
@@ -53,4 +54,30 @@ export async function saveSavingsSettings(io, { scrapOverMinutes, currency }) {
   const settings = { ...(await io.kv.get(keys.settings)), blanketRule: { scrapOverMinutes: minutes }, currency: label };
   await io.kv.set(keys.settings, settings);
   return settings;
+}
+
+/** What the goal update says. Plain facts from the saved record; no forecast and no claim about the product. */
+export function goalUpdateText(saved, total, sample) {
+  const kept = `${total.batches} batch${total.batches === 1 ? '' : 'es'}${total.value ? `, worth ${total.value.toLocaleString('en')} ${total.currency}`.trimEnd() : ''}`;
+  return `Cold Tab: batch ${saved.batchId} was released on ${saved.ticketKey} after an excursion of ${fmtMinutes(saved.longestMinutes)}. ` +
+    `A blanket rule ("scrap any batch with an excursion over ${fmtMinutes(saved.rule.scrapOverMinutes)}") would have scrapped it` +
+    `${saved.value != null ? `; the batch is recorded as worth ${saved.value.toLocaleString('en')} ${total.currency}`.trimEnd() : ''}. ` +
+    `Kept so far: ${kept}.${sample ? ' The product limits behind this release are sample data, not real product limits.' : ''}`;
+}
+
+/**
+ * Ties a saved batch to the first goal its ticket supports, once, and drafts the update for that goal.
+ * Cold Tab cannot post the update itself: Forge refuses the Goals write scope (`write:update:goals`), so a
+ * person posts the drafted text. Goals are read as a user, so this runs when someone opens the ticket's panel.
+ */
+export async function draftGoalUpdate(io, { batchId, issueKey }, goals) {
+  const key = keys.saved(batchId);
+  const saved = await io.kv.get(key);
+  if (!saved || saved.ticketKey !== issueKey) return null;
+  const goal = saved.goal ?? (goals?.[0] ? { id: goals[0].id, name: goals[0].name, url: goals[0].url ?? null } : null);
+  if (!goal) return null;
+  if (!saved.goal) await io.kv.set(key, { ...saved, goal });
+  const batch = await io.kv.get(keys.batch(batchId));
+  const profile = batch && (await io.kv.get(keys.profile(batch.productProfileId)));
+  return { goal, text: goalUpdateText(saved, await savedLoss(io), profile?.source?.kind !== 'real') };
 }

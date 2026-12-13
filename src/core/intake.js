@@ -113,13 +113,28 @@ export async function assessData(io, issue, file) {
 
 const isLoggerFile = (attachment) => /\.(csv|txt)$/i.test(attachment.filename);
 
-/** Assesses every logger file on a linked ticket that has not been seen yet. */
-export async function processIssue(io, issueKey) {
+const CLAIMED = 'pending';
+
+/**
+ * Assesses every logger file on a linked ticket that has not been seen yet.
+ * Jira sends one event per attached file, so two runs can overlap. Each run reads the ticket again and claims a
+ * file before working on it, and the other run then skips it. `retryClaimed` (the "Check attachments now"
+ * button) takes over a claim left behind by a run that died.
+ * ponytail: a claim is a read then a write, not an atomic step; two runs inside those few milliseconds can
+ * still both handle one file. The tab is safe either way (an entry is stored once per file); only a comment
+ * could repeat.
+ */
+export async function processIssue(io, issueKey, { retryClaimed = false } = {}) {
   const issue = await io.jira.getIssue(issueKey);
-  const ticket = await getTicket(io, issue);
+  let ticket = await getTicket(io, issue);
   if (!ticket.batchId) return { linked: false, assessed: 0 };
+  const unseen = (t, a) => !t.seen[a.id] || (retryClaimed && t.seen[a.id] === CLAIMED);
   let assessed = 0;
-  for (const attachment of issue.attachments.filter((a) => isLoggerFile(a) && !ticket.seen[a.id])) {
+  for (const attachment of issue.attachments.filter((a) => isLoggerFile(a) && unseen(ticket, a))) {
+    ticket = await getTicket(io, issue);
+    if (!unseen(ticket, attachment)) continue;
+    ticket.seen[attachment.id] = CLAIMED;
+    await saveTicket(io, ticket);
     try {
       if (attachment.size > MAX_FILE_BYTES) {
         throw new EngineError('too-big', `The file is larger than ${MAX_FILE_BYTES / 1024} KB. Split it into shorter files.`);
@@ -137,7 +152,12 @@ export async function processIssue(io, issueKey) {
         assessed += 1;
       }
     } catch (error) {
-      if (!(error instanceof EngineError)) throw error;
+      if (!(error instanceof EngineError)) {
+        // Not a fault in the file: give the claim back so the next event or the button tries again.
+        delete ticket.seen[attachment.id];
+        await saveTicket(io, ticket);
+        throw error;
+      }
       ticket.seen[attachment.id] = 'error';
       ticket.errors.push({ at: io.now(), filename: attachment.filename, code: error.code, message: error.message });
       await saveTicket(io, ticket);

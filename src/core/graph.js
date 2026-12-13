@@ -126,7 +126,7 @@ export async function myTeams(io, accountId) {
 /**
  * Chooses the Atlassian team that owns a route; `teamId: null` removes it. The members are read from the
  * Teamwork Graph now, while an admin is signed in, because the corrective-action ticket is opened later by a
- * trigger that cannot ask the graph. The first member is assigned that ticket.
+ * trigger that cannot ask the graph. The first member Jira accepts as an assignee gets that ticket.
  */
 export async function saveRouteTeam(io, { routeKey, teamId }, { accountId } = {}) {
   const key = String(routeKey ?? '');

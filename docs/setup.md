@@ -49,7 +49,7 @@ To check it live: link a sample profile to a page you own, open a new ticket for
 
 ### Routes, pre-ship check, saved loss and claim packs
 
-- **Route memory.** A shipment gets a route from the feed (`origin`, `destination`) or from the origin and destination fields next to the handover times on a ticket. When a route has 3 incidents within 60 days (both are settings under **Route memory**), Cold Tab opens one corrective-action ticket, in the chosen project or else the project of the latest incident, and opens no other while it is open. Choose the team that owns a route in the same section; its first member is assigned the ticket.
+- **Route memory.** A shipment gets a route from the feed (`origin`, `destination`) or from the origin and destination fields next to the handover times on a ticket. When a route has 3 incidents within 60 days (both are settings under **Route memory**), Cold Tab opens one corrective-action ticket, in the chosen project or else the project of the latest incident, and opens no other while it is open. Choose the team that owns a route in the same section; the first member Jira accepts as an assignee gets the ticket.
 - **Pre-ship check.** On the Cold Tab page, choose a batch and a route. The answer compares the batch's time left with the 75th percentile of warm time over the route's recent trips, and needs at least five trips. Rovo and MCP clients can ask the same through the `pre-ship-check` tool.
 - **Incident shape.** Each warm excursion is labelled spike, step, drift or sawtooth, with its likely cause, and the panel lists earlier incidents of the same shape. These are suggestions to confirm.
 - **Saved loss.** Give a batch a value when you create it, and set the blanket rule and currency under **Saved loss**. The Cold Tab page shows the batches the tab released that the blanket rule would have scrapped.
@@ -106,12 +106,15 @@ Checked on 11 and 13 December 2026 on a Jira development site, with the app depl
 | A claim pack page is saved in Confluence for the custodian with the most warm time | Pass |
 | A release that a blanket "scrap over 1 h" rule would have scrapped appears in the saved-loss figure with the batch's value | Pass |
 | Gardasil 9 profile: a first excursion of 2 h is recommended for release; a second excursion on the same batch is held by the one-time allowance rule | Pass |
-| Goals linked to a ticket are shown in the panel | Not yet run on the site: the test project has no Goals field on its screen; covered by automated tests |
+| The goal linked to a ticket (the Goals field in Jira) is read from the Teamwork Graph and shown in the panel | Pass |
+| A release that counts as a saved batch on a ticket with a goal shows the drafted goal update, and the overview lists the goal | Pass |
+| The handover-time editor: a route and one leg entered on a ticket give that custodian the warm time (2 h) | Pass |
+| A similar past incident (same shape, same product) is listed on the ticket | Pass |
 | The corrective-action ticket is assigned to the first member of the route's team | Not yet run on the site (the ticket was opened before a team was chosen); covered by automated tests |
 | The Excursion Analyst agent answers "Can SAMPLE-LOT-B ship to the Regional clinic?" with the `pre-ship-check` tool, and its numbers match the overview page | Pass |
 | The feed accepts a call with the right secret and opens a ticket | Not yet run on the site; covered by automated tests |
-| A file in Fahrenheit, and the same file on a second ticket | Not yet run on the site; covered by automated tests |
-| The handover-time editor | Not yet run on the site; covered by automated tests |
+| A file in Fahrenheit is refused with a comment that says to export it in °C; the tab does not change | Pass |
+| The same file attached to a second ticket of the batch is not counted again, and a comment says where it was counted | Pass (the comment was posted twice; fixed, see below) |
 | The workflow validator blocks a transition | Not yet run on the site |
 
 To run the feed check yourself, create a secret in Cold Tab settings and send the example from [`feed.md`](feed.md):
@@ -123,11 +126,13 @@ curl -X POST "<the feed address>" \
   --data '{"shipmentId":"SHP-CHECK-1","batchId":"SAMPLE-LOT-A","readings":[{"t":"2026-12-02T08:00:00Z","c":6},{"t":"2026-12-02T08:10:00Z","c":12},{"t":"2026-12-02T08:20:00Z","c":6}]}'
 ```
 
-The check on 13 December found three faults, now fixed, each with a test:
+The check on 13 December found five faults, now fixed, each with a test:
 
 - An install that had loaded sample data before an upgrade never received the sample profiles and trips the upgrade added. Loading sample data now tops these up every time and still creates tickets only once.
 - A ticket opened before its product had a procedure page kept "no approver" after an admin linked the page. The approver is now worked out again when the linked page or the default approver changes.
 - Files assessed before incident shapes existed showed no shape. They now get their shapes the first time their ticket is opened.
+- Two logger files attached close together start two runs of the trigger, and both could handle one file: the tab stayed right (an entry is stored once per file) but the "already counted" comment was posted twice. Each run now claims a file before working on it. **Check attachments now** takes over a claim left by a run that died.
+- A route team's first member can be an app or bot account. The corrective-action ticket now goes to the first member Jira accepts as an assignee.
 
 The first deploy found one fault, now fixed: text typed quickly into a form field lost characters, because the fields were bound to state that lags behind the keyboard. The fields are now uncontrolled.
 

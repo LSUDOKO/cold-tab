@@ -6,7 +6,7 @@ import { createBatch, hubView, loadSamples, saveReportSpace, saveRouteMemory } f
 import { refreshRouteTeams, saveRouteTeam } from '../src/core/graph.js';
 import { createClaimPack, linkTicket, panelView, saveTicketLegs, signOff } from '../src/core/intake.js';
 import { preShipCheck, routeKey } from '../src/core/routes.js';
-import { saveSavingsSettings, savedLoss } from '../src/core/savings.js';
+import { draftGoalUpdate, saveSavingsSettings, savedLoss } from '../src/core/savings.js';
 import { preShip } from '../src/core/tools.js';
 import { setup, warmCsv } from './support.mjs';
 
@@ -209,4 +209,47 @@ test('shapes: a file assessed before shapes existed gets them when its ticket is
   await io.kv.set(key, value);
   assert.equal((await panelView(io, issue)).latest.excursions[0].shape, before.shape);
   assert.deepEqual((await io.kv.get(key)).shapes, [before.shape]);
+});
+
+test('route memory: a team member Jira refuses as assignee is skipped for the next one', async () => {
+  const io = await setup();
+  await saveRouteMemory(io, { count: 2, days: 30 });
+  await pastTrip(io, 'SEED', 1, 0);
+  io.graphData.teams.set('admin-1', [{ id: 'ari:cloud:identity::team/t1', name: 'Plant logistics' }]);
+  io.graphData.members.set('ari:cloud:identity::team/t1', [{ accountId: 'bot-1', name: 'sync-bot' }, { accountId: 'lead-1', name: 'Lee' }]);
+  await saveRouteTeam(io, { routeKey: routeKey(ROUTE), teamId: 'ari:cloud:identity::team/t1' }, { accountId: 'admin-1' });
+  io.unassignable = ['bot-1'];
+
+  await incident(io, 'SHP-1');
+  await incident(io, 'SHP-2', 30, '2026-12-06');
+  const [corrective] = correctiveTickets(io);
+  assert.deepEqual(io.log.assignments.at(-1), { key: corrective.key, accountId: 'lead-1' });
+  assert.equal((await io.kv.list('corrective:'))[0].value.assignee, 'lead-1');
+});
+
+test('saved loss: a saved batch is tied to the goal its ticket supports, with an update drafted for a person to post', async () => {
+  const io = await setup();
+  await createBatch(io, { id: 'LOT-V', productProfileId: 'sample-vaccine', value: 48000 });
+  await saveSavingsSettings(io, { scrapOverMinutes: 60, currency: 'EUR' });
+  const issue = await io.jira.createIssue({ projectKey: 'CCD', summary: 'Long delay' });
+  await io.jira.attach(issue.key, 'logger.csv', warmCsv(90));
+  await linkTicket(io, issue, { batchId: 'LOT-V' });
+  const ticket = { batchId: 'LOT-V', issueKey: issue.key };
+  const goals = [{ id: 'ari:goal/1', key: 'G-1', name: 'Scrap less', url: 'https://home.invalid/goal/G-1' }, { id: 'ari:goal/2', name: 'Other' }];
+
+  assert.equal(await draftGoalUpdate(io, ticket, goals), null, 'nothing before the batch is released');
+  await signOff(io, issue, 'qa-1', RELEASE);
+  assert.equal(await draftGoalUpdate(io, ticket, []), null, 'no linked goal, no draft');
+  assert.equal(await draftGoalUpdate(io, { ...ticket, issueKey: 'CCD-999' }, goals), null, 'only the ticket that saved the batch');
+
+  const draft = await draftGoalUpdate(io, ticket, goals);
+  assert.deepEqual(draft.goal, { id: 'ari:goal/1', name: 'Scrap less', url: 'https://home.invalid/goal/G-1' });
+  assert.match(draft.text, new RegExp(`batch LOT-V was released on ${issue.key} after an excursion of 1 h 30 min`));
+  assert.match(draft.text, /scrap any batch with an excursion over 1 h/);
+  assert.match(draft.text, /Kept so far: 1 batch, worth 48,000 EUR\./);
+  assert.match(draft.text, /sample data, not real product limits/);
+
+  // The goal is kept with the saved batch, so the overview shows it and a later unlink does not lose it.
+  assert.equal((await savedLoss(io)).items[0].goal.name, 'Scrap less');
+  assert.equal((await draftGoalUpdate(io, ticket, [])).goal.name, 'Scrap less');
 });

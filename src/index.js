@@ -5,7 +5,7 @@ import { handleFeed } from './core/feed.js';
 import { ensureApprover, goalsFor, linkProcedurePage, saveDefaultApprover, saveRouteTeam } from './core/graph.js';
 import { createClaimPack, linkTicket, panelView, processCreated, processIssue, publishReport, recalculateTicket, saveTicketLegs, signOff } from './core/intake.js';
 import { preShipCheck } from './core/routes.js';
-import { saveSavingsSettings } from './core/savings.js';
+import { draftGoalUpdate, saveSavingsSettings } from './core/savings.js';
 import { UserError } from './core/store.js';
 import { assessExcursion, getLotBudget, laneRisk, preShip } from './core/tools.js';
 import { EngineError } from './engine/index.js';
@@ -42,7 +42,13 @@ async function panelScreen(context) {
   const graph = { cloudId: context.cloudId };
   await ensureApprover(io, issue, graph).catch((error) => console.error('Cold Tab approver lookup failure:', error));
   const view = await panelView(io, issue);
-  return view.linked ? { ...view, goals: await goalsFor(io, issue, graph) } : view;
+  if (!view.linked) return view;
+  const goals = await goalsFor(io, issue, graph);
+  const goalUpdate = await draftGoalUpdate(io, view.ticket, goals.goals).catch((error) => {
+    console.error('Cold Tab goal update failure:', error);
+    return null;
+  });
+  return { ...view, goals, goalUpdate };
 }
 
 const panelResolver = new Resolver();
@@ -66,7 +72,7 @@ panelResolver.define('signOff', safely(async ({ payload, context }) => {
   return panelScreen(context);
 }));
 panelResolver.define('refresh', safely(async ({ context }) => {
-  await processIssue(io, issueOf(context).key);
+  await processIssue(io, issueOf(context).key, { retryClaimed: true });
   return panelScreen(context);
 }));
 panelResolver.define('recalculate', safely(async ({ context }) => {
