@@ -20,6 +20,7 @@ Everything on the three `SAMPLE-LOT` batches is sample data. Batch `GARD-LOT-7` 
 | [05](05-overview-incidents.jpg) | Every assessed file with its verdict |
 | [06](06-overview-routes-corrective-ticket.jpg) | Route memory: 3 incidents within 60 days flagged the route and opened one corrective-action ticket, COLD-5 |
 | [07](07-overview-pre-ship-check.jpg) | Pre-ship check: the batch has 58 min left and the route usually costs 1 h 30 min, so the answer is "Do not ship this way" |
+| [19](19-corrective-action-ticket.jpg) | The corrective-action ticket itself: the three incidents, and the warm time by who had the goods |
 | [08](08-overview-saved-loss.jpg) | Saved loss: one batch kept that a blanket "scrap over 1 h" rule would have thrown away, worth 48,000 |
 
 ## The ticket panel
@@ -45,3 +46,9 @@ Everything on the three `SAMPLE-LOT` batches is sample data. Batch `GARD-LOT-7` 
 | --- | --- |
 | [16](16-confluence-claim-pack.jpg) | The claim pack page |
 | [17](17-confluence-decision-report.jpg) | The decision report saved at sign-off, with the reason, the numbers, engine version 1.1.0 and the re-run check |
+
+## Rovo
+
+| Picture | What it shows |
+| --- | --- |
+| [18](18-rovo-agent-pre-ship-check.jpg) | The Excursion Analyst agent answers "Can SAMPLE-LOT-B ship to the Regional clinic?" with the `pre-ship-check` tool. Its numbers match the overview page: 58 min left, a usual cost of 1 h 30 min, over by 32 min |

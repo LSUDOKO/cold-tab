@@ -108,7 +108,7 @@ Checked on 11 and 13 December 2026 on a Jira development site, with the app depl
 | Gardasil 9 profile: a first excursion of 2 h is recommended for release; a second excursion on the same batch is held by the one-time allowance rule | Pass |
 | Goals linked to a ticket are shown in the panel | Not yet run on the site: the test project has no Goals field on its screen; covered by automated tests |
 | The corrective-action ticket is assigned to the first member of the route's team | Not yet run on the site (the ticket was opened before a team was chosen); covered by automated tests |
-| The `pre-ship-check` tool answered through the Rovo agent | Not yet run on the site; the same check passes on the overview page |
+| The Excursion Analyst agent answers "Can SAMPLE-LOT-B ship to the Regional clinic?" with the `pre-ship-check` tool, and its numbers match the overview page | Pass |
 | The feed accepts a call with the right secret and opens a ticket | Not yet run on the site; covered by automated tests |
 | A file in Fahrenheit, and the same file on a second ticket | Not yet run on the site; covered by automated tests |
 | The handover-time editor | Not yet run on the site; covered by automated tests |
