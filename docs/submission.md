@@ -98,6 +98,12 @@ The demo script is in [`plan/06-judging-and-submission.md`](../plan/06-judging-a
 | Saved loss and the goal | Overview page, Saved loss tab; COLD-6 | 08, 20 |
 | The decision report and the re-run check | Confluence space CTR | 17 |
 
+## Links and media for the entry
+
+- Landing page: https://cold-tab.adoranto737.workers.dev (static, on Cloudflare Workers; source in [`site/`](../site/))
+- Gallery images: the banner [`brand/banner.png`](brand/banner.png) and screenshots from [`proof/`](proof/), for example 22, 23, 07 and 17
+- GIF tours for the description or a tweet: [`media/`](media/) (overview, ticket panel, sourced profile, paper trail)
+
 ## Submission checklist
 
 | Item | Status |
@@ -108,6 +114,7 @@ The demo script is in [`plan/06-judging-and-submission.md`](../plan/06-judging-a
 | Category and bonus prizes selected | Draft above |
 | Written explanation in English | Draft above |
 | Marketplace listing link or review ticket link | Not done |
+| Landing page and repo link work for judges | The landing page is live. Its "Source on GitHub" button points at a private repo until the team makes it public or shares it |
 | `app.rovo` metadata in the manifest | Done |
 | No screen shows an unsourced limit without the "Sample data" badge | Done, and covered by tests |
 | No claim of certification anywhere | Done |

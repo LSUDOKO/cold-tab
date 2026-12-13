@@ -46,7 +46,7 @@ Checked one at a time, every incident is under the 12-hour limit and the batch g
 
 ## See it working
 
-Recorded on a live Jira development site with the app deployed to Forge. Sample batches are labelled as sample data.
+Screenshots from a live Jira development site with the app deployed to Forge. Sample batches are labelled as sample data.
 
 ### The overview page
 

@@ -81,7 +81,7 @@ To use the tools from another AI client, a site admin first turns them on in Atl
 
 ## Checked on a live site
 
-Checked on 11 and 13 December 2026 on a Jira development site, with the app deployed to the Forge development environment. Screenshots are in [`proof/`](proof/).
+Checked on 11 and 13 December 2026 on a Jira development site, with the app deployed to the Forge development environment. Screenshots are in [`proof/`](proof/). Version 4.4.0 (the verdict banner and stat cards on the ticket panel, and the stats row on the overview page) was checked on the same site: pictures 22 and 23.
 
 | Check | Result |
 | --- | --- |
