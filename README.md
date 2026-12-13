@@ -99,7 +99,7 @@ The verdict where the work happens: the approver from the Teamwork Graph, the ru
 <td><a href="docs/proof/06-overview-routes-corrective-ticket.jpg"><img src="docs/proof/06-overview-routes-corrective-ticket.jpg" alt="Route memory"></a><br><sub>Route memory and its corrective ticket</sub></td>
 </tr>
 <tr>
-<td><a href="docs/proof/10-ticket-hold-verdict-and-batch-tab.jpg"><img src="docs/proof/10-ticket-hold-verdict-and-batch-tab.jpg" alt="Hold verdict"></a><br><sub>Hold verdict and the batch tab</sub></td>
+<td><a href="docs/proof/23-ticket-verdict-banner-and-stats.jpg"><img src="docs/proof/23-ticket-verdict-banner-and-stats.jpg" alt="Verdict banner and stats"></a><br><sub>Verdict banner and stat cards</sub></td>
 <td><a href="docs/proof/12-ticket-custody-route-flag-approver.jpg"><img src="docs/proof/12-ticket-custody-route-flag-approver.jpg" alt="Custody and approver"></a><br><sub>Custody, route flag, approver from the graph</sub></td>
 <td><a href="docs/proof/20-ticket-goal-and-drafted-update.jpg"><img src="docs/proof/20-ticket-goal-and-drafted-update.jpg" alt="Goal"></a><br><sub>The goal and a drafted update</sub></td>
 </tr>
@@ -110,7 +110,7 @@ The verdict where the work happens: the approver from the Teamwork Graph, the ru
 </tr>
 </table>
 
-All 22 screenshots, with what each one shows, are in [`docs/proof/`](docs/proof/).
+All 23 screenshots, with what each one shows, are in [`docs/proof/`](docs/proof/).
 
 ## Status
 

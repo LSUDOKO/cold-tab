@@ -28,6 +28,7 @@ Everything on the three `SAMPLE-LOT` batches is sample data. Batch `GARD-LOT-7` 
 
 | Picture | What it shows |
 | --- | --- |
+| [23](23-ticket-verdict-banner-and-stats.jpg) | Version 4.4.0: the verdict as a banner naming the recommendation and the rule, then four stat cards (left on the tab, added by this file, used so far, budget) |
 | [09](09-ticket-assigned-to-page-owner.jpg) | The ticket is assigned to the owner of the procedure page |
 | [10](10-ticket-hold-verdict-and-batch-tab.jpg) | Hold, the rule that fired, and the batch tab |
 | [11](11-ticket-chart-shapes-similar-incidents.jpg) | The temperature chart, each excursion with its shape (drift, spike), and similar past incidents |
