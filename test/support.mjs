@@ -51,7 +51,10 @@ export function fakeIo() {
         return id;
       },
       transitionTo: async (key, pattern) => void log.transitions.push({ key, pattern: String(pattern) }),
-      assign: async (key, accountId) => void log.assignments.push({ key, accountId }),
+      assign: async (key, accountId) => {
+        if (io.unassignable?.includes(accountId)) throw new Error('Jira PUT request failed with status 400');
+        log.assignments.push({ key, accountId });
+      },
       listProjects: async () => [{ key: 'CCD', name: 'Cold Chain Deviations' }, { key: 'HELP', name: 'Customer Help' }],
       issueTypes: async () => [{ id: '1', name: 'Task', subtask: false }, { id: '2', name: 'Deviation', subtask: false }, { id: '3', name: 'Sub-task', subtask: true }],
     },

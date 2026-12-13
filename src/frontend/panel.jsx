@@ -221,15 +221,24 @@ const Approver = ({ approver }) => {
   );
 };
 
-const Goals = ({ goals }) => {
+const Goals = ({ goals, goalUpdate }) => {
   if (!goals) return null;
   if (!goals.goals) return <Text size="small">{goals.note}</Text>;
   if (!goals.goals.length) return null;
   return (
-    <Inline space="space.100" alignBlock="center" shouldWrap>
-      <Text>Supports goal{goals.goals.length > 1 ? 's' : ''}:</Text>
-      {goals.goals.map((g) => (g.url ? <Link key={g.id} href={g.url} openNewTab>{g.name}</Link> : <Text key={g.id}>{g.name}</Text>))}
-    </Inline>
+    <Stack space="space.050">
+      <Inline space="space.100" alignBlock="center" shouldWrap>
+        <Text>Supports goal{goals.goals.length > 1 ? 's' : ''}:</Text>
+        {goals.goals.map((g) => (g.url ? <Link key={g.id} href={g.url} openNewTab>{g.name}</Link> : <Text key={g.id}>{g.name}</Text>))}
+      </Inline>
+      {goalUpdate ? (
+        <SectionMessage appearance="information" title={`Counts towards the goal: ${goalUpdate.goal.name}`}>
+          <Text>This release was kept from a blanket scrap rule. Cold Tab cannot post on a goal, so post this update there yourself:</Text>
+          <Text>{goalUpdate.text}</Text>
+          {goalUpdate.goal.url ? <Link href={goalUpdate.goal.url} openNewTab>Open the goal</Link> : null}
+        </SectionMessage>
+      ) : null}
+    </Stack>
   );
 };
 
@@ -314,7 +323,7 @@ export const Panel = () => {
         {profile.allowance === 'one-time' ? <Lozenge appearance="inprogress">One-time allowance</Lozenge> : null}
       </Inline>
       {profile.notes ? <Text size="small">{profile.notes}</Text> : null}
-      <Goals goals={view.goals} />
+      <Goals goals={view.goals} goalUpdate={view.goalUpdate} />
       {view.ticket.errors.map((e) => (
         <SectionMessage key={`${e.at}`} appearance="error" title={`Could not read ${e.filename}`}>
           <Text>{e.message}</Text>

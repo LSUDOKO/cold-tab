@@ -96,17 +96,18 @@ const SavedLoss = ({ saved }) => (
   <Stack space="space.100">
     <Text>
       Batches the tab released that a blanket rule ("scrap any batch with an excursion over {fmtMinutes(saved.rule.scrapOverMinutes)}") would have thrown away.
-      A batch rejected later is taken off again.
+      A batch rejected later is taken off again. When the ticket supports a goal, the batch is counted towards it and the ticket shows an update to post there.
     </Text>
     <Heading size="medium">
       {saved.batches} batch{saved.batches === 1 ? '' : 'es'} kept{saved.value ? `, worth ${saved.value.toLocaleString('en')} ${saved.currency}`.trimEnd() : ''}
     </Heading>
     {saved.withoutValue ? <Text size="small">{saved.withoutValue} of them have no value recorded, so they add no money.</Text> : null}
     <DynamicTable
-      head={head('Batch', 'Ticket', 'Longest excursion', 'Value')}
+      head={head('Batch', 'Ticket', 'Longest excursion', 'Value', 'Goal')}
       rows={saved.items.map((s) => ({
         key: s.batchId,
-        cells: cells(s.batchId, <Link href={`/browse/${s.ticketKey}`}>{s.ticketKey}</Link>, fmtMinutes(s.longestMinutes), s.value == null ? 'Not recorded' : `${s.value.toLocaleString('en')} ${saved.currency}`.trim()),
+        cells: cells(s.batchId, <Link href={`/browse/${s.ticketKey}`}>{s.ticketKey}</Link>, fmtMinutes(s.longestMinutes), s.value == null ? 'Not recorded' : `${s.value.toLocaleString('en')} ${saved.currency}`.trim(),
+          s.goal ? (s.goal.url ? <Link href={s.goal.url} openNewTab>{s.goal.name}</Link> : s.goal.name) : '–'),
       }))}
       emptyView={<Text>No batch has been kept that the blanket rule would have scrapped.</Text>}
     />
