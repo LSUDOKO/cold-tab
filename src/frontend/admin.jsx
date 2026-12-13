@@ -153,7 +153,7 @@ const RouteMemory = ({ view, busy, act }) => {
       </Inline>
 
       <Heading size="small">Team that owns each route</Heading>
-      <Text>The first member of the route's team is assigned its corrective-action ticket. Teams and their members are read from the Teamwork Graph; you can choose from the teams you belong to.</Text>
+      <Text>The first member of the route's team that Jira accepts as an assignee gets its corrective-action ticket. Teams and their members are read from the Teamwork Graph; you can choose from the teams you belong to.</Text>
       {view.myTeams === null ? (
         <SectionMessage appearance="warning" title="Teams could not be read from the Teamwork Graph">
           <Text>An organisation admin may need to approve Cold Tab's Teamwork Graph permissions under Connected apps.</Text>

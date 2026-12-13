@@ -1,6 +1,6 @@
 # Proof: checks on a live site
 
-Screenshots taken on 13 December 2026 on a Jira development site, with version 4.1.0 of the app deployed to the Forge development environment. Each picture shows one feature working with real Forge storage, the Jira and Confluence REST APIs and the Teamwork Graph. The checklist with pass and fail results is in [`../setup.md`](../setup.md#checked-on-a-live-site).
+Screenshots taken on 13 December 2026 on a Jira development site, with versions 4.1.0 and 4.2.0 of the app deployed to the Forge development environment. Each picture shows one feature working with real Forge storage, the Jira and Confluence REST APIs and the Teamwork Graph. The checklist with pass and fail results is in [`../setup.md`](../setup.md#checked-on-a-live-site).
 
 Everything on the three `SAMPLE-LOT` batches is sample data. Batch `GARD-LOT-7` is a test batch on the Gardasil 9 profile, whose limits come from the WHO-prequalified package insert.
 
@@ -31,6 +31,8 @@ Everything on the three `SAMPLE-LOT` batches is sample data. Batch `GARD-LOT-7` 
 | [10](10-ticket-hold-verdict-and-batch-tab.jpg) | Hold, the rule that fired, and the batch tab |
 | [11](11-ticket-chart-shapes-similar-incidents.jpg) | The temperature chart, each excursion with its shape (drift, spike), and similar past incidents |
 | [12](12-ticket-custody-route-flag-approver.jpg) | Who held the goods while they were warm, the repeat-incident flag with its ticket, and the approver "from the Teamwork Graph" |
+| [20](20-ticket-goal-and-drafted-update.jpg) | The goal the ticket supports, read from the Teamwork Graph, and the update drafted for it because the release was kept from a blanket scrap rule |
+| [21](21-ticket-handover-editor-and-similar-incident.jpg) | After the handover editor: the warm 2 h goes to the custodian entered, the route is set, and a similar past incident (same shape and product) is listed |
 | [13](13-ticket-claim-pack-link.jpg) | The claim pack made for the custodian with the most warm time |
 
 ## A sourced profile with a one-time allowance

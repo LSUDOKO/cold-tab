@@ -140,3 +140,36 @@ test('loading samples again after an upgrade adds new profiles and route history
   assert.deepEqual(again, first);
   assert.ok(await io.kv.get(keys.shipment(SAMPLE_ROUTE_HISTORY[0].id)));
 });
+
+test('two overlapping runs of the trigger handle a file once: one comment, and a dead run can be retried', async () => {
+  const io = await setup();
+  const first = await io.jira.createIssue({ projectKey: 'CCD', summary: 'First ticket' });
+  await io.jira.attach(first.key, 'logger.csv', warmCsv(60));
+  await linkTicket(io, first, { batchId: 'LOT-1' });
+  const second = await io.jira.createIssue({ projectKey: 'CCD', summary: 'Same file again' });
+  await linkTicket(io, second, { batchId: 'LOT-1' });
+  await io.jira.attach(second.key, 'copy.csv', warmCsv(60));
+
+  // The second run starts while the first is downloading the file, as two Jira events close together do.
+  const download = io.jira.download;
+  let overlapped = false;
+  io.jira.download = async (id) => {
+    if (!overlapped) {
+      overlapped = true;
+      await processIssue(io, second.key);
+    }
+    return download(id);
+  };
+  await processIssue(io, second.key);
+  const repeats = io.log.comments.filter((c) => c.key === second.key && /already counted/.test(c.text));
+  assert.equal(repeats.length, 1);
+
+  // A run that dies gives its claim back, so the next event assesses the file.
+  const third = await io.jira.createIssue({ projectKey: 'CCD', summary: 'Network fault' });
+  await linkTicket(io, third, { batchId: 'LOT-1' });
+  await io.jira.attach(third.key, 'new.csv', warmCsv(30, '2026-12-07'));
+  io.jira.download = async () => { throw new Error('Jira GET request failed with status 503'); };
+  await assert.rejects(processIssue(io, third.key), /503/);
+  io.jira.download = download;
+  assert.equal((await processIssue(io, third.key)).assessed, 1);
+});

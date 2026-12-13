@@ -72,7 +72,7 @@ panelResolver.define('signOff', safely(async ({ payload, context }) => {
   return panelScreen(context);
 }));
 panelResolver.define('refresh', safely(async ({ context }) => {
-  await processIssue(io, issueOf(context).key);
+  await processIssue(io, issueOf(context).key, { retryClaimed: true });
   return panelScreen(context);
 }));
 panelResolver.define('recalculate', safely(async ({ context }) => {
