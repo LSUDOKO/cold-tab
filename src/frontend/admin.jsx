@@ -269,6 +269,10 @@ const Samples = ({ view, busy, act }) => {
     return (
       <SectionMessage appearance="success" title="Sample data is loaded">
         <Text>Three sample tickets show a release, a hold and a reject: {loaded.issueKeys.join(', ')} in project {loaded.projectKey}. Open one and look at the Cold Tab panel.</Text>
+        <Text>After an upgrade, add any sample profiles and route history this version brings. No tickets are created again.</Text>
+        <Inline>
+          <LoadingButton isLoading={busy} onClick={async () => setLoaded((await act('loadSamples', { projectKey: loaded.projectKey }, true))?.sample ?? loaded)}>Add new sample data</LoadingButton>
+        </Inline>
       </SectionMessage>
     );
   }

@@ -182,3 +182,22 @@ test('rovo tool: the assessment names the approver and the procedure page', asyn
     procedurePage: { title: 'Procedure 555', url: 'https://site.invalid/wiki/spaces/QA/pages/555' }, note: null,
   });
 });
+
+test('approver: linking a procedure page or choosing a default approver later updates an open ticket', async () => {
+  const io = await setup();
+  const a = await ticketWithFile(io, '2026-12-05');
+  assert.equal((await ensureApprover(io, a, CLOUD)).source, 'none');
+
+  await saveDefaultApprover(io, { accountId: 'qa-lead', name: 'QA Lead' });
+  assert.deepEqual([(await ensureApprover(io, a, CLOUD)).accountId, io.log.assignments.at(-1).accountId], ['qa-lead', 'qa-lead']);
+
+  io.graphData.owners.set('555', [{ accountId: 'owner-1', name: 'Asha Rao' }]);
+  await linkProcedurePage(io, { profileId: 'sample-vaccine', page: PAGE_URL });
+  const approver = await ensureApprover(io, a, CLOUD);
+  assert.deepEqual([approver.accountId, approver.source], ['owner-1', 'page-owner']);
+
+  // Nothing changed since: no further graph call and no further comment.
+  const [calls, comments] = [io.log.graph.length, io.log.comments.length];
+  await ensureApprover(io, a, CLOUD);
+  assert.deepEqual([io.log.graph.length, io.log.comments.length], [calls, comments]);
+});

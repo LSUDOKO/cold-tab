@@ -56,7 +56,7 @@ function approverComment(approver, profile) {
 }
 
 /**
- * Works out who approves the ticket's latest file, once per file, and assigns the ticket to them.
+ * Works out who approves the ticket's latest file, once per file and admin choice, and assigns the ticket to them.
  * Order: the owner of the product's procedure page, then the default approver, then nobody in particular.
  * A failed lookup falls back for now and is tried again on the next call; an empty one is kept.
  */
@@ -66,12 +66,16 @@ export async function ensureApprover(io, issue, { cloudId } = {}) {
   const latest = latestFor(await entriesOf(io.kv, ticket.batchId), issue.id);
   // No file means nothing to approve; a recorded decision means the approver has done their part.
   if (!latest || ticket.signoff) return ticket.approver ?? null;
-  if (ticket.approver?.fileHash === latest.fileHash && !ticket.approver.retry) return ticket.approver;
 
   const batch = await io.kv.get(keys.batch(ticket.batchId));
   const profile = (batch && (await io.kv.get(keys.profile(batch.productProfileId)))) ?? latest.profile;
   const settings = (await io.kv.get(keys.settings)) ?? {};
   const page = profile.procedurePage ?? null;
+  // What an admin chose: the linked page and the default approver. An open ticket is worked out again when
+  // either changes, so linking a page after the ticket was opened is not ignored. A new owner of the same
+  // page still only applies from the next ticket.
+  const basis = `${page?.id ?? ''}|${settings.defaultApprover?.accountId ?? ''}`;
+  if (ticket.approver?.fileHash === latest.fileHash && !ticket.approver.retry && ticket.approver.basis === basis) return ticket.approver;
   let owner = null;
   let note = null;
   let retry = false;
@@ -93,7 +97,7 @@ export async function ensureApprover(io, issue, { cloudId } = {}) {
   const fallback = settings.defaultApprover?.accountId ? { ...settings.defaultApprover, source: 'default' } : { accountId: null, name: null, source: 'none' };
   const approver = {
     ...(owner ? { accountId: owner.accountId, name: owner.name, source: 'page-owner' } : fallback),
-    page, note, retry, fileHash: latest.fileHash, at: io.now(),
+    page, note, retry, basis, fileHash: latest.fileHash, at: io.now(),
   };
   const changed = !sameApprover(approver, ticket.approver);
   await saveTicket(io, { ...ticket, approver });

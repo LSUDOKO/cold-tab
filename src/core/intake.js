@@ -346,6 +346,11 @@ export async function panelView(io, issue) {
   const shipment = ticket.shipmentId ? await io.kv.get(keys.shipment(ticket.shipmentId)) : null;
   const packed = latest && (await io.kv.get(keys.readings(latest.batchId, latest.fileHash)));
   const profile = latest?.profile ?? (await io.kv.get(keys.profile(batch.productProfileId)));
+  // A file assessed before shapes existed gets its shapes the first time its ticket is opened.
+  if (latest && !latest.shapes && packed) {
+    latest.shapes = classifyExcursions(unpackReadings(packed), latest.excursions, latest.profile.highC);
+    await io.kv.set(keys.entry(latest.batchId, latest.fileHash), latest);
+  }
   const corrective = await correctiveFor(io, shipment);
   const similar = latest ? similarIncidents(latest, await listValues(io.kv, 'entry:'), await listValues(io.kv, 'shipment:')) : null;
   return {
