@@ -1,6 +1,6 @@
 # Proof: checks on a live site
 
-Screenshots taken on 13 December 2026 on a Jira development site, with versions 4.1.0 and 4.2.0 of the app deployed to the Forge development environment. Each picture shows one feature working with real Forge storage, the Jira and Confluence REST APIs and the Teamwork Graph. The checklist with pass and fail results is in [`../setup.md`](../setup.md#checked-on-a-live-site).
+Screenshots taken on 13 December 2026 on a Jira development site, with versions 4.1.0 to 4.3.0 of the app deployed to the Forge development environment. Each picture shows one feature working with real Forge storage, the Jira and Confluence REST APIs and the Teamwork Graph. The checklist with pass and fail results is in [`../setup.md`](../setup.md#checked-on-a-live-site).
 
 Everything on the three `SAMPLE-LOT` batches is sample data. Batch `GARD-LOT-7` is a test batch on the Gardasil 9 profile, whose limits come from the WHO-prequalified package insert.
 
@@ -21,7 +21,7 @@ Everything on the three `SAMPLE-LOT` batches is sample data. Batch `GARD-LOT-7` 
 | [06](06-overview-routes-corrective-ticket.jpg) | Route memory: 3 incidents within 60 days flagged the route and opened one corrective-action ticket, COLD-5 |
 | [07](07-overview-pre-ship-check.jpg) | Pre-ship check: the batch has 58 min left and the route usually costs 1 h 30 min, so the answer is "Do not ship this way" |
 | [19](19-corrective-action-ticket.jpg) | The corrective-action ticket itself: the three incidents, and the warm time by who had the goods |
-| [08](08-overview-saved-loss.jpg) | Saved loss: one batch kept that a blanket "scrap over 1 h" rule would have thrown away, worth 48,000 |
+| [08](08-overview-saved-loss.jpg) | Saved loss: one batch kept that a blanket "scrap over 1 h" rule would have thrown away, worth 48,000, counted towards the goal its ticket supports |
 
 ## The ticket panel
 
