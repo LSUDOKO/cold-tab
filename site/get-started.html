@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get started · Cold Tab</title>
+<meta name="description" content="Install Cold Tab on your own Jira site with the Forge CLI, load the sample data and find each screen inside Jira and Confluence.">
+<meta property="og:title" content="Get started with Cold Tab">
+<meta property="og:description" content="Install Cold Tab on your Jira site and load the sample data.">
+<meta property="og:image" content="/brand/banner.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fragment+Mono&family=Halant:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F6F0E9;--surface:#EFE7DD;--surface2:#E7DCCE;
+  --ink:#2B180A;--body:#6B5A4C;--muted:#6F5E4E;--tint:#948273;
+  --accent:#C8552B;--accent-ink:#A8431E;
+  --line:rgba(43,24,10,.13);--line2:rgba(43,24,10,.08);
+  --dark:#22150C;--cream:#F6F0E9;
+  --serif:"Halant",Georgia,"Times New Roman",serif;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,sans-serif;
+  --mono:"Fragment Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:96px}
+body{background:var(--bg);color:var(--body);font:400 15px/1.65 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+b,strong{font-weight:500;color:var(--ink)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
+h1,h2,h3,h4{font-weight:400;color:var(--ink)}
+.tint{color:var(--tint)}
+.wrap{max-width:1280px;margin:0 auto;padding:0 32px}
+.skip{position:fixed;top:-100px;left:16px;z-index:200;background:var(--ink);color:var(--cream);padding:10px 16px;border-radius:10px;font-size:14px}
+.skip:focus{top:12px}
+.tag-pill{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line2);font:400 12px/1.2 var(--sans);color:var(--muted);margin-bottom:18px}
+.tag-pill::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--accent);flex:none}
+.micro{font:400 10.5px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+code{font:400 .92em var(--mono);background:var(--surface);border:1px solid var(--line2);border-radius:5px;padding:1px 5px;color:var(--ink)}
+.link{color:var(--ink);text-decoration:underline;text-decoration-color:rgba(43,24,10,.3);text-underline-offset:3px;transition:text-decoration-color .18s}
+.link:hover{text-decoration-color:var(--ink)}
+
+/* nav */
+nav{position:sticky;top:0;z-index:60;background:var(--bg)}
+nav .wrap{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:74px;gap:24px}
+.nav-links{display:flex;gap:24px;font-size:13.5px;justify-self:start}
+.nav-links a{padding:11px 0;transition:color .18s}
+.nav-links a:hover,.nav-links a[aria-current]{color:var(--ink)}
+nav .brand{justify-self:center;color:var(--ink);font:400 27px/1 var(--serif);letter-spacing:-.01em}
+nav .actions{justify-self:end;display:flex;align-items:center;gap:14px;font-size:13.5px}
+nav .actions .text{padding:11px 0;transition:color .18s}
+nav .actions .text:hover{color:var(--ink)}
+.pill-nav{display:inline-flex;align-items:center;height:42px;padding:0 16px;border-radius:10px;background:var(--ink);color:var(--cream);font:500 13.5px/1 var(--sans);transition:background-color .18s}
+.pill-nav:hover{background:#3D2614}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:0 18px;border-radius:10px;font:500 14px/1 var(--sans);white-space:nowrap;transition:background-color .18s}
+.btn.primary{background:var(--ink);color:var(--cream)}
+.btn.primary:hover{background:#3D2614}
+.btn.ghost{background:var(--surface);color:var(--ink)}
+.btn.ghost:hover{background:var(--surface2)}
+
+/* hero */
+.hero{padding:96px 0 0;text-align:center}
+.hero h1{font:400 clamp(40px,5.4vw,70px)/1.04 var(--serif);letter-spacing:-.02em;max-width:13em;margin:0 auto 20px}
+.hero p{font-size:16.5px;max-width:620px;margin:0 auto 28px}
+.hero .cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.notice{max-width:760px;margin:40px auto 0;text-align:left;display:flex;gap:12px;align-items:flex-start;padding:16px 20px;border-radius:14px;background:var(--surface);border:1px solid var(--line2);font-size:14px}
+.notice::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent);flex:none;margin-top:8px}
+
+/* sections */
+section{padding-top:112px}
+.sec-head{max-width:760px;margin:0 auto 40px;text-align:center}
+.sec-head h2{font:400 clamp(32px,4vw,48px)/1.06 var(--serif);letter-spacing:-.012em;margin-bottom:14px}
+.sec-head p{font-size:15.5px;max-width:600px;margin:0 auto}
+
+/* prerequisites */
+.needs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.card{background:var(--surface);border:1px solid var(--line2);border-radius:16px;padding:22px}
+.card h3{font:500 16px/1.4 var(--sans);margin:12px 0 5px}
+.card p{font-size:13.5px;line-height:1.6}
+
+/* steps */
+.steps{list-style:none;max-width:880px;margin:0 auto;counter-reset:s}
+.step{display:grid;grid-template-columns:56px minmax(0,1fr);gap:20px;padding:28px 0;border-top:1px solid var(--line)}
+.step:last-child{border-bottom:1px solid var(--line)}
+.step-n{counter-increment:s;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font:400 12px var(--mono);color:var(--accent-ink);background:var(--surface)}
+.step-n::before{content:counter(s,decimal-leading-zero)}
+.step h3{font:400 26px/1.2 var(--serif);margin:6px 0 8px}
+.step p{font-size:14.5px;max-width:44em}
+.step p+p{margin-top:8px}
+.code{position:relative;margin-top:14px;border-radius:12px;background:var(--dark);color:var(--cream);border:1px solid rgba(246,240,233,.1)}
+.code pre{margin:0;padding:16px 92px 16px 18px;overflow-x:auto;font:400 13px/1.75 var(--mono)}
+.code code{background:none;border:0;padding:0;border-radius:0;color:inherit;font:inherit}
+.code .c{color:rgba(246,240,233,.5)}
+.copy{position:absolute;top:10px;right:10px;height:30px;padding:0 11px;border-radius:8px;background:rgba(246,240,233,.1);border:1px solid rgba(246,240,233,.16);color:var(--cream);font:500 12px var(--sans);transition:background-color .18s}
+.copy:hover{background:rgba(246,240,233,.18)}
+.result{margin-top:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.result div{background:var(--surface);border:1px solid var(--line2);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.45}
+.result b{display:block;font:400 20px/1.2 var(--serif);margin-bottom:2px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;vertical-align:1px;background:var(--ink)}
+.dot.warn{background:var(--accent)}
+.dot.bad{background:transparent;border:1.5px solid var(--ink)}
+
+/* where */
+.where{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.where .card .path{display:block;margin-top:12px;padding-top:12px;border-top:1px solid var(--line2);font:400 11.5px/1.5 var(--mono);color:var(--muted)}
+
+/* optional */
+.optional{max-width:880px;margin:0 auto}
+.optional details{border-top:1px solid var(--line)}
+.optional details:last-child{border-bottom:1px solid var(--line)}
+.optional summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px 4px;font-weight:500;color:var(--ink);font-size:15.5px;cursor:pointer}
+.optional summary::-webkit-details-marker{display:none}
+.plus{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);flex:none;position:relative;transition:transform .25s var(--ease)}
+.plus::before,.plus::after{content:"";position:absolute;left:50%;top:50%;background:var(--ink);transform:translate(-50%,-50%)}
+.plus::before{width:10px;height:1.2px}
+.plus::after{width:1.2px;height:10px}
+.optional details[open] .plus{transform:rotate(45deg)}
+.optional .a{padding:0 44px 22px 4px;font-size:14.5px}
+.optional .a p+p{margin-top:8px}
+
+/* final */
+.final{margin-top:112px;padding:88px 0;text-align:center;background:var(--surface);border-top:1px solid var(--line2);border-bottom:1px solid var(--line2)}
+.final h2{font:400 clamp(32px,4vw,48px)/1.06 var(--serif);margin-bottom:14px}
+.final p{max-width:540px;margin:0 auto 26px}
+.final .cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+footer{padding:32px 0;font-size:12.5px;color:var(--muted)}
+footer .wrap{display:flex;justify-content:space-between;gap:10px 24px;flex-wrap:wrap}
+
+@media (max-width:900px){
+  nav .wrap{display:flex;flex-wrap:wrap;height:auto;padding-top:12px;gap:0 16px}
+  nav .brand{order:1;margin-right:auto}
+  nav .actions{order:2}
+  .nav-links{order:3;width:100%;overflow-x:auto;gap:22px;padding:6px 0 8px;scrollbar-width:none}
+  .needs,.where{grid-template-columns:1fr 1fr}
+  .wrap{padding:0 24px}
+}
+@media (max-width:680px){
+  .wrap{padding:0 20px}
+  nav .actions .text{display:none}
+  nav .brand{font-size:24px}
+  .hero{padding-top:56px}
+  .hero .cta .btn,.final .cta .btn{flex:1;min-width:150px}
+  section{padding-top:80px}
+  .needs,.where,.result{grid-template-columns:1fr}
+  .step{grid-template-columns:minmax(0,1fr);gap:10px}
+  .step h3{font-size:23px}
+  .code pre{padding-right:18px;padding-top:48px;font-size:12px}
+  .optional .a{padding-right:4px}
+  .final{margin-top:80px;padding:64px 0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav aria-label="Main"><div class="wrap">
+  <div class="nav-links"><a href="/#idea">The Idea</a><a href="/#how">How It Works</a><a href="/#tour">Tour</a><a href="/#features">Features</a><a href="/get-started.html" aria-current="page">Get Started</a></div>
+  <a class="brand" href="/">Cold Tab</a>
+  <div class="actions"><a class="text" href="https://github.com/LSUDOKO/cold-tab">Source on GitHub</a><a class="pill-nav" href="#install">Install</a></div>
+</div></nav>
+
+<main id="main">
+<header class="hero"><div class="wrap">
+  <span class="tag-pill">Get Started</span>
+  <h1>Run Cold Tab on <span class="tint">Your Own Jira Site.</span></h1>
+  <p>Cold Tab has no separate login or dashboard. It is a Forge app: you install it on a Jira site, sign in to Jira as usual, and its screens appear inside Jira and Confluence.</p>
+  <div class="cta">
+    <a class="btn primary" href="#install">Install It</a>
+    <a class="btn ghost" href="#where">Where to Find It in Jira</a>
+  </div>
+  <div class="notice"><p><b>Not on the Atlassian Marketplace yet.</b> For now a Jira admin installs it from the source code with the Forge CLI, as below. A free Atlassian development site works for trying it out.</p></div>
+</div></header>
+
+<section id="needs"><div class="wrap">
+  <div class="sec-head">
+    <span class="tag-pill">Before You Start</span>
+    <h2>Three Things <span class="tint">You Need.</span></h2>
+  </div>
+  <div class="needs">
+    <div class="card"><span class="micro">01 · Runtime</span><h3>Node 24 and Bun</h3><p>The repo pins Node 24 in <code>.nvmrc</code>. The Forge CLI needs Node 22.23.4+, 24.22.1+ or 26.12.1+. Dependencies install with Bun.</p></div>
+    <div class="card"><span class="micro">02 · Account</span><h3>An Atlassian Account and API Token</h3><p>The Forge CLI logs in with your Atlassian email and an <a class="link" href="https://id.atlassian.com/manage-profile/security/api-tokens">API token</a>.</p></div>
+    <div class="card"><span class="micro">03 · Site</span><h3>A Jira Site You Administer</h3><p>Use your own, or create a free development site with Jira, Confluence, Jira Service Management and Rovo in step 3.</p></div>
+  </div>
+</div></section>
+
+<section id="install"><div class="wrap">
+  <div class="sec-head">
+    <span class="tag-pill">Install</span>
+    <h2>Six Steps <span class="tint">to a Working Tab.</span></h2>
+    <p>Run these in a terminal. The Forge CLI is installed inside the project, so always call it as <code>npx forge</code>.</p>
+  </div>
+  <ol class="steps">
+    <li class="step"><span class="step-n" aria-hidden="true"></span><div>
+      <h3>Get the Code</h3>
+      <p>Clone the repository, switch to the pinned Node version and install the dependencies.</p>
+      <div class="code"><pre><code>git clone https://github.com/LSUDOKO/cold-tab.git
+cd cold-tab
+nvm use
+bun install</code></pre><button class="copy" type="button">Copy</button></div>
+    </div></li>
+    <li class="step"><span class="step-n" aria-hidden="true"></span><div>
+      <h3>Log In to Forge</h3>
+      <p>It asks for your Atlassian email and API token.</p>
+      <div class="code"><pre><code>npx forge login</code></pre><button class="copy" type="button">Copy</button></div>
+    </div></li>
+    <li class="step"><span class="step-n" aria-hidden="true"></span><div>
+      <h3>Get a Site <span class="tint">(Only If You Have None)</span></h3>
+      <p>Creates a free development site with Jira, Confluence, Jira Service Management and Rovo.</p>
+      <div class="code"><pre><code>npx forge site provision</code></pre><button class="copy" type="button">Copy</button></div>
+    </div></li>
+    <li class="step"><span class="step-n" aria-hidden="true"></span><div>
+      <h3>Register and Deploy</h3>
+      <p><code>register</code> writes your own app id into <code>manifest.yml</code>; <code>deploy</code> uploads the app to Forge.</p>
+      <div class="code"><pre><code>npx forge register cold-tab
+npx forge deploy</code></pre><button class="copy" type="button">Copy</button></div>
+    </div></li>
+    <li class="step"><span class="step-n" aria-hidden="true"></span><div>
+      <h3>Install It on Your Site</h3>
+      <p>Replace <code>&lt;your-site&gt;</code> with your site name. Confluence is optional; it is needed for decision report pages and claim packs.</p>
+      <div class="code"><pre><code>npx forge install --product jira --site &lt;your-site&gt;.atlassian.net
+<span class="c"># optional: decision reports and claim packs</span>
+npx forge install --product confluence --site &lt;your-site&gt;.atlassian.net</code></pre><button class="copy" type="button">Copy</button></div>
+    </div></li>
+    <li class="step"><span class="step-n" aria-hidden="true"></span><div>
+      <h3>Load the Sample Data</h3>
+      <p>In Jira, open <b>Jira settings → Apps → Cold Tab</b> and choose <b>Load sample data</b>. It creates three sample profiles, three batches and three deviation tickets with their logger files attached, each labelled as sample data:</p>
+      <div class="result">
+        <div><b>Release</b><span class="dot"></span>11 h 40 min left</div>
+        <div><b>Hold</b><span class="dot warn"></span>58 min left</div>
+        <div><b>Reject</b><span class="dot bad"></span>Over by 1 h</div>
+      </div>
+      <p>Then open <b>Apps → Cold Tab</b> to see every batch on its tab.</p>
+    </div></li>
+  </ol>
+</div></section>
+
+<section id="where"><div class="wrap">
+  <div class="sec-head">
+    <span class="tag-pill">Inside Jira</span>
+    <h2>Where Each Screen <span class="tint">Lives.</span></h2>
+    <p>Your Jira login is the only login. These are the places Cold Tab adds.</p>
+  </div>
+  <div class="where">
+    <div class="card"><span class="micro">Dashboard</span><h3>Overview Page</h3><p>Every batch on its tab, incidents, routes, the pre-ship check and saved loss.</p><span class="path">Jira · Apps → Cold Tab</span></div>
+    <div class="card"><span class="micro">Daily work</span><h3>Ticket Panel</h3><p>Attach a logger CSV to a deviation ticket and the verdict, chart, custody split and sign-off appear.</p><span class="path">Jira · any deviation ticket</span></div>
+    <div class="card"><span class="micro">Setup</span><h3>Settings</h3><p>Sample data, report space, approvers, route memory, saved loss, customer requests and the feed secret.</p><span class="path">Jira settings → Apps → Cold Tab</span></div>
+    <div class="card"><span class="micro">Questions</span><h3>Excursion Analyst</h3><p>A read-only Rovo agent that answers with the same numbers as the panel and never changes a verdict.</p><span class="path">Rovo chat · agents</span></div>
+    <div class="card"><span class="micro">Records</span><h3>Decision Reports</h3><p>One page per signed decision with a re-run check, plus claim packs for custodians.</p><span class="path">Confluence · your report space</span></div>
+    <div class="card"><span class="micro">Customers</span><h3>Service Portal</h3><p>Customers report a delivery temperature and get a plain-words answer; the verdict stays internal.</p><span class="path">Jira Service Management portal</span></div>
+  </div>
+</div></section>
+
+<section id="optional"><div class="wrap">
+  <div class="sec-head">
+    <span class="tag-pill">Optional Setup</span>
+    <h2>Turn On <span class="tint">the Rest.</span></h2>
+    <p>All of these are in Cold Tab settings unless noted.</p>
+  </div>
+  <div class="optional">
+    <details><summary>Save Decision Reports in Confluence<span class="plus" aria-hidden="true"></span></summary><div class="a"><p>With the Confluence install done, choose the space where report pages are saved. A signed decision then saves a page with the numbers, engine version and a re-run check, and links it on the ticket.</p></div></details>
+    <details><summary>Approvers from the Teamwork Graph<span class="plus" aria-hidden="true"></span></summary><div class="a"><p>Under <b>Approvers</b>, link each product to its procedure page in Confluence. Its owner becomes the approver and assignee. Set a <b>default approver</b> for products with no page; without one, anyone who can edit the ticket may sign off.</p><p>After deploying, run <code>npx forge install --upgrade</code> so an organisation admin can approve the Teamwork Graph scopes. A scope that isn't granted gives empty answers, which looks like "no owner found".</p></div></details>
+    <details><summary>Customer Requests<span class="plus" aria-hidden="true"></span></summary><div class="a"><p>In a Jira Service Management project, add a request type such as "Report a delivery temperature" with summary, description and attachment fields, then choose that project under <b>Customer requests</b>. A request that names exactly one batch is linked and assessed, and the customer gets a public answer.</p></div></details>
+    <details><summary>Route Memory and the Pre-Ship Check<span class="plus" aria-hidden="true"></span></summary><div class="a"><p>Three incidents on a route within 60 days open one corrective-action ticket (both numbers are settings under <b>Route memory</b>), assigned to the route's team. The pre-ship check on the overview page needs at least five trips on a route.</p></div></details>
+    <details><summary>Block the Jira Transition Until Sign-Off<span class="plus" aria-hidden="true"></span></summary><div class="a"><p>In a company-managed project, edit the workflow, select the transition into your "Released" status and add the validator <b>Cold Tab release sign-off</b>.</p></div></details>
+    <details><summary>Use the Tools from Another AI Client<span class="plus" aria-hidden="true"></span></summary><div class="a"><p>A site admin turns them on in Atlassian Administration under Apps → Sites → your site → Connected apps → Cold Tab. The client then connects to <code>https://mcp.atlassian.com/forge/&lt;app id&gt;</code>, using the last part of <code>app.id</code> in <code>manifest.yml</code>.</p></div></details>
+  </div>
+</div></section>
+
+<div class="final"><div class="wrap">
+  <h2>Stuck <span class="tint">Somewhere?</span></h2>
+  <p>The full setup guide covers every setting, the feed, the commands and what was checked on a live site.</p>
+  <div class="cta">
+    <a class="btn primary" href="https://github.com/LSUDOKO/cold-tab/blob/main/docs/setup.md">Read the Setup Guide</a>
+    <a class="btn ghost" href="/">Back to Cold Tab</a>
+  </div>
+</div></div>
+</main>
+
+<footer><div class="wrap">
+  <span>Cold Tab · built for Atlassian Codegeist 2026, Apps for Specialized Industries.</span>
+</div></footer>
+
+<script>
+document.querySelectorAll('.copy').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    var text=btn.parentNode.querySelector('pre').innerText;
+    if(!navigator.clipboard) return;
+    navigator.clipboard.writeText(text).then(function(){
+      btn.textContent='Copied';
+      setTimeout(function(){btn.textContent='Copy';},1600);
+    });
+  });
+});
+</script>
+</body>
+</html>
