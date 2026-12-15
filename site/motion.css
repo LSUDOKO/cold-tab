@@ -8,11 +8,6 @@ nav.nav-hidden{transform:translateY(-100%)}
 /* #11 page colour drifts toward sand near the dark idea panel (--page set by JS) */
 body,nav,main{background:var(--page,var(--bg))}
 
-/* #1 headline lines rise from behind a mask, line by line */
-.split-line .w{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .03em .16em;margin:0 -.03em -.16em}
-.split-line .wi{display:inline-block;transform:translateY(112%);transition:transform 1s var(--ease);transition-delay:var(--d,0s)}
-.split-line.in .wi{transform:none}
-
 /* #3 the running-tab bar fills as you scroll; the budget line lights when crossed */
 .bar.scrub .seg{will-change:clip-path}
 .bar.scrub .budget-line{opacity:.35;transition:opacity .4s,filter .4s}
@@ -26,12 +21,6 @@ body,nav,main{background:var(--page,var(--bg))}
 .spot::before{inset:0;z-index:-1;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(255,252,247,.85),rgba(255,252,247,0) 70%)}
 .spot::after{inset:-1px;padding:1px;background:radial-gradient(200px circle at var(--mx,50%) var(--my,50%),rgba(200,85,43,.4),rgba(200,85,43,0) 70%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 .spot:hover::before,.spot:hover::after{opacity:1}
-
-/* #7 images open from an inner edge while the picture settles from a slow zoom */
-.unmask{clip-path:inset(9% 7% round 22px);transition:clip-path 1.2s var(--ease)}
-.unmask.in{clip-path:inset(-90px round 22px)}
-.unmask>*{transform:scale(1.07);transition:transform 1.5s var(--ease)}
-.unmask.in>*{transform:none}
 
 /* #10 the "built with" line becomes a slow endless strip; pauses on hover */
 .stack-line.marquee{display:block;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}

@@ -4,60 +4,10 @@
   var mm=window.matchMedia;
   var reduce=!!(mm&&mm('(prefers-reduced-motion: reduce)').matches);
   var canHover=!!(mm&&mm('(hover: hover)').matches);
-  var hasIO='IntersectionObserver' in window;
   var root=document.documentElement;
   var onScroll=[];                       /* per-frame scroll work, batched below */
 
   function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
-  function revealOnView(els,threshold,before){
-    if(!hasIO){els.forEach(function(el){if(before) before(el);el.classList.add('in');});return;}
-    var io=new IntersectionObserver(function(entries){
-      entries.forEach(function(e){
-        if(!e.isIntersecting) return;
-        io.unobserve(e.target);
-        if(before) before(e.target);
-        e.target.classList.add('in');
-      });
-    },{threshold:threshold});
-    els.forEach(function(el){io.observe(el);});
-  }
-
-  /* #1 Headline line reveal: wrap each word in a mask, then stagger by visual line. */
-  if(!reduce){
-    var heads=[].slice.call(document.querySelectorAll('.hero h1, .sec-head h2, .head-split h2, .track-intro h2, .cta-final h2, .final h2'));
-    heads.forEach(function(h){
-      (function walk(node){
-        [].slice.call(node.childNodes).forEach(function(c){
-          if(c.nodeType===3){
-            var frag=document.createDocumentFragment();
-            c.textContent.split(/(\s+)/).forEach(function(p){
-              if(!p) return;
-              if(/^\s+$/.test(p)){frag.appendChild(document.createTextNode(p));return;}
-              var w=document.createElement('span'), wi=document.createElement('span');
-              w.className='w';wi.className='wi';wi.textContent=p;
-              w.appendChild(wi);frag.appendChild(w);
-            });
-            node.replaceChild(frag,c);
-          }else if(c.nodeType===1&&c.tagName!=='BR'){walk(c);}
-        });
-      })(h);
-      h.classList.add('split-line');
-    });
-    revealOnView(heads,.3,function(h){
-      var tops=[];
-      var words=[].slice.call(h.querySelectorAll('.w'));
-      words.forEach(function(w){if(tops.indexOf(w.offsetTop)<0) tops.push(w.offsetTop);});
-      tops.sort(function(a,b){return a-b;});
-      words.forEach(function(w){w.firstChild.style.setProperty('--d',(tops.indexOf(w.offsetTop)*.1)+'s');});
-    });
-  }
-
-  /* #7 Image unmask: tour screens and step figures open from an inner edge. */
-  if(!reduce){
-    var masks=[].slice.call(document.querySelectorAll('.tour-stage, .step-panels'));
-    masks.forEach(function(el){el.classList.add('unmask');});
-    revealOnView(masks,.2);
-  }
 
   /* #10 Marquee: duplicate the "built with" list once and scroll it endlessly. */
   var stack=document.querySelector('.stack-line');
