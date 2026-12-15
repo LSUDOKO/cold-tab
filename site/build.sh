@@ -3,8 +3,9 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 rm -rf dist && mkdir -p dist/brand dist/media dist/proof dist/video
-cp index.html get-started.html 404.html painting.webp dist/
+cp index.html get-started.html 404.html painting.webp motion.css motion.js dist/
 cp ../docs/brand/*.svg ../docs/brand/*.png dist/brand/
 cp ../docs/media/*.gif dist/media/
 cp ../docs/proof/*.jpg dist/proof/
 cp video/* dist/video/
+mkdir -p dist/vendor && cp vendor/lenis.min.js dist/vendor/

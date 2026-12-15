@@ -24,7 +24,11 @@
   --ease:cubic-bezier(.16,1,.3,1);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;scroll-padding-top:96px}
+html{scroll-padding-top:96px}
+html:not(.lenis){scroll-behavior:smooth}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-stopped{overflow:clip}
+.lenis.lenis-smooth iframe{pointer-events:none}
 body{background:var(--bg);color:var(--body);font:400 15px/1.65 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 a{color:inherit;text-decoration:none}
 b,strong{font-weight:500;color:var(--ink)}
@@ -35,9 +39,8 @@ h1,h2,h3,h4{font-weight:400;color:var(--ink)}
 .wrap{max-width:1280px;margin:0 auto;padding:0 32px}
 .skip{position:fixed;top:-100px;left:16px;z-index:200;background:var(--ink);color:var(--cream);padding:10px 16px;border-radius:10px;font-size:14px}
 .skip:focus{top:12px}
-.tag-pill{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line2);font:400 12px/1.2 var(--sans);color:var(--muted);margin-bottom:18px}
-.tag-pill::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--accent);flex:none}
 .micro{font:400 10.5px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tag-pill{display:inline-flex;align-items:center;height:32px;padding:0 13px;border-radius:9px;background:var(--surface);color:var(--ink);font:500 13px/1 var(--sans);letter-spacing:-.005em;margin-bottom:22px}
 code{font:400 .92em var(--mono);background:var(--surface);border:1px solid var(--line2);border-radius:5px;padding:1px 5px;color:var(--ink)}
 .link{color:var(--ink);text-decoration:underline;text-decoration-color:rgba(43,24,10,.3);text-underline-offset:3px;transition:text-decoration-color .18s}
 .link:hover{text-decoration-color:var(--ink)}
@@ -52,8 +55,38 @@ nav .brand{justify-self:center;color:var(--ink);font:400 27px/1 var(--serif);let
 nav .actions{justify-self:end;display:flex;align-items:center;gap:14px;font-size:13.5px}
 nav .actions .text{padding:11px 0;transition:color .18s}
 nav .actions .text:hover{color:var(--ink)}
+/* nav underline: draws in from the left, leaves to the right */
+.nav-links a,nav .actions .text{position:relative}
+.nav-links a::after,nav .actions .text::after{content:"";position:absolute;left:0;right:0;bottom:12px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right center;transition:transform .5s var(--ease)}
+.nav-links a[aria-current]::after{transform:scaleX(1)}
+@media (hover:hover){.nav-links a:hover::after,nav .actions .text:hover::after{transform:scaleX(1);transform-origin:left center}}
 .pill-nav{display:inline-flex;align-items:center;height:42px;padding:0 16px;border-radius:10px;background:var(--ink);color:var(--cream);font:500 13.5px/1 var(--sans);transition:background-color .18s}
 .pill-nav:hover{background:#3D2614}
+/* ---------- button motion ---------- */
+/* #1 text roll: the label slides up and a copy (text-shadow) rolls in from below */
+.roll{display:inline-block;overflow:hidden;height:1.3em;line-height:1.3}
+.roll>span{display:block;text-shadow:0 1.3em 0 currentColor;transition:transform .55s var(--ease)}
+.btn:focus-visible .roll>span,.pill-nav:focus-visible .roll>span{transform:translateY(-1.3em)}
+/* #2 arrow: leaves to the right, comes back in from the left */
+.btn-ico{overflow:hidden}
+@keyframes arrow-loop{0%{transform:none}42%{transform:translateX(190%)}42.01%{transform:translateX(-190%)}100%{transform:none}}
+/* #4 ghost fill: a sand circle grows from where the cursor came in */
+.btn.ghost.js-fill{position:relative;isolation:isolate;overflow:hidden}
+.btn.ghost.js-fill:hover{background:var(--surface)}
+.btn.ghost.js-fill::before{content:"";position:absolute;z-index:-1;left:var(--fx,50%);top:var(--fy,50%);width:var(--fd,300px);height:var(--fd,300px);margin:calc(var(--fd,300px) / -2) 0 0 calc(var(--fd,300px) / -2);border-radius:50%;background:var(--surface2);transform:scale(0);transition:transform .5s var(--ease);pointer-events:none}
+.btn.ghost.js-fill.fill::before{transform:scale(1)}
+/* #6 shine: one soft sweep across the hero button */
+.btn.shine{position:relative;overflow:hidden}
+.btn.shine::after{content:"";position:absolute;top:0;bottom:0;left:0;width:60%;background:linear-gradient(105deg,transparent 20%,rgba(246,240,233,.2) 50%,transparent 80%);transform:translateX(-130%);pointer-events:none}
+@media (hover:hover){
+  .btn:hover .roll>span,.pill-nav:hover .roll>span{transform:translateY(-1.3em)}
+  .btn:hover .btn-ico svg{animation:arrow-loop .6s var(--ease)}
+  .btn.shine:hover::after{transform:translateX(230%);transition:transform .9s cubic-bezier(.4,0,.2,1)}
+}
+@media (prefers-reduced-motion:reduce){
+  .btn:hover .btn-ico svg{animation:none}
+  .btn.shine::after{display:none}
+}
 
 /* buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:0 18px;border-radius:10px;font:500 14px/1 var(--sans);white-space:nowrap;transition:background-color .18s}
@@ -91,12 +124,33 @@ section{padding-top:112px}
 .step h3{font:400 26px/1.2 var(--serif);margin:6px 0 8px}
 .step p{font-size:14.5px;max-width:44em}
 .step p+p{margin-top:8px}
-.code{position:relative;margin-top:14px;border-radius:12px;background:var(--dark);color:var(--cream);border:1px solid rgba(246,240,233,.1)}
-.code pre{margin:0;padding:16px 92px 16px 18px;overflow-x:auto;font:400 13px/1.75 var(--mono)}
+/* terminal code blocks */
+.code{margin-top:16px;border-radius:14px;background:var(--dark);color:rgba(246,240,233,.86);border:1px solid rgba(246,240,233,.08);box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 1px 2px rgba(43,24,10,.08),0 10px 24px -14px rgba(43,24,10,.45);overflow:hidden}
+.code-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;height:40px;padding:0 8px 0 16px;border-bottom:1px solid rgba(246,240,233,.07);background:rgba(246,240,233,.025)}
+.code-label{display:inline-flex;align-items:center;gap:8px;font:400 10.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:rgba(246,240,233,.42)}
+.code-label::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent);opacity:.85}
+.code pre{margin:0;padding:15px 18px 17px;overflow-x:auto;font:400 13px/1.8 var(--mono);tab-size:2;scrollbar-width:thin;scrollbar-color:rgba(246,240,233,.18) transparent}
 .code code{background:none;border:0;padding:0;border-radius:0;color:inherit;font:inherit}
-.code .c{color:rgba(246,240,233,.5)}
-.copy{position:absolute;top:10px;right:10px;height:30px;padding:0 11px;border-radius:8px;background:rgba(246,240,233,.1);border:1px solid rgba(246,240,233,.16);color:var(--cream);font:500 12px var(--sans);transition:background-color .18s}
-.copy:hover{background:rgba(246,240,233,.18)}
+.code .ln::before{content:"$";display:inline-block;width:1.6em;color:rgba(246,240,233,.28);user-select:none;-webkit-user-select:none}
+.code .ln.cm::before{content:""}
+.code .t-cmd{color:#F0A27A}
+.code .t-sub{color:#F3D9A4}
+.code .t-flag{color:#C9B4E8}
+.code .t-str{color:#A9CFA0}
+.code .t-ph{color:#F6F0E9;background:rgba(200,85,43,.28);border-radius:4px;padding:1px 3px;font-style:italic}
+.code .t-cm{color:rgba(246,240,233,.4);font-style:italic}
+.copy{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:7px;color:rgba(246,240,233,.62);font:500 12px/1 var(--sans);transition:background-color .18s,color .18s}
+.copy:hover{background:rgba(246,240,233,.08);color:var(--cream)}
+.copy svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.copy .i-check{display:none}
+.copy.done{color:#A9CFA0}
+.copy.done .i-copy{display:none}
+.copy.done .i-check{display:block;animation:check-pop .42s cubic-bezier(.34,1.56,.64,1) both}
+.copy.done .i-check path{stroke-dasharray:16;stroke-dashoffset:16;animation:check-draw .32s .06s cubic-bezier(.65,0,.35,1) forwards}
+.copy.done .copy-text{animation:copied-in .28s var(--ease) both}
+@keyframes check-pop{from{transform:scale(.5) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes check-draw{to{stroke-dashoffset:0}}
+@keyframes copied-in{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
 .result{margin-top:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .result div{background:var(--surface);border:1px solid var(--line2);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.45}
 .result b{display:block;font:400 20px/1.2 var(--serif);margin-bottom:2px}
@@ -148,15 +202,18 @@ footer .wrap{display:flex;justify-content:space-between;gap:10px 24px;flex-wrap:
   .needs,.where,.result{grid-template-columns:1fr}
   .step{grid-template-columns:minmax(0,1fr);gap:10px}
   .step h3{font-size:23px}
-  .code pre{padding-right:18px;padding-top:48px;font-size:12px}
+  .code pre{padding:13px 14px 15px;font-size:12px}
   .optional .a{padding-right:4px}
   .final{margin-top:80px;padding:64px 0}
 }
 @media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
+  html,html:not(.lenis){scroll-behavior:auto}
   *{transition:none!important}
+  .copy.done .i-check,.copy.done .copy-text{animation:none}
+  .copy.done .i-check path{animation:none;stroke-dashoffset:0}
 }
 </style>
+<link rel="stylesheet" href="/motion.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -168,11 +225,11 @@ footer .wrap{display:flex;justify-content:space-between;gap:10px 24px;flex-wrap:
 
 <main id="main">
 <header class="hero"><div class="wrap">
-  <span class="tag-pill">Get Started</span>
+  <span class="tag-pill">Setting It Up</span>
   <h1>Run Cold Tab on <span class="tint">Your Own Jira Site.</span></h1>
   <p>Cold Tab has no separate login or dashboard. It is a Forge app: you install it on a Jira site, sign in to Jira as usual, and its screens appear inside Jira and Confluence.</p>
   <div class="cta">
-    <a class="btn primary" href="#install">Install It</a>
+    <a class="btn primary shine" href="#install">Install It</a>
     <a class="btn ghost" href="#where">Where to Find It in Jira</a>
   </div>
   <div class="notice"><p><b>Not on the Atlassian Marketplace yet.</b> For now a Jira admin installs it from the source code with the Forge CLI, as below. A free Atlassian development site works for trying it out.</p></div>
@@ -192,7 +249,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:10px 24px;flex-wrap:
 
 <section id="install"><div class="wrap">
   <div class="sec-head">
-    <span class="tag-pill">Install</span>
+    <span class="tag-pill">In Your Terminal</span>
     <h2>Six Steps <span class="tint">to a Working Tab.</span></h2>
     <p>Run these in a terminal. The Forge CLI is installed inside the project, so always call it as <code>npx forge</code>.</p>
   </div>
@@ -200,33 +257,33 @@ footer .wrap{display:flex;justify-content:space-between;gap:10px 24px;flex-wrap:
     <li class="step"><span class="step-n" aria-hidden="true"></span><div>
       <h3>Get the Code</h3>
       <p>Clone the repository, switch to the pinned Node version and install the dependencies.</p>
-      <div class="code"><pre><code>git clone https://github.com/LSUDOKO/cold-tab.git
+      <div class="code"><div class="code-bar"><span class="code-label" aria-hidden="true"></span><button class="copy" type="button" aria-label="Copy commands"><svg class="i-copy" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.8"/><path d="M10.5 3.6V3.3A1.8 1.8 0 0 0 8.7 1.5H3.3A1.8 1.8 0 0 0 1.5 3.3v5.4a1.8 1.8 0 0 0 1.8 1.8h.3"/></svg><svg class="i-check" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg><span class="copy-text" aria-live="polite">Copy</span></button></div><pre><code>git clone https://github.com/LSUDOKO/cold-tab.git
 cd cold-tab
 nvm use
-bun install</code></pre><button class="copy" type="button">Copy</button></div>
+bun install</code></pre></div>
     </div></li>
     <li class="step"><span class="step-n" aria-hidden="true"></span><div>
       <h3>Log In to Forge</h3>
       <p>It asks for your Atlassian email and API token.</p>
-      <div class="code"><pre><code>npx forge login</code></pre><button class="copy" type="button">Copy</button></div>
+      <div class="code"><div class="code-bar"><span class="code-label" aria-hidden="true"></span><button class="copy" type="button" aria-label="Copy commands"><svg class="i-copy" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.8"/><path d="M10.5 3.6V3.3A1.8 1.8 0 0 0 8.7 1.5H3.3A1.8 1.8 0 0 0 1.5 3.3v5.4a1.8 1.8 0 0 0 1.8 1.8h.3"/></svg><svg class="i-check" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg><span class="copy-text" aria-live="polite">Copy</span></button></div><pre><code>npx forge login</code></pre></div>
     </div></li>
     <li class="step"><span class="step-n" aria-hidden="true"></span><div>
       <h3>Get a Site <span class="tint">(Only If You Have None)</span></h3>
       <p>Creates a free development site with Jira, Confluence, Jira Service Management and Rovo.</p>
-      <div class="code"><pre><code>npx forge site provision</code></pre><button class="copy" type="button">Copy</button></div>
+      <div class="code"><div class="code-bar"><span class="code-label" aria-hidden="true"></span><button class="copy" type="button" aria-label="Copy commands"><svg class="i-copy" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.8"/><path d="M10.5 3.6V3.3A1.8 1.8 0 0 0 8.7 1.5H3.3A1.8 1.8 0 0 0 1.5 3.3v5.4a1.8 1.8 0 0 0 1.8 1.8h.3"/></svg><svg class="i-check" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg><span class="copy-text" aria-live="polite">Copy</span></button></div><pre><code>npx forge site provision</code></pre></div>
     </div></li>
     <li class="step"><span class="step-n" aria-hidden="true"></span><div>
       <h3>Register and Deploy</h3>
       <p><code>register</code> writes your own app id into <code>manifest.yml</code>; <code>deploy</code> uploads the app to Forge.</p>
-      <div class="code"><pre><code>npx forge register cold-tab
-npx forge deploy</code></pre><button class="copy" type="button">Copy</button></div>
+      <div class="code"><div class="code-bar"><span class="code-label" aria-hidden="true"></span><button class="copy" type="button" aria-label="Copy commands"><svg class="i-copy" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.8"/><path d="M10.5 3.6V3.3A1.8 1.8 0 0 0 8.7 1.5H3.3A1.8 1.8 0 0 0 1.5 3.3v5.4a1.8 1.8 0 0 0 1.8 1.8h.3"/></svg><svg class="i-check" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg><span class="copy-text" aria-live="polite">Copy</span></button></div><pre><code>npx forge register cold-tab
+npx forge deploy</code></pre></div>
     </div></li>
     <li class="step"><span class="step-n" aria-hidden="true"></span><div>
       <h3>Install It on Your Site</h3>
       <p>Replace <code>&lt;your-site&gt;</code> with your site name. Confluence is optional; it is needed for decision report pages and claim packs.</p>
-      <div class="code"><pre><code>npx forge install --product jira --site &lt;your-site&gt;.atlassian.net
+      <div class="code"><div class="code-bar"><span class="code-label" aria-hidden="true"></span><button class="copy" type="button" aria-label="Copy commands"><svg class="i-copy" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.8"/><path d="M10.5 3.6V3.3A1.8 1.8 0 0 0 8.7 1.5H3.3A1.8 1.8 0 0 0 1.5 3.3v5.4a1.8 1.8 0 0 0 1.8 1.8h.3"/></svg><svg class="i-check" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg><span class="copy-text" aria-live="polite">Copy</span></button></div><pre><code>npx forge install --product jira --site &lt;your-site&gt;.atlassian.net
 <span class="c"># optional: decision reports and claim packs</span>
-npx forge install --product confluence --site &lt;your-site&gt;.atlassian.net</code></pre><button class="copy" type="button">Copy</button></div>
+npx forge install --product confluence --site &lt;your-site&gt;.atlassian.net</code></pre></div>
     </div></li>
     <li class="step"><span class="step-n" aria-hidden="true"></span><div>
       <h3>Load the Sample Data</h3>
@@ -243,7 +300,7 @@ npx forge install --product confluence --site &lt;your-site&gt;.atlassian.net</c
 
 <section id="where"><div class="wrap">
   <div class="sec-head">
-    <span class="tag-pill">Inside Jira</span>
+    <span class="tag-pill">Finding Your Way</span>
     <h2>Where Each Screen <span class="tint">Lives.</span></h2>
     <p>Your Jira login is the only login. These are the places Cold Tab adds.</p>
   </div>
@@ -259,7 +316,7 @@ npx forge install --product confluence --site &lt;your-site&gt;.atlassian.net</c
 
 <section id="optional"><div class="wrap">
   <div class="sec-head">
-    <span class="tag-pill">Optional Setup</span>
+    <span class="tag-pill">If You Want More</span>
     <h2>Turn On <span class="tint">the Rest.</span></h2>
     <p>All of these are in Cold Tab settings unless noted.</p>
   </div>
@@ -288,16 +345,87 @@ npx forge install --product confluence --site &lt;your-site&gt;.atlassian.net</c
 </div></footer>
 
 <script>
-document.querySelectorAll('.copy').forEach(function(btn){
-  btn.addEventListener('click',function(){
-    var text=btn.parentNode.querySelector('pre').innerText;
-    if(!navigator.clipboard) return;
-    navigator.clipboard.writeText(text).then(function(){
-      btn.textContent='Copied';
-      setTimeout(function(){btn.textContent='Copy';},1600);
+(function(){
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function wrap(cls,html){return '<span class="'+cls+'">'+html+'</span>';}
+  function placeholders(html){return html.replace(/&lt;[\w -]+&gt;/g,function(m){return wrap('t-ph',m);});}
+
+  // Small shell highlighter: command, subcommand, flags, URLs/hosts, <placeholders>, comments.
+  function highlightLine(line){
+    if(/^\s*#/.test(line)) return wrap('ln cm',wrap('t-cm',esc(line)));
+    var parts=line.split(/(\s+)/), out='', word=0, sub=false;
+    parts.forEach(function(p){
+      if(!p||/^\s+$/.test(p)){out+=p;return;}
+      var h=placeholders(esc(p));
+      if(word===0||(word===1&&parts[0]==='npx')) h=wrap('t-cmd',h);
+      else if(/^--?[\w-]/.test(p)) h=wrap('t-flag',h);
+      else if(/^https?:\/\/|\.(git|net|com|io)$/.test(p)) h=wrap('t-str',h);
+      else if(!sub){h=wrap('t-sub',h);sub=true;}
+      out+=h;word++;
+    });
+    return wrap('ln',out);
+  }
+
+  document.querySelectorAll('.code').forEach(function(block){
+    var code=block.querySelector('code');
+    var source=code.textContent.replace(/\s+$/,'');
+    code.innerHTML=source.split('\n').map(highlightLine).join('\n');
+
+    var btn=block.querySelector('.copy'), label=btn.querySelector('.copy-text'), timer;
+    btn.addEventListener('click',function(){
+      var done=function(){
+        btn.classList.remove('done');void btn.offsetWidth; /* restart the pop on repeat clicks */
+        btn.classList.add('done');label.textContent='Copied';
+        clearTimeout(timer);
+        timer=setTimeout(function(){btn.classList.remove('done');label.textContent='Copy';},1800);
+      };
+      var fallback=function(){
+        var ta=document.createElement('textarea');
+        ta.value=source;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;opacity:0';
+        document.body.appendChild(ta);ta.select();
+        try{if(document.execCommand('copy')) done();}catch(e){}
+        ta.remove();btn.focus();
+      };
+      if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(source).then(done,fallback);
+      else fallback();
     });
   });
-});
+})();
+</script>
+<script>
+/* Button motion: wrap labels for the text roll (dark buttons only); cursor-origin fill on ghost buttons. */
+(function(){
+  [].forEach.call(document.querySelectorAll('.btn:not(.ghost), .pill-nav'),function(b){
+    [].slice.call(b.childNodes).forEach(function(n){
+      if(n.nodeType!==3||!n.textContent.trim()) return;
+      var outer=document.createElement('span'), inner=document.createElement('span');
+      outer.className='roll';inner.textContent=n.textContent.trim();
+      outer.appendChild(inner);b.replaceChild(outer,n);
+    });
+  });
+  var mm=window.matchMedia;
+  if(!mm||mm('(prefers-reduced-motion: reduce)').matches||!mm('(hover: hover)').matches) return;
+  [].forEach.call(document.querySelectorAll('.btn.ghost'),function(b){
+    b.classList.add('js-fill');
+    function at(e){
+      var r=b.getBoundingClientRect();
+      b.style.setProperty('--fx',(e.clientX-r.left)+'px');
+      b.style.setProperty('--fy',(e.clientY-r.top)+'px');
+      b.style.setProperty('--fd',(Math.hypot(r.width,r.height)*2.2)+'px');
+    }
+    b.addEventListener('pointerenter',function(e){at(e);b.classList.add('fill');});
+    b.addEventListener('pointerleave',function(e){at(e);b.classList.remove('fill');});
+  });
+})();
+</script>
+<script src="/motion.js"></script>
+<script src="/vendor/lenis.min.js"></script>
+<script>
+/* Smooth wheel scrolling. Touch stays native; skipped for reduced motion. */
+(function(){
+  if(!window.Lenis||(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  window.lenis=new Lenis({autoRaf:true,anchors:true,duration:1.25,easing:function(t){return Math.min(1,1.001-Math.pow(2,-10*t));},wheelMultiplier:.9});
+})();
 </script>
 </body>
 </html>

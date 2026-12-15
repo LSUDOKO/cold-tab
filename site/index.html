@@ -32,7 +32,11 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
-html{scroll-behavior:smooth;scroll-padding-top:96px}
+html{scroll-padding-top:96px}
+html:not(.lenis){scroll-behavior:smooth}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-stopped{overflow:clip}
+.lenis.lenis-smooth iframe{pointer-events:none}
 body{background:var(--bg);color:var(--body);font:400 15px/1.65 var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
 a{color:inherit;text-decoration:none}
 img{display:block;max-width:100%}
@@ -50,9 +54,8 @@ h1,h2,h3,h4{font-weight:400;color:var(--ink)}
 .skip:focus{top:12px}
 
 /* ---------- micro labels ---------- */
-.tag-pill{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line2);font:400 12px/1.2 var(--sans);color:var(--muted);margin-bottom:18px}
-.tag-pill::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--accent);flex:none}
 .micro{font:400 10.5px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tag-pill{display:inline-flex;align-items:center;height:32px;padding:0 13px;border-radius:9px;background:var(--surface);color:var(--ink);font:500 13px/1 var(--sans);letter-spacing:-.005em;margin-bottom:22px}
 
 /* ---------- nav ---------- */
 nav{position:sticky;top:0;z-index:60;background:var(--bg)}
@@ -65,6 +68,11 @@ nav .brand .wordmark{font:400 27px/1 var(--serif);letter-spacing:-.01em}
 nav .actions{justify-self:end;display:flex;align-items:center;gap:14px;font-size:13.5px}
 nav .actions .text{color:var(--body);padding:11px 0;transition:color .18s}
 nav .actions .text:hover{color:var(--ink)}
+/* nav underline: draws in from the left, leaves to the right */
+.nav-links a,nav .actions .text{position:relative}
+.nav-links a::after,nav .actions .text::after{content:"";position:absolute;left:0;right:0;bottom:12px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right center;transition:transform .5s var(--ease)}
+.nav-links a[aria-current]::after{transform:scaleX(1)}
+@media (hover:hover){.nav-links a:hover::after,nav .actions .text:hover::after{transform:scaleX(1);transform-origin:left center}}
 
 /* ---------- buttons ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:0 18px;border-radius:10px;font:500 14px/1 var(--sans);white-space:nowrap;transition:background-color .18s,color .18s,border-color .18s}
@@ -78,6 +86,31 @@ nav .actions .text:hover{color:var(--ink)}
 .btn-ico svg{width:10px;height:10px;stroke-width:0;fill:currentColor}
 .pill-nav{display:inline-flex;align-items:center;height:42px;padding:0 16px;border-radius:10px;background:var(--ink);color:var(--cream);font:500 13.5px/1 var(--sans);transition:background-color .18s}
 .pill-nav:hover{background:#3D2614}
+/* ---------- button motion ---------- */
+/* #1 text roll: the label slides up and a copy (text-shadow) rolls in from below */
+.roll{display:inline-block;overflow:hidden;height:1.3em;line-height:1.3}
+.roll>span{display:block;text-shadow:0 1.3em 0 currentColor;transition:transform .55s var(--ease)}
+.btn:focus-visible .roll>span,.pill-nav:focus-visible .roll>span{transform:translateY(-1.3em)}
+/* #2 arrow: leaves to the right, comes back in from the left */
+.btn-ico{overflow:hidden}
+@keyframes arrow-loop{0%{transform:none}42%{transform:translateX(190%)}42.01%{transform:translateX(-190%)}100%{transform:none}}
+/* #4 ghost fill: a sand circle grows from where the cursor came in */
+.btn.ghost.js-fill{position:relative;isolation:isolate;overflow:hidden}
+.btn.ghost.js-fill:hover{background:var(--surface)}
+.btn.ghost.js-fill::before{content:"";position:absolute;z-index:-1;left:var(--fx,50%);top:var(--fy,50%);width:var(--fd,300px);height:var(--fd,300px);margin:calc(var(--fd,300px) / -2) 0 0 calc(var(--fd,300px) / -2);border-radius:50%;background:var(--surface2);transform:scale(0);transition:transform .5s var(--ease);pointer-events:none}
+.btn.ghost.js-fill.fill::before{transform:scale(1)}
+/* #6 shine: one soft sweep across the hero button */
+.btn.shine{position:relative;overflow:hidden}
+.btn.shine::after{content:"";position:absolute;top:0;bottom:0;left:0;width:60%;background:linear-gradient(105deg,transparent 20%,rgba(246,240,233,.2) 50%,transparent 80%);transform:translateX(-130%);pointer-events:none}
+@media (hover:hover){
+  .btn:hover .roll>span,.pill-nav:hover .roll>span{transform:translateY(-1.3em)}
+  .btn:hover .btn-ico svg{animation:arrow-loop .6s var(--ease)}
+  .btn.shine:hover::after{transform:translateX(230%);transition:transform .9s cubic-bezier(.4,0,.2,1)}
+}
+@media (prefers-reduced-motion:reduce){
+  .btn:hover .btn-ico svg{animation:none}
+  .btn.shine::after{display:none}
+}
 
 /* ---------- motion ---------- */
 @keyframes fade{from{opacity:0}to{opacity:1}}
@@ -107,8 +140,11 @@ nav .actions .text:hover{color:var(--ink)}
 .hero-lead{font-size:16.5px;line-height:1.6;max-width:640px;margin:0 auto 30px;color:var(--body)}
 .hero .cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .hero-canvas{position:relative;margin-top:64px;padding-bottom:16px}
-.hero-canvas .dots{height:640px;bottom:auto}
-.hero-stage{position:relative;z-index:1;border-radius:24px;background:#C9B88C url(/painting.webp) center/cover no-repeat;padding:clamp(20px,4vw,56px);box-shadow:0 30px 70px rgba(43,24,10,.16)}
+.hero-stage{position:relative;z-index:1;border-radius:24px;background:#C9B88C;padding:clamp(20px,4vw,56px);box-shadow:0 30px 70px rgba(43,24,10,.16)}
+/* painting sits on its own clipped layer so it can drift (parallax) without clipping the overhanging terminal */
+.stage-bg{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
+.stage-bg i{position:absolute;left:0;right:0;top:-9%;bottom:-9%;background:url(/painting.webp) center/cover no-repeat}
+[data-parallax]{will-change:transform}
 
 /* ---------- stack line ---------- */
 .stack-line{margin-top:48px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 0;font:400 10.5px/1.6 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:center}
@@ -122,7 +158,7 @@ nav .actions .text:hover{color:var(--ink)}
 .titlebar .dots-mini i{width:8px;height:8px;border-radius:50%;background:#CBBFAF}
 .win-title{overflow:hidden;text-overflow:ellipsis}
 .win-meta{margin-left:auto;font-family:var(--mono);font-size:10.5px;letter-spacing:.02em}
-.shot{position:relative}
+.shot{position:relative;z-index:1}
 .shot .app-window{position:relative;z-index:1}
 .panes{display:grid;grid-template-columns:190px minmax(0,1fr) 252px;min-height:500px}
 .pane{border-right:1px solid var(--line2);min-width:0}
@@ -203,6 +239,7 @@ section{padding-top:132px}
 .dark-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .glass{background:rgba(246,240,233,.09);border:1px solid rgba(246,240,233,.16);border-radius:16px;padding:24px 22px;text-align:center}
 .glass b{display:block;font:400 clamp(34px,3.6vw,46px)/1.05 var(--serif);color:var(--cream);letter-spacing:-.01em}
+.glass b.count{font-variant-numeric:tabular-nums}
 .glass small{display:block;margin-top:6px;font-size:12.5px;line-height:1.4;color:rgba(246,240,233,.66)}
 .idea-bar{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-top:30px;padding-top:24px;border-top:1px solid rgba(246,240,233,.14)}
 .idea-bar .micro{color:rgba(246,240,233,.58)}
@@ -381,7 +418,7 @@ section{padding-top:132px}
 .faq details:last-child{border-bottom:1px solid var(--line)}
 .faq summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 4px;font-size:15.5px;line-height:1.45;color:var(--ink);font-weight:500}
 .faq summary::-webkit-details-marker{display:none}
-.faq-plus{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);display:inline-grid;place-items:center;flex:none;position:relative;transition:transform .25s var(--ease),background-color .18s}
+.faq-plus{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);display:inline-grid;place-items:center;flex:none;position:relative;transition:transform .5s cubic-bezier(.34,1.56,.64,1),background-color .18s}
 .faq-plus::before,.faq-plus::after{content:"";position:absolute;background:var(--ink);border-radius:2px}
 .faq-plus::before{width:10px;height:1.2px}
 .faq-plus::after{width:1.2px;height:10px}
@@ -399,6 +436,11 @@ section{padding-top:132px}
 
 /* ---------- footer ---------- */
 footer{border-top:1px solid var(--line2);padding:52px 0 30px;font-size:13px;color:var(--body)}
+/* footer curtain: the page lifts off a footer that stays put underneath */
+@media (min-width:681px) and (min-height:560px){
+  main{position:relative;z-index:1;background:var(--bg);border-radius:0 0 32px 32px;box-shadow:0 24px 44px -28px rgba(43,24,10,.18),0 1px 0 var(--line2)}
+  footer{position:sticky;bottom:0;z-index:0;background:var(--surface);border-top:0;padding-top:84px;margin-top:-32px}
+}
 .f-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:36px}
 .f-brand{display:flex;align-items:center;gap:9px;color:var(--ink);margin-bottom:12px}
 .f-brand span{font:400 25px/1 var(--serif)}
@@ -499,11 +541,12 @@ footer{border-top:1px solid var(--line2);padding:52px 0 30px;font-size:13px;colo
   .step-panel{animation:none}
   .cursor{display:none}
   .tick-track{animation:none;transform:translateY(-4.65em)}
-  html{scroll-behavior:auto}
+  html,html:not(.lenis){scroll-behavior:auto}
   .js .reveal{opacity:1;transition:none}
   *{transition:none!important}
 }
 </style>
+<link rel="stylesheet" href="/motion.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -519,14 +562,14 @@ footer{border-top:1px solid var(--line2);padding:52px 0 30px;font-size:13px;colo
     <h1 class="rise" style="--i:0">Every Batch Keeps <em>One Tab</em><br> of Warm Time.</h1>
     <p class="hero-lead rise" style="--i:1">Cold Tab is a release desk for temperature-sensitive medicine, built inside Jira. It adds every excursion to the same budget and recommends release, hold or reject, with every number shown, for a person to sign off.</p>
     <div class="cta rise" style="--i:2">
-      <a class="btn primary" href="/get-started.html">Get Started</a>
+      <a class="btn primary shine" href="/get-started.html">Get Started</a>
       <a class="btn ghost" href="https://github.com/LSUDOKO/cold-tab">Source on GitHub<span class="btn-ico" aria-hidden="true"><svg viewBox="0 0 10 10"><path d="M3 1.5 7.5 5 3 8.5z"/></svg></span></a>
     </div>
   </div>
   <div class="hero-canvas">
-    <div class="dots" aria-hidden="true"></div>
     <div class="wrap">
       <div class="hero-stage rise" style="--i:3">
+        <div class="stage-bg" aria-hidden="true"><i data-parallax=".07"></i></div>
         <div class="shot" role="img" aria-label="Drawing of the Cold Tab overview page in Jira: four batches on their tabs, SAMPLE-LOT-B with 58 minutes left and SAMPLE-LOT-C over by 1 hour, and the Excursion Analyst agent advising not to ship SAMPLE-LOT-B to the Regional clinic">
           <div class="window app-window">
             <div class="titlebar"><span class="dots-mini"><i></i><i></i><i></i></span><span class="win-title">Cold Tab — Cold Chain Deviations</span><span class="win-meta">Jira</span></div>
@@ -590,7 +633,7 @@ footer{border-top:1px solid var(--line2);padding:52px 0 30px;font-size:13px;colo
 <section id="idea"><div class="wrap">
   <div class="head-split reveal">
     <div>
-      <span class="tag-pill">The Idea</span>
+      <span class="tag-pill">The Problem</span>
       <h2>Each Incident Looks Fine.<br><span class="tint">The Batch Is Not.</span></h2>
     </div>
     <p>A vaccine can take 12 hours of warm time over its whole life (sample numbers). Checked one at a time, every incident below is under the limit. Added up on one tab, the batch ran out at the clinic.</p>
@@ -598,9 +641,9 @@ footer{border-top:1px solid var(--line2);padding:52px 0 30px;font-size:13px;colo
 
   <div class="idea-panel reveal">
     <div class="dark-stats">
-      <div class="glass"><b>12 h</b><small>Warm-time budget per batch (sample)</small></div>
-      <div class="glass"><b>58 min</b><small>Left on SAMPLE-LOT-B before the next trip</small></div>
-      <div class="glass"><b>48,000</b><small>Saved when one batch is kept from a blanket scrap rule</small></div>
+      <div class="glass"><b class="count">12 h</b><small>Warm-time budget per batch (sample)</small></div>
+      <div class="glass"><b class="count">58 min</b><small>Left on SAMPLE-LOT-B before the next trip</small></div>
+      <div class="glass"><b class="count">48,000</b><small>Saved when one batch is kept from a blanket scrap rule</small></div>
     </div>
     <div class="idea-bar">
       <span class="micro">The warm-time tab · sample numbers</span>
@@ -648,7 +691,7 @@ footer{border-top:1px solid var(--line2);padding:52px 0 30px;font-size:13px;colo
 
 <section id="how"><div class="wrap">
   <div class="sec-head reveal">
-    <span class="tag-pill">Process</span>
+    <span class="tag-pill">Step by Step</span>
     <h2>How It Works</h2>
     <p>The verdict comes from fixed arithmetic that is tested against a written spec. No AI decides anything about a batch.</p>
   </div>
@@ -693,7 +736,7 @@ footer{border-top:1px solid var(--line2);padding:52px 0 30px;font-size:13px;colo
 
 <section id="tour"><div class="wrap">
   <div class="sec-head reveal">
-    <span class="tag-pill">Product Tour</span>
+    <span class="tag-pill">A Quick Look</span>
     <h2>See It <span class="tint">Working</span></h2>
     <p>Screenshots from a live Jira development site with the app deployed to Forge. Sample batches are labelled as sample data.</p>
   </div>
@@ -769,7 +812,7 @@ footer{border-top:1px solid var(--line2);padding:52px 0 30px;font-size:13px;colo
 
 <section id="features"><div class="wrap track-grid">
   <div class="track-intro reveal">
-    <span class="tag-pill">Platform</span>
+    <span class="tag-pill">What It Runs On</span>
     <h2>Built on the Whole <span class="tint">Atlassian Platform</span></h2>
     <p>Jira holds the work, Confluence holds the record, the Teamwork Graph says who owns what, and Rovo answers questions with the same numbers.</p>
     <div class="track-btns">
@@ -822,7 +865,7 @@ footer{border-top:1px solid var(--line2);padding:52px 0 30px;font-size:13px;colo
 
 <section><div class="wrap">
   <div class="sec-head reveal">
-    <span class="tag-pill">Honest by Design</span>
+    <span class="tag-pill">Where It Stops</span>
     <h2>Careful About <span class="tint">What It Claims.</span></h2>
     <p>A quality decision on medicine needs a person and a paper trail, so Cold Tab is careful about what it claims.</p>
   </div>
@@ -883,9 +926,9 @@ footer{border-top:1px solid var(--line2);padding:52px 0 30px;font-size:13px;colo
   </div>
 </div></section>
 
-<section class="cta-final"><div class="dots" aria-hidden="true"></div><div class="wrap">
+<section class="cta-final"><div class="dots" aria-hidden="true" data-parallax=".1"></div><div class="wrap">
   <div class="reveal">
-    <span class="tag-pill">Built on Atlassian Forge</span>
+    <span class="tag-pill">Give It a Try</span>
     <h2>Every Batch on One Tab, <span class="tint">Inside Jira.</span></h2>
     <p>Recommendations with every number shown, signed off by a person and saved to Confluence.</p>
     <div class="cta">
@@ -949,6 +992,59 @@ footer{border-top:1px solid var(--line2);padding:52px 0 30px;font-size:13px;colo
       });
     },{threshold:.1,rootMargin:'0px 0px -6% 0px'});
     reveals.forEach(function(el){io.observe(el);});
+  }
+
+  /* Count the idea stats up once, the first time they come into view.
+     The real values stay in the HTML, so no-JS and reduced motion see them as-is. */
+  var counters=[].slice.call(document.querySelectorAll('.count'));
+  if(counters.length&&!reduce&&'IntersectionObserver' in window){
+    var countIO=new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(!e.isIntersecting) return;
+        countIO.unobserve(e.target);
+        var el=e.target, m=el.textContent.match(/^([\d,]+)(.*)$/);
+        if(!m) return;
+        var end=parseInt(m[1].replace(/,/g,''),10), suffix=m[2], comma=m[1].indexOf(',')>-1;
+        var fmt=function(n){return (comma?n.toLocaleString('en-US'):String(n))+suffix;};
+        var dur=1400, delay=150, t0=null;
+        el.textContent=fmt(0);
+        function frame(t){
+          if(t0===null) t0=t+delay;
+          var p=Math.min(Math.max((t-t0)/dur,0),1);
+          var eased=1-Math.pow(1-p,4);
+          el.textContent=fmt(Math.round(end*eased));
+          if(p<1) requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+      });
+    },{threshold:.6});
+    counters.forEach(function(el){countIO.observe(el);});
+  }
+
+  /* Parallax: [data-parallax="f"] drifts by f x its distance from the viewport centre,
+     so it scrolls a little slower than the page. Transform only, capped, and skipped
+     for layers that are off-screen. */
+  var layers=[].slice.call(document.querySelectorAll('[data-parallax]'));
+  if(layers.length&&!reduce){
+    var items=layers.map(function(el){return {el:el,f:parseFloat(el.getAttribute('data-parallax'))||0,y:0};});
+    var queued=false;
+    function update(){
+      queued=false;
+      var vh=window.innerHeight, vc=vh/2;
+      items.forEach(function(it){
+        var r=it.el.getBoundingClientRect();
+        var top=r.top-it.y;                                   /* untransformed position */
+        if(top>vh+200||top+r.height<-200) return;             /* off-screen: leave it */
+        var cap=it.el.tagName==='I'?r.height*.09:110;         /* painting never shows an edge */
+        var y=Math.max(-cap,Math.min(cap,-(top+r.height/2-vc)*it.f));
+        if(Math.abs(y-it.y)<.1) return;
+        it.y=y;it.el.style.transform='translate3d(0,'+y.toFixed(2)+'px,0)';
+      });
+    }
+    function request(){if(!queued){queued=true;requestAnimationFrame(update);}}
+    window.addEventListener('scroll',request,{passive:true});
+    window.addEventListener('resize',request);
+    request();
   }
 
   /* Idea toggle. */
@@ -1067,6 +1163,41 @@ footer{border-top:1px solid var(--line2);padding:52px 0 30px;font-size:13px;colo
   }
   setupTabs('.step-btn');
   setupTabs('.tour-tab');
+})();
+</script>
+<script>
+/* Button motion: wrap labels for the text roll (dark buttons only); cursor-origin fill on ghost buttons. */
+(function(){
+  [].forEach.call(document.querySelectorAll('.btn:not(.ghost), .pill-nav'),function(b){
+    [].slice.call(b.childNodes).forEach(function(n){
+      if(n.nodeType!==3||!n.textContent.trim()) return;
+      var outer=document.createElement('span'), inner=document.createElement('span');
+      outer.className='roll';inner.textContent=n.textContent.trim();
+      outer.appendChild(inner);b.replaceChild(outer,n);
+    });
+  });
+  var mm=window.matchMedia;
+  if(!mm||mm('(prefers-reduced-motion: reduce)').matches||!mm('(hover: hover)').matches) return;
+  [].forEach.call(document.querySelectorAll('.btn.ghost'),function(b){
+    b.classList.add('js-fill');
+    function at(e){
+      var r=b.getBoundingClientRect();
+      b.style.setProperty('--fx',(e.clientX-r.left)+'px');
+      b.style.setProperty('--fy',(e.clientY-r.top)+'px');
+      b.style.setProperty('--fd',(Math.hypot(r.width,r.height)*2.2)+'px');
+    }
+    b.addEventListener('pointerenter',function(e){at(e);b.classList.add('fill');});
+    b.addEventListener('pointerleave',function(e){at(e);b.classList.remove('fill');});
+  });
+})();
+</script>
+<script src="/motion.js"></script>
+<script src="/vendor/lenis.min.js"></script>
+<script>
+/* Smooth wheel scrolling. Touch stays native; skipped for reduced motion. */
+(function(){
+  if(!window.Lenis||(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  window.lenis=new Lenis({autoRaf:true,anchors:true,duration:1.25,easing:function(t){return Math.min(1,1.001-Math.pow(2,-10*t));},wheelMultiplier:.9});
 })();
 </script>
 </body>
