@@ -168,6 +168,7 @@ export async function preShipCheck(io, { batchId, origin, destination, routeKey:
   const id = String(batchId ?? '').trim();
   const batch = id ? await io.kv.get(keys.batch(id)) : null;
   if (!batch) throw new UserError(id ? `Batch ${id} is not known to Cold Tab.` : 'Choose a batch.');
+  if (batch.splitAt) throw new UserError(`Batch ${batch.id} was split into ${batch.children.join(', ')}. Choose a sub-lot for the planned shipment.`);
   const has = (value, part) => !part || value.toLowerCase().includes(String(part).trim().toLowerCase());
   const routes = (await routeStats(io)).filter((r) => (wanted ? r.key === wanted : has(r.origin, origin) && has(r.destination, destination)));
   if (routes.length !== 1) {

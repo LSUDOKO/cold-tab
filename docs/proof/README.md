@@ -4,6 +4,17 @@ Screenshots taken on 13 December 2026 on a Jira development site, with versions 
 
 Everything on the three `SAMPLE-LOT` batches is sample data. Batch `GARD-LOT-7` is a test batch on the Gardasil 9 profile, whose limits come from the WHO-prequalified package insert.
 
+## Decision-insight evidence (18 December 2026)
+
+The original 4.5.0 feature build was deployed to Forge development. Local code now passes 93 tests; subsequent draft-wording, split-validation, permission and saved-confirmation corrections need another deploy. **No new live screenshots are claimed.** Browser access was unavailable; the 23 images below still prove versions 4.1.0–4.4.0 only.
+
+- [Output index](output/README.md): actual sample-core JSON/text, not live API/MCP transcripts.
+- [Test run](output/test-run.txt): 93 passing tests.
+- [Mermaid diagrams](../diagrams/): source, rendered SVG and PNG, visually checked in a clean headless browser. These are diagrams, not application screenshots.
+- [New feature details](../features.md), [agent cases](../agent-tests.md) and [outside-client test](../mcp-outside-test.md).
+
+Pending screenshots: incident-alone comparison/quality panel, outcome follow-up, hub Impact/Split/JQL, settings health/graph reads and dynamic sidebar. Capture these on the deployed build after the new UI/access checks; do not relabel old images as new proof.
+
 ## Settings
 
 | Picture | What it shows |

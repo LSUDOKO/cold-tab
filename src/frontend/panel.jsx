@@ -86,6 +86,8 @@ const Tab = ({ view }) => {
         {tab.balanceMinutes < 0 ? `Over by ${fmtMinutes(-tab.balanceMinutes)}` : `${fmtMinutes(tab.balanceMinutes)} left`} of {fmtMinutes(tab.budgetMinutes)}. Used so far: {fmtMinutes(tab.usedMinutes)}.
       </Text>
       {tab.priorMinutes > 0 && <Text size="small">Includes {fmtMinutes(tab.priorMinutes)} recorded earlier. {batch.priorNote}</Text>}
+      {batch.parentId ? <Text size="small">Sub-lot of batch {batch.parentId}: it started with the parent's warm time already used.</Text> : null}
+      {batch.children?.length ? <Text size="small">This batch was split into {batch.children.join(', ')}. New files go on the sub-lots.</Text> : null}
       <DynamicTable
         head={head('Ticket', 'File', 'Added', 'Left after', 'Verdict')}
         rows={history.map((h) => ({
@@ -117,6 +119,79 @@ const Excursions = ({ latest }) => (
     />
   </Stack>
 );
+
+/** What each incident would have got judged on its own, next to the tab's verdict. */
+const Alone = ({ latest }) => {
+  const { alone } = latest;
+  if (!alone || !alone.each.length) return null;
+  return (
+    <Stack space="space.100">
+      <Heading size="small">Judged alone, and on the tab</Heading>
+      <SectionMessage appearance={alone.tabStricter ? 'warning' : 'information'} title={alone.tabStricter ? 'Every warm incident passed alone; the full assessment did not' : 'Incident by incident'}>
+        <Text>{alone.summary}</Text>
+      </SectionMessage>
+      <DynamicTable
+        head={head('Incident', 'Length', 'Peak', 'Alone it would be', 'Why', 'On the tab')}
+        rows={alone.each.map((x, i) => ({
+          key: `a${i}`,
+          cells: cells(when(x.start), fmtMinutes(x.minutes), `${x.peakC} °C`, <Outcome outcome={x.outcome} />, x.why, <Outcome outcome={latest.verdict.outcome} />),
+        }))}
+      />
+    </Stack>
+  );
+};
+
+const QUALITY = { clean: ['success', 'Clean'], review: ['warning', 'Review'], suspect: ['error', 'Suspect'] };
+
+/** Checks on the file itself. They qualify the verdict and never change it. */
+const Quality = ({ quality }) => {
+  if (!quality) return null;
+  const [appearance, label] = QUALITY[quality.status] ?? ['information', quality.status];
+  const shown = quality.checks.filter((c) => c.severity !== 'info');
+  const notes = quality.checks.filter((c) => c.severity === 'info');
+  return (
+    <SectionMessage appearance={appearance} title={`Data quality: ${label}`}>
+      {shown.length ? shown.map((c) => <Text key={c.code}>{c.severity === 'error' ? 'Problem' : 'Check'}: {c.message}</Text>) : <Text>No problem found in the clock, gaps, duplicates, temperatures or handovers.</Text>}
+      {notes.map((c) => <Text key={c.code} size="small">{c.message}</Text>)}
+      <Text size="small">These checks do not change the recommendation. They tell the person signing off what to look at.</Text>
+    </SectionMessage>
+  );
+};
+
+const OUTCOMES_AFTER = [
+  { label: 'The batch was used', value: 'used' },
+  { label: 'The batch was scrapped', value: 'scrapped' },
+];
+
+/** After a decision: what really happened to the batch. It feeds the saved-loss figure. */
+const FollowUp = ({ view, busy, act }) => {
+  const [outcome, setOutcome] = useState(null);
+  const [note, setNote] = useState('');
+  const { signoff, outcome: recorded } = view.ticket;
+  if (!signoff) return null;
+  if (recorded) {
+    return (
+      <SectionMessage appearance={recorded.outcome === 'used' ? 'success' : 'information'} title={`Outcome: the batch was ${recorded.outcome}`}>
+        {recorded.note ? <Text>{recorded.note}</Text> : null}
+        <Inline space="space.100" alignBlock="center"><Text size="small">Recorded on {when(recorded.at)} by</Text><User accountId={recorded.by} /></Inline>
+      </SectionMessage>
+    );
+  }
+  const options = signoff.decision === 'rejected' ? OUTCOMES_AFTER.filter((o) => o.value === 'scrapped') : OUTCOMES_AFTER;
+  return (
+    <Stack space="space.100">
+      <Heading size="small">What happened to the batch</Heading>
+      <Text>Record what became of the batch after the decision. A released batch that was used confirms the saving; one that was scrapped removes it.</Text>
+      <Label labelFor="outcome">Outcome</Label>
+      <Select inputId="outcome" placeholder="Choose an outcome" options={options} onChange={(option) => setOutcome(option?.value ?? null)} />
+      <Label labelFor="outcome-note">Note (optional)</Label>
+      <Textfield id="outcome-note" placeholder="For example: administered at the Regional clinic, 2026-12-14" defaultValue={note} onChange={field(setNote)} />
+      <Inline>
+        <LoadingButton isLoading={busy} isDisabled={!outcome} onClick={() => act('recordOutcome', { outcome, note })}>Record the outcome</LoadingButton>
+      </Inline>
+    </Stack>
+  );
+};
 
 const Similar = ({ similar }) => {
   if (!similar?.shape) return null;
@@ -244,6 +319,7 @@ const Goals = ({ goals, goalUpdate }) => {
         <Text>Supports goal{goals.goals.length > 1 ? 's' : ''}:</Text>
         {goals.goals.map((g) => (g.url ? <Link key={g.id} href={g.url} openNewTab>{g.name}</Link> : <Text key={g.id}>{g.name}</Text>))}
       </Inline>
+      {goals.source ? <Text size="small">Read from the {goals.source} as you, so it only shows goals you may see.</Text> : null}
       {goalUpdate ? (
         <SectionMessage appearance="information" title={`Counts towards the goal: ${goalUpdate.goal.name}`}>
           <Text>This release was kept from a blanket scrap rule. Cold Tab cannot post on a goal, so post this update there yourself:</Text>
@@ -266,6 +342,7 @@ const SignOff = ({ view, busy, act }) => {
         {signoff.auto ? null : <User accountId={signoff.by} />}
         <Text size="small">
           {signoff.auto ? 'Closed by rule, no review needed' : 'Signed off'} on {when(signoff.at)}.{signoff.override ? ' This overrides the recommendation.' : ''}
+          {view.ticket.decisionMinutes != null ? ` Decided ${fmtMinutes(view.ticket.decisionMinutes)} after the file was assessed.` : ''}
         </Text>
       </SectionMessage>
     );
@@ -312,6 +389,29 @@ const Report = ({ view, busy, act }) => {
   );
 };
 
+/** The issue-context sidebar: the verdict and the tab at a glance. The full detail stays in the panel. */
+export const ContextView = () => {
+  const { data: view, error } = useScreen();
+  if (!view) return error ? <ErrorNote error={error} /> : <Spinner label="Loading Cold Tab" />;
+  if (!view.linked) return <Text>Not linked to a batch yet. Open the Cold Tab panel on this work item to choose one.</Text>;
+  const [appearance, label] = STATES[view.state];
+  const { latest, tab } = view;
+  return (
+    <Stack space="space.100">
+      <Inline space="space.100" alignBlock="center" shouldWrap>
+        <Lozenge appearance={appearance}>{label}</Lozenge>
+        {latest ? <Outcome outcome={latest.verdict.outcome} /> : null}
+        {latest?.quality && latest.quality.status !== 'clean' ? <Lozenge appearance="moved">Data quality: {latest.quality.status}</Lozenge> : null}
+      </Inline>
+      {latest ? <Text>{latest.verdict.ruleName}. {latest.verdict.reason}</Text> : <Text>No logger file assessed yet.</Text>}
+      <Text>Batch {view.batch.id}: {tab.balanceMinutes < 0 ? `over by ${fmtMinutes(-tab.balanceMinutes)}` : `${fmtMinutes(tab.balanceMinutes)} left`} of {fmtMinutes(tab.budgetMinutes)}.</Text>
+      {latest?.alone?.tabStricter ? <Text size="small">Every incident passed on its own; the tab is why this is not a release.</Text> : null}
+      {view.ticket.approver?.accountId ? <Inline space="space.050" alignBlock="center"><Text size="small">Approver:</Text><User accountId={view.ticket.approver.accountId} /></Inline> : null}
+      <Text size="small">{view.notice}</Text>
+    </Stack>
+  );
+};
+
 export const Panel = () => {
   const { data: view, error, busy, act } = useScreen();
   if (!view) return error ? <ErrorNote error={error} /> : <Spinner label="Loading Cold Tab" />;
@@ -345,12 +445,15 @@ export const Panel = () => {
       {latest ? (
         <>
           <Verdict latest={latest} />
+          <Quality quality={latest.quality} />
           <Tab view={view} />
           <LineChart data={view.chart} xAccessor={0} yAccessor={1} colorAccessor={2} title="Temperature (°C)" height={280} />
           <Excursions latest={latest} />
+          <Alone latest={latest} />
           <Similar similar={view.similar} />
           <Custody view={view} busy={busy} act={act} />
           <SignOff view={view} busy={busy} act={act} />
+          <FollowUp view={view} busy={busy} act={act} />
           <Report view={view} busy={busy} act={act} />
           <Text size="small">
             Mean kinetic temperature {latest.mktC} °C over {latest.stats.count} readings ({latest.stats.minC} to {latest.stats.maxC} °C). Engine {latest.engineVersion}, profile version {latest.profileVersion}, file fingerprint {latest.fileHash.slice(0, 16)}.

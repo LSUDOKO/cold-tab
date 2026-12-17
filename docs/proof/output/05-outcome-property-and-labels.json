@@ -1,0 +1,25 @@
+{
+  "ticket": "CCD-103",
+  "entityProperty": {
+    "batch": "SAMPLE-LOT-B",
+    "state": "released",
+    "decision": "released",
+    "approver": "acc-qp",
+    "override": "no",
+    "outcome": "used",
+    "parent": null,
+    "verdict": "hold",
+    "rule": "low-balance",
+    "balanceMinutes": 58,
+    "usedMinutes": 662,
+    "budgetMinutes": 720,
+    "quality": "clean",
+    "passedAlone": true,
+    "decisionMinutes": 0
+  },
+  "labels": [
+    "coldtab-hold",
+    "coldtab-used"
+  ],
+  "lastComment": "Cold Tab: batch SAMPLE-LOT-B was used after the release. Note: Administered at the regional clinic."
+}

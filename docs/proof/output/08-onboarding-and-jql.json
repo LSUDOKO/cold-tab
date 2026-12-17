@@ -1,0 +1,67 @@
+{
+  "onboarding": {
+    "steps": [
+      {
+        "key": "profiles",
+        "label": "Product profiles exist",
+        "done": true,
+        "where": "Cold Tab settings, or Load sample data"
+      },
+      {
+        "key": "batch",
+        "label": "At least one batch is on a tab",
+        "done": true,
+        "where": "Batches tab below"
+      },
+      {
+        "key": "file",
+        "label": "A logger file has been assessed",
+        "done": true,
+        "where": "Attach a CSV to a ticket linked to a batch"
+      },
+      {
+        "key": "reports",
+        "label": "A Confluence space is chosen for reports",
+        "done": false,
+        "where": "Cold Tab settings"
+      },
+      {
+        "key": "approver",
+        "label": "An approver is set (procedure page or default)",
+        "done": false,
+        "where": "Cold Tab settings"
+      }
+    ],
+    "done": false
+  },
+  "jql": [
+    {
+      "label": "Waiting for sign-off",
+      "jql": "coldTabState = \"under-assessment\" ORDER BY created DESC"
+    },
+    {
+      "label": "Recommended hold",
+      "jql": "coldTabVerdict = hold ORDER BY created DESC"
+    },
+    {
+      "label": "Recommended reject",
+      "jql": "coldTabVerdict = reject ORDER BY created DESC"
+    },
+    {
+      "label": "Data quality to review",
+      "jql": "coldTabQuality in (review, suspect) ORDER BY created DESC"
+    },
+    {
+      "label": "Overrides",
+      "jql": "coldTabOverride = yes ORDER BY updated DESC"
+    },
+    {
+      "label": "Under 2 hours left",
+      "jql": "coldTabMinutesLeft < 120 ORDER BY coldTabMinutesLeft ASC"
+    },
+    {
+      "label": "Released, outcome not recorded",
+      "jql": "coldTabDecision = released AND coldTabOutcome IS EMPTY ORDER BY updated DESC"
+    }
+  ]
+}

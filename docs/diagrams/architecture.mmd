@@ -1,0 +1,17 @@
+flowchart LR
+  J[Jira attachment / JSM request] --> T[Forge issue trigger]
+  F[Transport feed + shared secret] --> W[Static web trigger]
+  T --> C[Core intake]
+  W --> C
+  C --> E[Pure deterministic engine]
+  E --> K[(Forge KVS: profiles, tabs, files, tickets)]
+  C --> JR[Jira property, labels, comments, workflow]
+  K --> UI[UI Kit: panel, sidebar, hub, admin]
+  G[Teamwork Graph as viewer] --> UI
+  G --> A[Approver / route team / linked goals]
+  A --> JR
+  UI --> S[Person signs with reason]
+  S --> R[Confluence report / claim pack]
+  K --> RO[Six read-only tools]
+  RO --> RV[Rovo agent + two skills]
+  RO --> MC[Atlassian MCP client]

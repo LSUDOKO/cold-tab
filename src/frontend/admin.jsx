@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import {
-  Checkbox, Code, DynamicTable, Heading, Inline, Label, Link, LoadingButton, SectionMessage, Select, Spinner, Stack, Text, Textfield, UserPicker,
+  Checkbox, Code, DynamicTable, Heading, Inline, Label, Link, LoadingButton, Lozenge, SectionMessage, Select, Spinner, Stack, Text, Textfield, UserPicker,
 } from '@forge/react';
-import { cells, ErrorNote, field, head, useScreen } from './shared';
+import { call, cells, ErrorNote, field, head, useScreen, when } from './shared';
 
 const KINDS = [
   { label: 'Real: taken from a document I can link to', value: 'real' },
@@ -289,12 +289,78 @@ const Samples = ({ view, busy, act }) => {
   );
 };
 
+const HEALTH = { ok: ['success', 'OK'], warn: ['moved', 'Check'], fail: ['removed', 'Fails'] };
+const OVERALL = { ok: ['success', 'Everything Cold Tab needs is in place'], warn: ['warning', 'Cold Tab works, with things to check'], fail: ['error', 'Something Cold Tab needs is missing'] };
+
+/** Runs on demand, so opening settings stays fast. Each check says what to do when it is not OK. */
+const Health = () => {
+  const [result, setResult] = useState(null);
+  const [running, setRunning] = useState(false);
+  const [failed, setFailed] = useState(null);
+  const run = async () => {
+    setRunning(true);
+    setFailed(null);
+    try {
+      setResult(await call('health'));
+    } catch (e) {
+      setFailed(e.message);
+    } finally {
+      setRunning(false);
+    }
+  };
+  const [appearance, title] = OVERALL[result?.health.status] ?? [];
+  return (
+    <Stack space="space.150">
+      <Heading size="medium">Health check</Heading>
+      <Text>Checks storage, the stored schema version, profiles, batches, the feed, Confluence, approvers and recent Teamwork Graph reads.</Text>
+      <Inline><LoadingButton appearance="primary" isLoading={running} onClick={run}>{result ? 'Run again' : 'Run the health check'}</LoadingButton></Inline>
+      <ErrorNote error={failed} />
+      {result ? (
+        <>
+          <SectionMessage appearance={appearance} title={title}><Text size="small">Checked {when(result.health.at)}.</Text></SectionMessage>
+          <DynamicTable
+            head={head('Check', 'Result', 'What Cold Tab found', 'What to do')}
+            rows={result.health.checks.map((c) => {
+              const [tone, label] = HEALTH[c.status];
+              return { key: c.name, cells: cells(c.name, <Lozenge appearance={tone} isBold>{label}</Lozenge>, c.detail, c.fix ?? '–') };
+            })}
+          />
+          <GraphReads graph={result.graph} />
+        </>
+      ) : null}
+    </Stack>
+  );
+};
+
+/** Every Teamwork Graph query the app makes, why, and a log of the last reads. */
+const GraphReads = ({ graph }) => (
+  <Stack space="space.100">
+    <Heading size="medium">What Cold Tab reads from the Teamwork Graph</Heading>
+    <Text>Cold Tab reads the graph only as the signed-in person, so it never sees more than they may see. It never writes to the graph.</Text>
+    <DynamicTable
+      head={head('Query', 'Scopes', 'Why', 'When')}
+      rows={graph.reads.map((r) => ({ key: r.query, cells: cells(<Code>{r.query}</Code>, r.scope, r.why, r.when) }))}
+    />
+    <Heading size="small">Last reads</Heading>
+    <DynamicTable
+      head={head('When', 'Query', 'For', 'About', 'Result')}
+      rows={graph.log.map((r, i) => ({
+        key: `g${i}`,
+        cells: cells(when(r.at), <Code>{r.query}</Code>, r.purpose, r.subject, r.ok ? <Lozenge appearance="success">{r.count == null ? 'OK' : `${r.count} returned`}</Lozenge> : <Lozenge appearance="removed">{r.error ?? 'Failed'}</Lozenge>),
+      }))}
+      rowsPerPage={10}
+      emptyView={<Text>No graph read yet. Reads happen when someone opens a ticket's Cold Tab panel or saves a route team.</Text>}
+    />
+  </Stack>
+);
+
 export const Admin = () => {
   const { data: view, error, busy, act } = useScreen();
   if (!view) return error ? <ErrorNote error={error} /> : <Spinner label="Loading Cold Tab settings" />;
   return (
     <Stack space="space.400">
       <ErrorNote error={error} />
+      <Health />
       <Samples view={view} busy={busy} act={act} />
       <Profiles view={view} busy={busy} act={act} />
       <Approvers view={view} busy={busy} act={act} />

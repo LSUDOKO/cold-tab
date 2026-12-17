@@ -123,5 +123,5 @@ export function parseLoggerCsv(input) {
     }
     raw.push({ t, c });
   }
-  return { fileHash: sha256(bytes), readings: normalizeReadings(raw) };
+  return { fileHash: sha256(bytes), readings: normalizeReadings(raw), rawCount: raw.length };
 }

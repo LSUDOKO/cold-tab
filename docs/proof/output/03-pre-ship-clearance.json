@@ -1,0 +1,23 @@
+{
+  "found": true,
+  "draft": true,
+  "batchId": "SAMPLE-LOT-B",
+  "route": "Distribution centre to Regional clinic",
+  "recommendation": "do not ship this way",
+  "leftOnTabNow": {
+    "minutes": 58,
+    "text": "58 min"
+  },
+  "usualRouteCost": {
+    "minutes": 90,
+    "text": "1 h 30 min (90 minutes)"
+  },
+  "leftAfterUsualTrip": {
+    "minutes": -32,
+    "text": "32 min"
+  },
+  "tripsOnRecord": 7,
+  "draftNote": "DRAFT pre-ship clearance for batch SAMPLE-LOT-B on Distribution centre to Regional clinic. Not a clearance until a person signs it.\nProduct: Example vaccine (2–8 °C), safe range 2 to 8 °C (sample limits).\nWarm time left on the tab now: 58 min of 12 h (720 minutes), from 1 logger file(s).\nThe route usually costs 1 h 30 min (90 minutes) over 7 recorded trip(s); after a usual trip the tab would be overdrawn by 32 min.\nThe usual cost is the 75th percentile of warm time over the route's recent recorded trips, incidents or not. A record of what happened, not a forecast.\nCold Tab check: do not ship this way. This route usually costs 1 h 30 min of warm time (75th percentile of 7 trips). The batch has 58 min left, so a usual trip would overdraw it by 32 min.\nPart of this route's history is sample data.\nThe batch's product limits are sample data, not real product limits.\nCleared by: ____________  Date: ________",
+  "basis": "The usual cost is the 75th percentile of warm time over the route's recent recorded trips, incidents or not. A record of what happened, not a forecast.",
+  "notice": "Decision support only. A qualified person makes the release decision."
+}

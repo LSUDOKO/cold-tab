@@ -1,0 +1,21 @@
+flowchart TD
+  A[Assessment inputs] --> B{Above absolute maximum?}
+  B -- Yes --> R[Reject recommendation]
+  B -- No --> C{Below freeze limit?}
+  C -- Yes --> R
+  C -- No --> D{Budget overdrawn?}
+  D -- Yes --> R
+  D -- No --> E{Repeated one-time allowance?}
+  E -- Yes --> H[Hold recommendation]
+  E -- No --> F{Gap in record?}
+  F -- Yes --> H
+  F -- No --> G{Single excursion too long?}
+  G -- Yes --> H
+  G -- No --> I{Balance below hold threshold?}
+  I -- Yes --> H
+  I -- No --> J{MKT above range for cumulative profile?}
+  J -- Yes --> H
+  J -- No --> L[Release recommendation]
+  R --> P[Qualified person's decision]
+  H --> P
+  L --> P

@@ -69,6 +69,35 @@ export function decide({ profile, maxC, minC, tab, gaps, excursions, mktC, earli
   return verdict;
 }
 
+/**
+ * Every rule in order, with whether it matched, for the stored inputs of one assessment. Explains a verdict;
+ * the first matching rule is the one `decide` returned.
+ */
+export function traceRules({ profile, maxC, minC, tab, gaps, excursions, mktC, earlierWarm = false }) {
+  const warm = excursions.filter((e) => e.direction === 'warm');
+  const longest = warm.reduce((m, e) => Math.max(m, e.minutes), 0);
+  const holdBelow = Math.round((profile.holdBelowFraction ?? 0.25) * tab.budgetMinutes);
+  const oneTime = profile.allowance === 'one-time';
+  const row = (rule, outcome, applies, matched, checked) => ({ rule, ruleName: RULE_NAMES[rule], outcome, applies, matched: applies && matched, checked });
+  const rows = [
+    row('absolute-max', 'reject', profile.absoluteMaxC != null, maxC > profile.absoluteMaxC,
+      profile.absoluteMaxC != null ? `Peak ${maxC} °C against an absolute maximum of ${profile.absoluteMaxC} °C` : 'The profile has no absolute maximum'),
+    row('freeze', 'reject', Boolean(profile.freezeSensitive && profile.freezeLimitC != null), minC < profile.freezeLimitC,
+      profile.freezeSensitive ? `Lowest ${minC} °C against a freeze limit of ${profile.freezeLimitC} °C` : 'The product is not freeze-sensitive'),
+    row('overdrawn', 'reject', true, tab.balanceMinutes < 0, `${fmtMinutes(tab.balanceMinutes)} left of ${fmtMinutes(tab.budgetMinutes)}`),
+    row('one-time-repeat', 'hold', oneTime, warm.length > 0 && (earlierWarm || warm.length > 1),
+      oneTime ? `${warm.length} excursion(s) in this file; earlier warm time: ${earlierWarm ? 'yes' : 'no'}` : 'The profile is cumulative, not a one-time allowance'),
+    row('data-gap', 'hold', true, gaps.length > 0, `${gaps.length} gap(s) in the record`),
+    row('single-excursion', 'hold', profile.singleExcursionMaxMinutes != null, longest > profile.singleExcursionMaxMinutes,
+      profile.singleExcursionMaxMinutes != null ? `Longest excursion ${fmtMinutes(longest)} against ${fmtMinutes(profile.singleExcursionMaxMinutes)}` : 'The profile has no single-excursion limit'),
+    row('low-balance', 'hold', true, tab.balanceMinutes < holdBelow, `${fmtMinutes(tab.balanceMinutes)} left; review below ${fmtMinutes(holdBelow)}`),
+    row('mkt-high', 'hold', !oneTime, mktC > profile.highC, oneTime ? 'Not used for a one-time allowance' : `Mean kinetic temperature ${Number(mktC).toFixed(2)} °C against ${profile.highC} °C`),
+    row('in-budget', 'release', true, true, 'No earlier rule matched'),
+  ];
+  const first = rows.findIndex((r) => r.matched);
+  return rows.map((r, i) => ({ ...r, decided: i === first, reached: i <= first }));
+}
+
 /** Returns a list of problems with a product profile; empty when it is usable. */
 export function validateProfile(p) {
   const errors = [];

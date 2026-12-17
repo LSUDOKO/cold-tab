@@ -1,7 +1,7 @@
 ---
 name: assess-cold-chain-excursion
 description: Explain a temperature excursion on a batch of cold-chain medicine from the results Cold Tab has already calculated, and draft an impact assessment, a carrier note or a customer reply from them. Use it when someone asks about a deviation ticket, the warm time left on a batch, how often a route has had incidents, or whether a batch can ship on a route.
-allowed-tools: assess-excursion get-lot-budget lane-risk pre-ship-check
+allowed-tools: assess-excursion get-lot-budget lane-risk pre-ship-check explain-verdict
 ---
 # Assess a cold-chain excursion
 
@@ -17,6 +17,7 @@ You never calculate, estimate or change a result.
 | A batch: budget, time used, time left, history | `get-lot-budget` | `batchId`, for example `SAMPLE-LOT-B` |
 | A route or a carrier: how often it has had incidents | `lane-risk` | `origin` and `destination`, both optional. With no input it lists every route. |
 | Whether a batch can ship on a route | `pre-ship-check` | `batchId` and `destination`; `origin` only when several routes go there |
+| Why a ticket got its recommendation | `explain-verdict` | `issueKey`. It walks the nine rules in order and shows which one decided. |
 
 For an impact assessment, call `assess-excursion` first. Call `get-lot-budget` when the history of the batch
 matters, and `lane-risk` when the question is whether the route is a repeat problem.
@@ -42,6 +43,12 @@ matters, and `lane-risk` when the question is whether the route is a repeat prob
 - An excursion's `shape` (spike, step, drift, sawtooth) and its likely cause come from fixed rules about the curve.
   Call them a suggestion for a person to confirm, never a finding.
 - `approver` says who may sign off and why. Quote it as returned.
+- `judgedAlone.tabIsStricter: true` means every incident would have passed on its own, but together they used the
+  batch's budget. Say that plainly: it is the reason the tab exists.
+- `dataQuality.status` of `review` or `suspect` means the file has problems (clock, gaps, impossible or flat
+  readings, warm time no handover covers). Name each `warn` or `error` check before the recommendation.
+- `explain-verdict` returns `rules` in order. Name the rule whose result is "matched". If `reproduced` is false,
+  quote the stored recommendation and tell the user a person should look at it.
 
 ## When data is missing
 

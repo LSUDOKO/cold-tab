@@ -1,0 +1,24 @@
+sequenceDiagram
+  actor Person
+  participant Jira
+  participant Forge
+  participant Engine
+  participant KVS
+  participant Graph as Teamwork Graph
+  participant Confluence
+  Person->>Jira: Link batch and attach CSV
+  Jira->>Forge: Attachment event
+  Forge->>KVS: Claim file, read profile and earlier entries
+  Forge->>Engine: Normalized readings + fixed inputs
+  Engine-->>Forge: Excursions, tab, verdict
+  Forge->>KVS: Store fingerprinted assessment and insights
+  Forge->>Jira: Comment, labels, indexed property
+  Person->>Forge: Open panel
+  Forge->>Graph: Read procedure owner and goals as viewer
+  Forge-->>Person: Evidence, recommendation and approver
+  Person->>Forge: Sign decision with reason
+  Forge->>KVS: Store named decision
+  Forge->>Jira: Property, comment, transition if available
+  Forge->>Confluence: Decision report with re-run check
+  Person->>Forge: Record used / scrapped
+  Forge->>KVS: Confirm or remove saved-loss record

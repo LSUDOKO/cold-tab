@@ -21,6 +21,10 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - run: npm test
+      - name: Verify committed proof outputs
+        run: |
+          node scripts/proof-outputs.mjs
+          git diff --exit-code -- docs/proof/output/*.json docs/proof/output/03-pre-ship-clearance-note.txt
 
   manifest:
     name: Manifest

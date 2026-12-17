@@ -1,124 +1,159 @@
 # Submission draft
 
-A draft of the Devpost entry for Atlassian Codegeist 2026, with the status of the submission checklist. Everything here is taken from the repository and from checks on the development site. Edit it in your own words before submitting.
+A draft of the Devpost entry for Atlassian Codegeist 2026, with the submission checklist. Everything here comes from repository code, automated checks or explicitly dated development-site evidence. Edit it in your own words before submitting.
 
-Two things are left blank on purpose, because only a person on the team can supply them: quotes from the user interviews, and a loss figure with a primary source. Do not fill them with invented text.
+Interview quotes and an industry loss figure are deliberately absent. Only the team can supply interviews, permission to quote them and a primary source; do not invent them.
 
-## Short description (one line)
+## Short description
 
 Cold Tab keeps a running tab of warm time for every batch of cold-chain medicine and gives a release, hold or reject recommendation inside Jira, for a qualified person to sign off.
 
 ## Category and bonus prizes
 
-**Category:** Apps for Specialized Industries.
+**Category:** Apps for Specialized Industries. Confirm the current competition requirements before submission; this is not an eligibility certification.
 
-| Bonus prize | How Cold Tab qualifies |
+| Bonus prize | Implemented capability and evidence boundary |
 | --- | --- |
-| Best Agents | A `rovo:agent` (Excursion Analyst) and a `rovo:skill` with four read-only actions. The agent drafts impact assessments and answers pre-ship questions by quoting stored numbers. It cannot change a verdict |
-| Best app with Atlassian MCP | A `rovo:mcp` module that offers the same four tools to other AI clients |
-| Best Teamwork Graph integration | Teamwork Graph API reads that change what the app does: the owner of a product's procedure page becomes the approver and assignee; a route's team gets its corrective-action tickets; the goal a ticket supports is shown, and a saved batch is counted towards it |
-| Best Marketplace app | Needs a listing link or a review ticket link. Not done yet |
+| Best Agents | Excursion Analyst, two Rovo skills and six read-only tools. Drafts explanations, impact assessments and pre-ship notes from stored numbers. Earlier agent interactions have live proof; the eight new orchestration cases are live-pending |
+| Best app with Atlassian MCP | A `rovo:mcp` module exposes the six tools. Contracts and direct functions are tested; an authenticated outside-client session remains pending |
+| Best Teamwork Graph integration | Procedure-page owner becomes approver/assignee; route team supplies corrective-ticket assignees; linked goals support drafts. New provenance/read-log tests complement earlier live graph screenshots |
+| Best Marketplace app | MIT license and draft privacy/support assets exist. A listing or review-ticket link is still needed; no Marketplace approval is claimed |
+
+## Evidence status: 18 December 2026
+
+- Package **0.2.0** was deployed as Forge development **4.5.0**. Forge accepted lint, packaging and manifest validation; the Jira/Confluence installation is up to date.
+- Subsequent draft-wording, split-validation, permission-guard and saved-confirmation corrections are **local and need redeployment**.
+- **93 automated tests pass**, including 15 decision-insight tests. They run against an in-memory Forge/Jira adapter; they are not live system tests.
+- [Executable sample outputs](proof/output/) are actual core/tool returns, generated with `npm run proof`. They are not external MCP transcripts or production outcomes.
+- [23 live screenshots](proof/) and four GIF tours show versions **4.1.0–4.4.0**, captured on 13 December. No new 4.5.0 application screenshots are claimed.
+- [Four Mermaid diagrams](diagrams/) have matching source, rendered SVG and PNG, visually checked locally. Diagrams explain the design, not a live application session.
+- New UI interactions, new Rovo flows, outside-client MCP authentication, accepted live feed, workflow enforcement and fresh-site upgrade checks remain pending. See [setup](setup.md).
 
 ## The story
 
 ### The problem
 
-Many medicines and vaccines must stay between 2 °C and 8 °C. A product can survive only a limited amount of warm time over its whole life. Each warm incident is usually judged on its own: the door was open for 20 minutes, the truck's cooling failed for two hours. Each one passes. Nobody adds them up, so a batch can leave the last check spoiled, or a good batch can be scrapped to be safe.
+Many medicines and vaccines require refrigerated storage; the actual permissible excursions depend on the product. Separate temperature incidents can each fit an allowance while their accumulated warm time consumes the batch's budget. Conversely, a blanket scrap rule can discard a batch that a sourced, product-specific assessment would recommend releasing.
 
-<!-- Add here: what the two people you interviewed said about how they decide today. Quote them by role, with permission. -->
+Cold Tab makes that accumulated evidence visible at the point where a qualified person decides. It is decision support, not clinical clearance or proof of potency.
+
+Add the team's real interview findings here, with permission and attribution by role.
 
 ### What it does
 
 Cold Tab is a release desk inside Jira.
 
-1. A temperature logger file arrives on a Jira ticket, on a service desk request from a clinic, or from a transport system's feed.
-2. A fixed calculation finds each excursion and takes the warm time off the batch's remaining budget. No AI takes part in this step.
-3. The ticket shows the recommendation (release, hold or reject), the rule that fired, the chart, the batch's tab, and who held the goods while they were warm.
-4. The approver signs off or overrides with a reason. The approver is the owner of the product's procedure page in Confluence, read from the Teamwork Graph.
-5. A decision report is saved in Confluence with the numbers, the engine version and the file fingerprint. A re-run of the stored readings must give the same verdict.
+1. A logger file arrives on a deviation ticket or service-desk request. A secret-authenticated feed can also accept readings; its accepted live path is not yet verified.
+2. A deterministic engine finds excursions, unions overlapping warm intervals and debits the batch's tab. No language model takes part in this calculation.
+3. The panel shows the recommendation, first matching rule, chart, cumulative exposure, custody, incident-alone comparison and data-quality warnings.
+4. A permitted approver signs off with a reason. The product's procedure-page owner can supply the approver through the Teamwork Graph; an explicit fallback is configurable.
+5. A decision report is saved in Confluence with its engine version, profile snapshot, fingerprint and reproducibility check.
+6. Used/scrapped follow-up distinguishes an expected saving from a confirmed qualifying saving. A new decision or new evidence clears that ticket's follow-up confirmation.
 
-It also looks ahead:
+The broader workflow includes:
 
-- **Route memory.** Three incidents on one route within 60 days open one corrective-action ticket for the team that owns the route.
-- **Pre-ship check.** Before a batch leaves, compare what is left on its tab with what the route usually costs.
-- **Incident shape.** Each excursion is labelled spike, step, drift or sawtooth by fixed rules, as a suggestion, and similar past incidents are listed.
-- **Saved loss.** Batches that were released but that a blanket "scrap over one hour" rule would have thrown away are counted, with their value, towards the goal the ticket supports.
-- **Claim pack.** A Confluence page for the custodian who held the goods for most of the warm time.
+| Capability | What to show |
+| --- | --- |
+| Incident-alone comparison | Two sample incidents of 140 and 42 minutes pass alone while the full recommendation is hold; the stored rule explains why |
+| Quality checks | Clock faults, impossible temperatures, irregular cadence, repeated rows, flatline, gaps and missing handover coverage; warnings never override the engine |
+| Impact | File recommendation counts, incidents caught by the full assessment, open/manual/automatic decisions, overrides, follow-up and decision timing |
+| Split | Two to twenty child batches inherit used exposure, budget and profile version; split parents cannot accept new files or a pre-ship check |
+| Route memory | Repeated incidents flag a route and open one corrective-action ticket while the prior one is open |
+| Pre-ship draft | Remaining capacity versus historical route P75; an unsigned draft, not release authorization |
+| Shapes and similar incidents | Fixed-rule suggestions such as spike and drift, with recorded similar incidents for a person to inspect |
+| Saved loss | A release that beats a configured blanket scrap rule; no invented money, and scrapped follow-up removes the saving |
+| Claim pack | Confluence evidence for the custodian assigned the most warm time |
+| Jira discovery | Compact sidebar, stored-state lozenge, labels, eleven indexed JQL aliases and native search links |
+| Operational checks | Schema migration, onboarding checklist, health diagnostics and bounded graph-read provenance |
 
-Two product profiles carry real limits, from WHO-prequalified package inserts (Gardasil 9 and MenFive). Every other number in the app is labelled as sample data.
+Two profiles carry sourced limits from WHO-prequalified package inserts, Gardasil 9 and MenFive, with stated omissions. Sample limits and sample route history are labelled. These profiles do not establish certification or replace the qualified decision-maker.
 
 ### How we built it
 
-- **Atlassian Forge** hosts everything: functions, storage and the three screens (UI Kit). The app is eligible for Runs on Atlassian; no data leaves Atlassian.
-- **Jira** holds the deviation ticket, the panel, the sign-off, issue properties for JQL, and a workflow validator.
-- **Jira Service Management** takes the customer's delivery report and answers in plain words.
-- **Confluence** holds decision reports, claim packs and procedure pages.
-- **Rovo** provides the agent, the skill and the MCP tools.
-- **Teamwork Graph** supplies the approver, the route team and the goal.
-- The engine is plain JavaScript with no I/O. 78 automated tests cover the engine spec and the app logic against an in-memory stand-in for Forge.
+- **Forge** hosts functions, KVS storage and UI Kit surfaces: issue panel, issue-context sidebar, overview and admin page.
+- **Jira** provides attachments, issue properties, JQL, labels, assignments and transition integration. Server-side viewer/admin permission checks guard interactive changes.
+- **Jira Service Management** accepts customer reports and keeps internal verdict details separate from the public answer.
+- **Confluence** holds decision reports, claim packs and procedure pages, with independent page access controls.
+- **Rovo and MCP** expose six read-only tools and two skills. They read stored evidence and cannot sign off or change recommendations.
+- **Teamwork Graph** supplies procedure owners, route teams and goals. Read provenance is visible; failures do not manufacture relationships.
+- The **plain JavaScript engine** has no Forge imports, I/O or AI. The **93-test** suite exercises engine and core behavior using the in-memory adapter.
+- **CI** runs tests and manifest validation and checks committed proof outputs for drift on Node 22/24. The updated workflow has not yet run remotely.
+
+The manifest has no app egress permissions. This does **not** mean information can never leave Atlassian: a user can share reports or enable an external MCP client, and the client may send results to its own model provider. Batch/route views are installation-wide rather than individually filtered by source-ticket permissions. See [privacy](privacy.md) before making data-residency or compliance claims. No Runs on Atlassian badge or certification is asserted here.
 
 ### Challenges
 
-- The Teamwork Graph can only be read as a user, so the approver and goal lookups run when someone opens the ticket, not in the background trigger.
-- Forge refuses the Goals write scope, so Cold Tab cannot post a goal update itself. It drafts the update and a person posts it.
-- Jira sends one event per attached file, so two runs of the trigger can overlap. Each run claims a file before assessing it.
-- Checking on a real site found faults the tests had not: an upgrade that left old installs without new sample data, an approver that never updated, and a comment posted twice. Each is fixed and has a test.
+- Teamwork Graph reads use the current user, so approver and goal lookups happen during an interactive view rather than the attachment trigger.
+- The Goals write scope is not available to this app. It drafts goal updates for a person to post; it does not publish them.
+- Multiple attachment events can overlap. Fingerprints prevent double counting; claims, KVS writes and split/rate counters are best effort, not transactional concurrency guarantees.
+- Earlier live checks exposed upgrade, approver-refresh and duplicate-comment faults that unit tests had missed. Each has a regression test.
+- Unsigned pre-ship text must distinguish remaining capacity from an overdraw. The local draft now correctly states that a usual 90-minute trip against 58 minutes left would overdraw the tab by 32 minutes.
+- Automated core outputs cannot prove a Rovo agent's actual tool choices or an outside client's authentication. Those acceptance checks remain separate.
 
 ### What we are proud of
 
-- The same file, profile version and earlier entries always give the same verdict, and the report page proves it with a re-run.
-- The "last straw" case: a two-hour delay that is harmless alone and ends the batch on the tab.
-- Honest labels: sample limits are badged, sourced limits link to the document, and nothing claims certification.
+- Stored evidence can reproduce the deterministic verdict without relying on a model's explanation.
+- The comparison makes the difference between incident-alone checks and the full assessment explicit.
+- Sample data, sourced limits, human decisions and measured versus fixture outcomes stay distinguishable.
+- The README includes real older screenshots, reproducible current sample outputs and fully rendered diagrams without relabelling them as newer live proof.
 
 ### What we learned
 
-<!-- Write this yourselves. -->
+Write the team's own account here after the new live acceptance session.
 
 ### What is next
 
-- Interviews with a quality manager and a receiving pharmacist, and changes that follow from them.
-- More sourced product profiles.
-- A connection from the CargoFlow transport system to the feed.
-- A Marketplace listing.
+- Redeploy the latest corrections and record the new UI/agent golden paths and negative cases.
+- Verify an authenticated outside-client MCP session, accepted live feed, workflow validator and fresh-site upgrade.
+- Conduct real user interviews and apply their findings.
+- Qualify concurrent assessment, large-site load, accessibility and operational data retention before a production-readiness claim.
+- Add more reviewed product sources and, if needed, a real transport-provider connector.
+- Prepare a production distribution link and Marketplace review assets.
 
 ## Demo video shot list
 
-The demo script is in [`plan/06-judging-and-submission.md`](../plan/06-judging-and-submission.md). Every scene can be recorded on the development site as it is now. The matching still pictures are in [`proof/`](proof/).
+The earlier script is in [`plan/06-judging-and-submission.md`](../plan/06-judging-and-submission.md). The following stills belong to the earlier live build; ticket keys are that development site's examples, not universal installation keys.
 
-| Scene | Where to record it | Still |
+| Scene | Existing location | Earlier still |
 | --- | --- | --- |
-| The tab counting down | Cold Tab overview page, Batches and Incidents tabs | 04, 05 |
-| Case 1, a small slip: release | COLD-1 | |
-| Case 2, the bad handover: hold, custody table | COLD-2 | 10, 11, 12 |
-| The approver from the procedure page owner | COLD-2, Sign-off section | 09, 12 |
-| Case 3, the last straw: reject | COLD-3 | |
-| Route memory and the corrective-action ticket | Overview page, Routes tab; COLD-5 | 06, 19 |
-| The agent answers "Can SAMPLE-LOT-B ship to the Regional clinic?" | Rovo chat, Excursion Analyst | 18 |
-| A real product: first excursion released, second held | COLD-6 and COLD-7 | 14, 15 |
-| Saved loss and the goal | Overview page, Saved loss tab; COLD-6 | 08, 20 |
-| The decision report and the re-run check | Confluence space CTR | 17 |
+| Tab counting down | Overview, Batches/Incidents | 04, 05 |
+| Hold recommendation and custody | COLD-2 | 10, 11, 12 |
+| Procedure owner as approver | COLD-2 | 09, 12 |
+| Route corrective action | Routes; COLD-5 | 06, 19 |
+| Agent pre-ship check | Rovo, Excursion Analyst | 18 |
+| Sourced one-time allowance | COLD-6/COLD-7 | 14, 15 |
+| Saved loss and goal draft | Saved loss; COLD-6 | 08, 20 |
+| Decision report/re-run | Confluence | 17 |
 
-## Links and media for the entry
+**New recording required after redeployment:** incident-alone/quality panel; signed decision and used/scrapped follow-up; Impact; split children; JQL and sidebar; health/graph provenance; explain-verdict and pre-ship draft. Use the [eight agent acceptance cases](agent-tests.md), not an invented transcript. An outside-client MCP scene requires a real authenticated session.
 
-- Landing page: https://cold-tab.adoranto737.workers.dev (static, on Cloudflare Workers; source in [`site/`](../site/))
-- Gallery images: the banner [`brand/banner.png`](brand/banner.png) and screenshots from [`proof/`](proof/), for example 22, 23, 07 and 17
-- GIF tours for the description or a tweet: [`media/`](media/) (overview, ticket panel, sourced profile, paper trail)
+## Links and media
+
+- Landing page: https://cold-tab.adoranto737.workers.dev — static Cloudflare site, source in [`site/`](../site/); not republished for this update.
+- Gallery: [`brand/banner.png`](brand/banner.png), [earlier live screenshots](proof/), and [rendered diagrams](diagrams/). Label diagrams as diagrams, not screenshots.
+- [Four GIF tours](media/) are assembled from the older screenshots, not new screen recordings.
+- [Main README](../README.md), [full feature catalogue](features.md), [proof index](proof/output/README.md), [admin guide](admin-guide.md), [user guide](user-guide.md), [FAQ](faq.md), [privacy](privacy.md), [support](support.md), [MIT license](../LICENSE).
 
 ## Submission checklist
 
 | Item | Status |
 | --- | --- |
-| The three sample cases appear after one click on **Load sample data** | Done on the development site. Not yet tried on a second, fresh site |
-| Installation link works for someone outside the team | Not done. Needs a production deploy (`npx forge deploy -e production`) and a distribution link from the developer console |
-| Public YouTube video, under five minutes, in English | Not done |
-| Category and bonus prizes selected | Draft above |
-| Written explanation in English | Draft above |
-| Marketplace listing link or review ticket link | Not done |
-| Landing page and repo link work for judges | The landing page is live. Its "Source on GitHub" button points at a private repo until the team makes it public or shares it |
-| `app.rovo` metadata in the manifest | Done |
-| No screen shows an unsourced limit without the "Sample data" badge | Done, and covered by tests |
-| No claim of certification anywhere | Done |
-| Two user interviews | Not done. Only a person on the team can do this |
-| A loss figure with a primary source | Not done. The plan's figure is from trade press; find the primary source or leave it out |
-| A last look at the Devpost gallery for a similar entry or the same name | Not done |
-| The repository is visible to judges | The repository is private. Decide whether to make it public or invite the judges |
+| Three sample cases load | Earlier development-site pass; fresh-site check pending |
+| Current automated tests/manifest/lint | Local pass; remote CI for this change has not run |
+| New feature sample outputs | Generated by real core functions; not live API/MCP proof |
+| Four rendered Mermaid diagrams | Source/SVG/PNG included and visually checked |
+| Latest corrections deployed | Pending |
+| New UI/Rovo screenshots and acceptance | Pending; earlier 23 images retain their old-version labels |
+| Outside-client MCP session | Pending |
+| Accepted live feed/workflow validator | Pending; do not put a feed secret in the entry |
+| Installation link for judges | Pending production deploy and distribution link |
+| Public English demo under five minutes | Pending |
+| Category/bonus prizes and written explanation | Draft above; team must verify competition requirements |
+| Marketplace listing/review-ticket link | Pending |
+| Privacy/support/license | Draft assets and MIT license present; operator/legal review pending |
+| Landing page | Previously live; current update not republished |
+| `app.rovo` metadata | Present in manifest |
+| Sourced/sample labels | Implemented and tested; new-screen live acceptance pending |
+| Interviews and sourced loss figure | Pending team work; nothing invented |
+| Public/restricted repository access for judges | Repository was private at the last check; visibility not changed |
+| Final gallery/name check | Pending team work |

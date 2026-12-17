@@ -39,7 +39,7 @@ export function useScreen() {
 export const when = (ms) => `${new Date(ms).toISOString().slice(0, 16).replace('T', ' ')} UTC`;
 export const field = (setter) => (event) => setter(event.target.value);
 
-const OUTCOMES = { release: ['success', 'Release'], hold: ['moved', 'Hold'], reject: ['removed', 'Reject'] };
+const OUTCOMES = { pass: ['success', 'Pass'], release: ['success', 'Release'], hold: ['moved', 'Hold'], reject: ['removed', 'Reject'] };
 export const Outcome = ({ outcome }) => {
   const [appearance, label] = OUTCOMES[outcome] ?? ['default', outcome];
   return <Lozenge appearance={appearance} isBold>{label}</Lozenge>;

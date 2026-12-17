@@ -1,0 +1,14 @@
+{
+  "CCD-101": {
+    "label": "Released",
+    "type": "success"
+  },
+  "CCD-103": {
+    "label": "Hold advised",
+    "type": "moved"
+  },
+  "CCD-106": {
+    "label": "Reject advised",
+    "type": "removed"
+  }
+}

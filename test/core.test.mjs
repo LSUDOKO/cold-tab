@@ -22,8 +22,12 @@ test('sample data: a fresh install shows release, hold and reject', async () => 
   assert.ok(views[1].chart.length > 0 && views[1].chart.some((row) => row[1] === 13));
   assert.deepEqual(io.log.properties[sample.issueKeys[1]], {
     batch: 'SAMPLE-LOT-B', state: 'under-assessment', decision: null, approver: null,
+    override: 'no', outcome: null, parent: null,
     verdict: 'hold', rule: 'low-balance', balanceMinutes: 58, usedMinutes: 662, budgetMinutes: 720,
+    quality: 'clean', passedAlone: true, decisionMinutes: null,
   });
+  assert.deepEqual(io.log.labels[sample.issueKeys[1]], ['coldtab-hold']);
+  assert.equal(views[1].latest.alone.tabStricter, true);
   assert.equal(io.issues.get(sample.issueKeys[0]).attachments[0].filename, 'sample-small-slip.csv');
 
   const before = io.data.size;

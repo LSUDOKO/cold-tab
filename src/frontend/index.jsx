@@ -2,9 +2,9 @@ import React from 'react';
 import ForgeReconciler, { Spinner, useProductContext } from '@forge/react';
 import { Admin } from './admin';
 import { Hub } from './hub';
-import { Panel } from './panel';
+import { ContextView, Panel } from './panel';
 
-const SCREENS = { 'jira:issuePanel': Panel, 'jira:globalPage': Hub, 'jira:adminPage': Admin };
+const SCREENS = { 'jira:issuePanel': Panel, 'jira:issueContext': ContextView, 'jira:globalPage': Hub, 'jira:adminPage': Admin };
 
 const App = () => {
   const context = useProductContext();

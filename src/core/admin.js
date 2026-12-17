@@ -6,9 +6,14 @@ import { myTeams, refreshRouteTeams } from './graph.js';
 import { assessData, getTicket, saveShipmentLegs, tabOf } from './intake.js';
 import { repeatFlag, REPEAT_DEFAULTS, routeStats } from './routes.js';
 import { BLANKET_DEFAULT, savedLoss } from './savings.js';
+import { impactView } from './impact.js';
 import { REFERENCE_PROFILES } from './profiles.js';
 import { SAMPLE_BATCHES, SAMPLE_CASES, SAMPLE_PROFILES, SAMPLE_ROUTE_HISTORY, SAMPLE_SHIPMENT } from './sample.js';
 import { keys, listValues, requireId, UserError } from './store.js';
+
+export async function requireAdmin(io) {
+  if (!(await io.jira.isAdmin())) throw new UserError('You must be a Jira administrator to change Cold Tab settings.');
+}
 
 const slug = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
 const numberOrNull = (v) => (v === '' || v == null ? null : Number(v));
@@ -61,6 +66,39 @@ export async function createBatch(io, input) {
   return batch;
 }
 
+const MAX_CHILDREN = 20;
+
+/**
+ * Splits a batch into sub-lots. Each sub-lot starts with the parent's warm time already used, so a part of a
+ * batch can never have more budget left than the whole had. The parent takes no new files after the split.
+ */
+export async function splitBatch(io, { batchId, children, values = {} }) {
+  const parent = await io.kv.get(keys.batch(requireId(batchId, 'The batch id')));
+  if (!parent) throw new UserError(`Batch ${batchId} does not exist.`);
+  if (parent.splitAt) throw new UserError(`Batch ${parent.id} was already split into ${parent.children.join(', ')}.`);
+  const ids = [...new Set((Array.isArray(children) ? children : String(children ?? '').split(/[\s,]+/)).map((c) => String(c).trim()).filter(Boolean))];
+  if (ids.length < 2 || ids.length > MAX_CHILDREN) throw new UserError(`Give between 2 and ${MAX_CHILDREN} sub-lot ids.`);
+  ids.forEach((c) => requireId(c, 'A sub-lot id'));
+  for (const c of ids) if (await io.kv.get(keys.batch(c))) throw new UserError(`Batch ${c} already exists.`);
+  const entries = (await listValues(io.kv, `entry:${parent.id}:`)).sort((a, b) => a.appliedAt - b.appliedAt);
+  const tab = tabOf(parent, entries);
+  const at = io.now();
+  const made = [];
+  for (const c of ids) {
+    const value = values[c] === '' || values[c] == null ? null : Number(values[c]);
+    if (value !== null && !(Number.isFinite(value) && value >= 0)) throw new UserError(`The value of ${c} must be a number, zero or more.`);
+    const child = {
+      id: c, productProfileId: parent.productProfileId, profileVersion: parent.profileVersion, budgetMinutes: parent.budgetMinutes,
+      priorMinutes: tab.usedMinutes, priorNote: `Inherited from parent batch ${parent.id} when it was split (${entries.length} file${entries.length === 1 ? '' : 's'} on its tab).`,
+      value, parentId: parent.id, createdAt: at,
+    };
+    made.push(child);
+  }
+  for (const child of made) await io.kv.set(keys.batch(child.id), child);
+  await io.kv.set(keys.batch(parent.id), { ...parent, splitAt: at, children: ids });
+  return { parent: parent.id, inheritedMinutes: tab.usedMinutes, children: made };
+}
+
 /** What the overview page shows about each route: its incidents, its usual cost and its corrective-action ticket. */
 async function routeSummaries(io) {
   const settings = (await io.kv.get(keys.settings)) ?? {};
@@ -78,6 +116,30 @@ async function routeSummaries(io) {
   }));
 }
 
+/** Saved JQL searches built on the indexed ticket property, so a list on the overview opens in Jira's own search. */
+export const JQL_LINKS = [
+  { label: 'Waiting for sign-off', jql: 'coldTabState = "under-assessment" ORDER BY created DESC' },
+  { label: 'Recommended hold', jql: 'coldTabVerdict = hold ORDER BY created DESC' },
+  { label: 'Recommended reject', jql: 'coldTabVerdict = reject ORDER BY created DESC' },
+  { label: 'Data quality to review', jql: 'coldTabQuality in (review, suspect) ORDER BY created DESC' },
+  { label: 'Overrides', jql: 'coldTabOverride = yes ORDER BY updated DESC' },
+  { label: 'Under 2 hours left', jql: 'coldTabMinutesLeft < 120 ORDER BY coldTabMinutesLeft ASC' },
+  { label: 'Released, outcome not recorded', jql: 'coldTabDecision = released AND coldTabOutcome IS EMPTY ORDER BY updated DESC' },
+];
+const jqlHref = (jql) => `/issues/?jql=${encodeURIComponent(jql)}`;
+
+/** First-run steps, each read from stored settings. */
+async function onboarding(io, settings, counts) {
+  const steps = [
+    { key: 'profiles', label: 'Product profiles exist', done: counts.profiles > 0, where: 'Cold Tab settings, or Load sample data' },
+    { key: 'batch', label: 'At least one batch is on a tab', done: counts.batches > 0, where: 'Batches tab below' },
+    { key: 'file', label: 'A logger file has been assessed', done: counts.files > 0, where: 'Attach a CSV to a ticket linked to a batch' },
+    { key: 'reports', label: 'A Confluence space is chosen for reports', done: Boolean(settings.reportSpaceId), where: 'Cold Tab settings' },
+    { key: 'approver', label: 'An approver is set (procedure page or default)', done: Boolean(settings.defaultApprover?.accountId) || counts.procedurePages > 0, where: 'Cold Tab settings' },
+  ];
+  return { steps, done: steps.every((s) => s.done) };
+}
+
 /** Batches with their current tab, the profiles with their sources, routes and the saved-loss figure. */
 export async function hubView(io) {
   const [profiles, batches, entries] = await Promise.all([listValues(io.kv, 'profile:'), listValues(io.kv, 'batch:'), listValues(io.kv, 'entry:')]);
@@ -87,6 +149,9 @@ export async function hubView(io) {
     routes: await routeSummaries(io),
     routeRule: { ...REPEAT_DEFAULTS, ...settings.routeMemory },
     savedLoss: await savedLoss(io),
+    impact: await impactView(io),
+    jql: JQL_LINKS.map((l) => ({ ...l, href: jqlHref(l.jql) })),
+    onboarding: await onboarding(io, settings, { profiles: profiles.length, batches: batches.length, files: entries.length, procedurePages: profiles.filter((p) => p.procedurePage).length }),
     profiles: profiles.sort((a, b) => a.name.localeCompare(b.name)),
     batches: batches.sort((a, b) => a.id.localeCompare(b.id)).map((batch) => {
       const mine = entries.filter((e) => e.batchId === batch.id).sort((a, b) => a.appliedAt - b.appliedAt);

@@ -1,0 +1,61 @@
+{
+  "files": 3,
+  "byOutcome": {
+    "release": 1,
+    "hold": 1,
+    "reject": 1
+  },
+  "caughtByTab": 2,
+  "caught": [
+    {
+      "ticketKey": "CCD-103",
+      "batchId": "SAMPLE-LOT-B",
+      "outcome": "hold",
+      "rule": "Little budget left",
+      "incidents": 2
+    },
+    {
+      "ticketKey": "CCD-106",
+      "batchId": "SAMPLE-LOT-C",
+      "outcome": "reject",
+      "rule": "Warm-time budget overdrawn",
+      "incidents": 1
+    }
+  ],
+  "qualityFlagged": 0,
+  "signed": 1,
+  "autoClosed": 1,
+  "overrides": 0,
+  "open": 1,
+  "outcomes": {
+    "used": 1,
+    "scrapped": 0
+  },
+  "medianDecisionMinutes": 0,
+  "decisions": 1,
+  "saved": {
+    "batches": 1,
+    "confirmed": 1,
+    "value": 0,
+    "withoutValue": 1,
+    "currency": "",
+    "rule": {
+      "scrapOverMinutes": 60
+    },
+    "items": [
+      {
+        "batchId": "SAMPLE-LOT-B",
+        "value": null,
+        "ticketKey": "CCD-103",
+        "fileHash": "ff2b2b423f6963264d241c827a386637c4e2ab4619e8d7a528fbac3a5d5b9a20",
+        "longestMinutes": 140,
+        "rule": {
+          "scrapOverMinutes": 60
+        },
+        "at": 1796860835000,
+        "confirmed": true,
+        "confirmedAt": 1796860838000
+      }
+    ]
+  }
+}

@@ -35,6 +35,9 @@ export const keys = {
   saved: (batchId) => `saved:${batchId}`,
   settings: 'settings',
   feedSecret: 'feed-secret',
+  graphLog: 'graph-log',
+  schema: 'schema',
+  feedRate: (minute) => `feed-rate:${minute}`,
 };
 
 export const listValues = async (kv, prefix) => (await kv.list(prefix)).map((item) => item.value);

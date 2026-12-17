@@ -65,7 +65,9 @@ The answers are fixed, so no stored data can leave through this address.
 | --- | --- | --- |
 | 200 | `{"status":"accepted"}` | Saved, and assessed if there were readings out of range |
 | 200 | `{"status":"in-range"}` | No excursion; nothing added to the tab |
-| 400 | `{"error":"bad-request"}` | The body is not valid JSON, an id or a leg is not valid, or a reading cannot be used |
+| 400 | `{"error":"bad-request"}` | The body is not valid JSON, an id/leg/reading is invalid, or the batch is a split parent |
+| 413 | `{"error":"too-large"}` | Body exceeds 512 KiB (524,288 bytes) |
+| 429 | `{"error":"rate-limited"}` | More than 60 requests in the current minute; back off |
 | 401 | `{"error":"unauthorized"}` | The secret is missing or wrong, or no secret has been created |
 | 404 | `{"error":"unknown-batch"}` | The batch does not exist in Cold Tab |
 | 409 | `{"error":"not-configured"}` | No project is chosen for feed tickets and no `issueKey` was sent |
@@ -85,6 +87,9 @@ Cold Tab reads such a document in this way:
 
 ## Limits
 
-- The whole call must fit Forge's web trigger payload limit.
+- Body limit: 512 KiB (524,288 bytes), also subject to Forge's web trigger payload limit.
+- Best-effort 60 calls per minute per installation, including rejected authentication. The read/write counter is not atomic; this is not an internet-grade anti-abuse barrier.
+- Split parents are refused before storing shipment data. Use the actual child batch ID.
+- A valid accepted feed call has not yet been tested on the live site; automated feed tests are not a real transport-provider connection.
 - One assessed file holds at most 5,000 readings.
 - Times without a zone are read as UTC.
