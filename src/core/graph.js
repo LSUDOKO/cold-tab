@@ -5,6 +5,39 @@ import { routeStats } from './routes.js';
 import { entriesOf, keys, UserError } from './store.js';
 
 const ACCOUNT_ID = /^[A-Za-z0-9:_-]{1,128}$/;
+const GRAPH_LOG_SIZE = 50;
+
+/** What each graph query is for, shown in the admin section "What Cold Tab reads". */
+export const GRAPH_READS = [
+  { query: 'confluencePageOwners', scope: 'read:graph:page:confluence, read:graph:user:atlassian', why: 'The owner of a product\'s procedure page becomes the approver and assignee of its tickets.', when: 'When someone opens a ticket whose file has no approver yet' },
+  { query: 'jiraWorkItemGoals', scope: 'read:graph:issue:jira, read:graph:goal:atlassian', why: 'The goal a ticket supports is shown, and a saved batch is counted towards it.', when: 'Each time the ticket panel opens' },
+  { query: 'atlassianUserInTeams', scope: 'read:graph:team:atlassian, read:graph:user:atlassian', why: 'An admin picks the team that owns a route from the teams they belong to.', when: 'When an admin opens Cold Tab settings' },
+  { query: 'atlassianTeamMembers', scope: 'read:graph:team:atlassian, read:graph:user:atlassian', why: 'The first assignable member of a route\'s team gets its corrective-action ticket.', when: 'When an admin saves a route team, and hourly while settings are open' },
+];
+
+/** Runs one graph read and keeps a short record of it: what was asked, why, whether it worked and how much came back. */
+async function readGraph(io, { query, purpose, subject }, run) {
+  const at = io.now();
+  let ok = false;
+  let count = null;
+  let error = null;
+  try {
+    const result = await run();
+    ok = true;
+    count = Array.isArray(result) ? result.length : null;
+    return result;
+  } catch (e) {
+    error = String(e.message ?? e).slice(0, 160);
+    throw e;
+  } finally {
+    const log = (await io.kv.get(keys.graphLog).catch(() => null)) ?? [];
+    log.push({ query, purpose, subject, at, ok, count, error });
+    await io.kv.set(keys.graphLog, log.slice(-GRAPH_LOG_SIZE)).catch(() => {});
+  }
+}
+
+/** The last graph reads, newest first. */
+export const graphLog = async (io) => [...((await io.kv.get(keys.graphLog)) ?? [])].reverse();
 
 /** A Confluence page link, a "?pageId=" link or a bare page id, as the numeric page id. */
 export function pageIdOf(input) {
@@ -86,7 +119,7 @@ export async function ensureApprover(io, issue, { cloudId } = {}) {
     retry = true;
   } else {
     try {
-      [owner = null] = await io.graph.pageOwners(cloudId, page.id);
+      [owner = null] = await readGraph(io, { query: 'confluencePageOwners', purpose: 'approver', subject: `${issue.key}: page ${page.id}` }, () => io.graph.pageOwners(cloudId, page.id));
       if (!owner) note = `The Teamwork Graph returned no owner for the procedure page "${page.title}" (it only returns what the person viewing the ticket may see).`;
     } catch (error) {
       console.warn(`Cold Tab: owner lookup for page ${page.id} failed: ${error.message}`);
@@ -116,7 +149,7 @@ const TEAM_REFRESH_MS = 3600000;
 export async function myTeams(io, accountId) {
   if (!accountId) return null;
   try {
-    return await io.graph.userTeams(accountId);
+    return await readGraph(io, { query: 'atlassianUserInTeams', purpose: 'route team choices', subject: 'the signed-in admin' }, () => io.graph.userTeams(accountId));
   } catch (error) {
     console.warn(`Cold Tab: team lookup failed: ${error.message}`);
     return null;
@@ -140,7 +173,7 @@ export async function saveRouteTeam(io, { routeKey, teamId }, { accountId } = {}
     if (!team) throw new UserError('Choose one of your teams from the list.');
     let members;
     try {
-      members = await io.graph.teamMembers(team.id);
+      members = await readGraph(io, { query: 'atlassianTeamMembers', purpose: 'route team', subject: team.name }, () => io.graph.teamMembers(team.id));
     } catch (error) {
       console.warn(`Cold Tab: member lookup for ${team.id} failed: ${error.message}`);
       throw new UserError('The members of that team could not be read from the Teamwork Graph. Try again.');
@@ -160,7 +193,7 @@ export async function refreshRouteTeams(io) {
   const routeTeams = { ...settings.routeTeams };
   for (const [key, team] of stale) {
     try {
-      routeTeams[key] = { ...team, members: await io.graph.teamMembers(team.id), checkedAt: io.now() };
+      routeTeams[key] = { ...team, members: await readGraph(io, { query: 'atlassianTeamMembers', purpose: 'route team refresh', subject: team.name }, () => io.graph.teamMembers(team.id)), checkedAt: io.now() };
     } catch (error) {
       console.warn(`Cold Tab: member refresh for ${team.id} failed: ${error.message}`);
     }
@@ -172,7 +205,7 @@ export async function refreshRouteTeams(io) {
 export async function goalsFor(io, issue, { cloudId } = {}) {
   if (!cloudId) return { goals: null, note: 'Linked goals could not be looked up here.' };
   try {
-    return { goals: await io.graph.workItemGoals(cloudId, issue.id), note: null };
+    return { goals: await readGraph(io, { query: 'jiraWorkItemGoals', purpose: 'goal', subject: issue.key }, () => io.graph.workItemGoals(cloudId, issue.id)), note: null, source: 'Teamwork Graph: jiraWorkItemGoals' };
   } catch (error) {
     console.warn(`Cold Tab: goal lookup for ${issue.key} failed: ${error.message}`);
     return { goals: null, note: 'Linked goals could not be read from the Teamwork Graph.' };

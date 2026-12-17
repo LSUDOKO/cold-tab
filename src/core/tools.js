@@ -1,7 +1,7 @@
 // What a Rovo agent or an MCP client can ask. Every answer is read from stored results: nothing here is
 // calculated by a language model, and nothing here changes a verdict, a tab or a sign-off.
-import { fmtMinutes } from '../engine/index.js';
-import { panelView, tabOf } from './intake.js';
+import { fmtMinutes, traceRules } from '../engine/index.js';
+import { latestFor, panelView, tabOf } from './intake.js';
 import { preShipCheck, routeStats } from './routes.js';
 import { entriesOf, keys, listValues, NOTICE, UserError } from './store.js';
 
@@ -61,7 +61,91 @@ export async function assessExcursion(io, { issueKey }) {
       : null,
     decisionNeeded: ticket.signoff ? null : 'No decision is recorded. A qualified person signs off in the Cold Tab panel on the ticket.',
     report: view.report?.published ? { title: view.report.title, url: view.report.url } : null,
+    judgedAlone: aloneOf(latest.alone),
+    dataQuality: qualityOf(latest.quality),
+    outcomeAfterDecision: ticket.outcome ? { outcome: ticket.outcome.outcome, at: iso(ticket.outcome.at), note: ticket.outcome.note || null } : null,
     repeatable: { engineVersion: latest.engineVersion, profileVersion: latest.profileVersion, fileFingerprint: latest.fileHash },
+  };
+}
+
+const aloneOf = (alone) => (alone
+  ? {
+    summary: alone.summary, everyIncidentPassedAlone: alone.allPassedAlone, tabIsStricter: alone.tabStricter,
+    incidents: alone.each.map((x) => ({ from: iso(x.start), ...span(x.minutes), peakC: x.peakC, aloneWouldBe: x.outcome, why: x.why })),
+  }
+  : null);
+const qualityOf = (quality) => (quality
+  ? { status: quality.status, checks: quality.checks.map((c) => ({ check: c.code, severity: c.severity, message: c.message })) }
+  : null);
+
+/**
+ * Walks the nine verdict rules in order for the ticket's latest file, from stored numbers, and shows which
+ * matched first. The walk is checked against the stored verdict, so a mismatch is reported, never hidden.
+ */
+export async function explainVerdict(io, { issueKey }) {
+  const key = String(issueKey ?? '').trim().toUpperCase();
+  if (!ISSUE_KEY.test(key)) return missing('Give the key of a deviation ticket, for example COLD-2.');
+  if (!(await io.jira.visibleToUser(key))) return missing(`Ticket ${key} does not exist or you are not allowed to see it.`);
+  const issue = await io.jira.getIssue(key);
+  const view = await panelView(io, issue);
+  if (!view.linked) return missing(`Ticket ${key} is not linked to a batch yet. Choose the batch in the Cold Tab panel on the ticket.`);
+  const entries = await entriesOf(io.kv, view.ticket.batchId);
+  const latest = latestFor(entries, issue.id);
+  if (!latest) return missing(`No logger file has been assessed on ${key} yet, so there is no verdict to explain.`);
+  const batch = await io.kv.get(keys.batch(latest.batchId));
+  const before = entries.slice(0, entries.indexOf(latest));
+  const earlierWarm = before.some((e) => e.warmIntervals.length > 0) || (batch?.priorMinutes ?? 0) > 0;
+  const rows = traceRules({
+    profile: latest.profile, maxC: latest.stats.maxC, minC: latest.stats.minC, tab: latest.tab,
+    gaps: latest.gaps, excursions: latest.excursions, mktC: latest.mktC, earlierWarm,
+  });
+  const decided = rows.find((r) => r.decided);
+  return {
+    found: true, issueKey: key, batchId: latest.batchId, file: latest.filename,
+    recommendation: { outcome: latest.verdict.outcome, rule: latest.verdict.rule, ruleName: latest.verdict.ruleName, reason: latest.verdict.reason },
+    howRulesWork: 'Nine rules are checked in a fixed order. The first one that matches gives the recommendation; the rules after it are not reached.',
+    rules: rows.map((r, i) => ({
+      step: i + 1, rule: r.rule, ruleName: r.ruleName, wouldGive: r.outcome,
+      result: !r.reached ? 'not reached' : r.decided ? 'matched: this rule decided' : !r.applies ? 'does not apply to this product' : 'checked, did not match',
+      checked: r.checked,
+    })),
+    reproduced: decided?.rule === latest.verdict.rule,
+    reproducedNote: decided?.rule === latest.verdict.rule
+      ? 'Walking the rules again from the stored numbers gives the same rule as the stored verdict.'
+      : `Walking the rules again gives ${decided?.rule}, not the stored ${latest.verdict.rule}. Quote the stored verdict and tell a person.`,
+    judgedAlone: aloneOf(latest.alone),
+    dataQuality: qualityOf(latest.quality),
+    repeatable: { engineVersion: latest.engineVersion, profileVersion: latest.profileVersion, fileFingerprint: latest.fileHash },
+    notice: NOTICE,
+  };
+}
+
+/**
+ * A draft pre-ship clearance note: the pre-ship check and the batch tab side by side, written for a person
+ * to read and sign. It records nothing; a draft is not a clearance.
+ */
+export async function preShipClearance(io, { batchId, origin, destination }) {
+  const check = await preShip(io, { batchId, origin, destination });
+  if (!check.found) return check;
+  const budget = await getLotBudget(io, { batchId: check.batchId });
+  const lines = [
+    `DRAFT pre-ship clearance for batch ${check.batchId} on ${check.route}. Not a clearance until a person signs it.`,
+    `Product: ${budget.product.name}, safe range ${budget.product.safeRangeC.low} to ${budget.product.safeRangeC.high} °C (${budget.product.limitsSource.kind === 'real' ? budget.product.limitsSource.title : 'sample limits'}).`,
+    check.leftOnTabNow.minutes < 0
+      ? `The warm-time tab is already overdrawn by ${check.leftOnTabNow.text}; budget ${budget.budget.text}, from ${budget.filesCounted} logger file(s).`
+      : `Warm time left on the tab now: ${check.leftOnTabNow.text} of ${budget.budget.text}, from ${budget.filesCounted} logger file(s).`,
+    check.usualRouteCost ? `The route usually costs ${check.usualRouteCost.text} over ${check.tripsOnRecord} recorded trip(s); after a usual trip ${check.leftAfterUsualTrip.minutes < 0 ? `the tab would be overdrawn by ${check.leftAfterUsualTrip.text}` : `${check.leftAfterUsualTrip.text} would be left`}.` : `The route has ${check.tripsOnRecord} recorded trip(s), not enough to say what it usually costs.`,
+    check.basis,
+    `Cold Tab check: ${check.recommendation}. ${check.reason}`,
+    check.historyIsSample, check.limitsAreSample,
+    'Cleared by: ____________  Date: ________',
+  ].filter(Boolean);
+  return {
+    found: true, draft: true, batchId: check.batchId, route: check.route, recommendation: check.recommendation,
+    leftOnTabNow: check.leftOnTabNow, usualRouteCost: check.usualRouteCost, leftAfterUsualTrip: check.leftAfterUsualTrip, tripsOnRecord: check.tripsOnRecord,
+    draftNote: lines.join('\n'),
+    basis: check.basis,
+    notice: NOTICE,
   };
 }
 

@@ -1,0 +1,55 @@
+erDiagram
+  PROFILE ||--o{ BATCH : defines
+  BATCH ||--o{ BATCH : splits_into
+  BATCH ||--o{ ENTRY : counts
+  BATCH ||--o{ TICKET : links
+  TICKET ||--o{ ENTRY : receives
+  SHIPMENT o|--o{ ENTRY : transports
+  ENTRY ||--|| READINGS : preserves
+  TICKET ||--o| DECISION : records
+  TICKET ||--o| FOLLOW_UP : records
+  BATCH ||--o| SAVED : counts_once
+  PROFILE {
+    string id
+    int version
+    number budgetMinutes
+    string source
+  }
+  BATCH {
+    string id
+    string productProfileId
+    int profileVersion
+    number budgetMinutes
+    number priorMinutes
+    string parentId
+    number splitAt
+  }
+  ENTRY {
+    string fileHash
+    string issueId
+    number appliedAt
+    string verdict
+    string quality
+  }
+  TICKET {
+    string issueId
+    string batchId
+    string shipmentId
+    string approver
+  }
+  DECISION {
+    string decision
+    string by
+    string reason
+    boolean override
+  }
+  FOLLOW_UP {
+    string outcome
+    string note
+    string by
+  }
+  SAVED {
+    string batchId
+    number value
+    boolean confirmed
+  }

@@ -1,0 +1,176 @@
+{
+  "found": true,
+  "issueKey": "CCD-103",
+  "batchId": "SAMPLE-LOT-B",
+  "shipmentId": "SAMPLE-SHP-B",
+  "state": "released",
+  "product": {
+    "name": "Example vaccine (2–8 °C)",
+    "safeRangeC": {
+      "low": 2,
+      "high": 8
+    },
+    "limitsSource": {
+      "kind": "sample",
+      "note": "Sample data, not real product limits."
+    },
+    "allowance": {
+      "kind": "cumulative",
+      "meaning": "Every excursion is taken from one running budget.",
+      "notes": null
+    }
+  },
+  "batchTabNow": {
+    "budget": {
+      "minutes": 720,
+      "text": "12 h (720 minutes)"
+    },
+    "used": {
+      "minutes": 662,
+      "text": "11 h 2 min (662 minutes)"
+    },
+    "left": {
+      "minutes": 58,
+      "text": "58 min"
+    },
+    "overdrawn": false
+  },
+  "notice": "Decision support only. A qualified person makes the release decision.",
+  "assessed": true,
+  "recommendation": {
+    "outcome": "hold",
+    "rule": "low-balance",
+    "ruleName": "Little budget left",
+    "reason": "58 min of the 12 h budget is left, less than the 3 h needed for release without review."
+  },
+  "file": {
+    "name": "sample-bad-handover.csv",
+    "assessedAt": "2026-12-10T00:00:22.000Z",
+    "readings": 145,
+    "firstReadingAt": "2026-12-01T00:00:00.000Z",
+    "lastReadingAt": "2026-12-02T00:00:00.000Z",
+    "gapsInData": 0
+  },
+  "warmTime": {
+    "addedByThisFile": {
+      "minutes": 182,
+      "text": "3 h 2 min (182 minutes)"
+    },
+    "usedAfterThisFile": {
+      "minutes": 662,
+      "text": "11 h 2 min (662 minutes)"
+    },
+    "leftAfterThisFile": {
+      "minutes": 58,
+      "text": "58 min"
+    },
+    "budget": {
+      "minutes": 720,
+      "text": "12 h (720 minutes)"
+    },
+    "overdrawn": false
+  },
+  "temperatures": {
+    "lowestC": 4.6,
+    "highestC": 13,
+    "meanKineticC": 6.21
+  },
+  "excursions": [
+    {
+      "direction": "above range",
+      "from": "2026-12-01T08:20:00.000Z",
+      "to": "2026-12-01T10:40:00.000Z",
+      "minutes": 140,
+      "text": "2 h 20 min (140 minutes)",
+      "peakC": 13
+    },
+    {
+      "direction": "above range",
+      "from": "2026-12-01T17:53:00.000Z",
+      "to": "2026-12-01T18:35:00.000Z",
+      "minutes": 42,
+      "text": "42 min",
+      "peakC": 10
+    }
+  ],
+  "custody": {
+    "perLeg": [
+      {
+        "leg": "Road to airport",
+        "custodian": "Carrier A",
+        "warm": {
+          "minutes": 0,
+          "text": "0 min"
+        }
+      },
+      {
+        "leg": "Airport handover",
+        "custodian": "Airport handler",
+        "warm": {
+          "minutes": 140,
+          "text": "2 h 20 min (140 minutes)"
+        }
+      },
+      {
+        "leg": "Flight and last mile",
+        "custodian": "Carrier B",
+        "warm": {
+          "minutes": 42,
+          "text": "42 min"
+        }
+      }
+    ],
+    "notAttributed": {
+      "minutes": 0,
+      "text": "0 min"
+    }
+  },
+  "decision": {
+    "decision": "released",
+    "closedByRule": false,
+    "byAccountId": "acc-qp",
+    "at": "2026-12-10T00:00:30.000Z",
+    "reason": "Stability data covers the extra warm time.",
+    "overridesRecommendation": false
+  },
+  "approver": null,
+  "decisionNeeded": null,
+  "report": null,
+  "judgedAlone": {
+    "summary": "Judged one at a time, all 2 incidents pass. On the batch's tab the recommendation is hold: the tab counts warm time from earlier files too.",
+    "everyIncidentPassedAlone": true,
+    "tabIsStricter": true,
+    "incidents": [
+      {
+        "from": "2026-12-01T08:20:00.000Z",
+        "minutes": 140,
+        "text": "2 h 20 min (140 minutes)",
+        "peakC": 13,
+        "aloneWouldBe": "pass",
+        "why": "2 h 20 min is inside the 12 h budget on its own"
+      },
+      {
+        "from": "2026-12-01T17:53:00.000Z",
+        "minutes": 42,
+        "text": "42 min",
+        "peakC": 10,
+        "aloneWouldBe": "pass",
+        "why": "42 min is inside the 12 h budget on its own"
+      }
+    ]
+  },
+  "dataQuality": {
+    "status": "clean",
+    "checks": []
+  },
+  "outcomeAfterDecision": {
+    "outcome": "used",
+    "at": "2026-12-10T00:00:36.000Z",
+    "note": "Administered at the regional clinic."
+  },
+  "repeatable": {
+    "engineVersion": "1.1.0",
+    "profileVersion": 1,
+    "fileFingerprint": "ff2b2b423f6963264d241c827a386637c4e2ab4619e8d7a528fbac3a5d5b9a20"
+  }
+}

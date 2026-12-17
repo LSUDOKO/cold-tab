@@ -1,0 +1,60 @@
+{
+  "at": 1796860841000,
+  "status": "warn",
+  "checks": [
+    {
+      "name": "Product profiles",
+      "status": "warn",
+      "detail": "5 profile(s); 3 use sample limits, not a manufacturer's.",
+      "fix": "Add the real source to each profile before using it for real batches."
+    },
+    {
+      "name": "Feed secret",
+      "status": "warn",
+      "detail": "No feed secret is set, so the transport feed refuses every call.",
+      "fix": "Create one under Transport feed (only needed if you use the feed)."
+    },
+    {
+      "name": "Feed tickets",
+      "status": "warn",
+      "detail": "No project is chosen for feed tickets; feed calls without issueKey are refused.",
+      "fix": "Choose a project under Transport feed."
+    },
+    {
+      "name": "Confluence",
+      "status": "warn",
+      "detail": "Confluence answers (1 space(s)), but no report space is chosen.",
+      "fix": "Choose a space under Reports."
+    },
+    {
+      "name": "Approver",
+      "status": "warn",
+      "detail": "No procedure page is linked and no default approver is set, so anyone who can edit a ticket may sign off.",
+      "fix": "Link a procedure page or choose a default approver."
+    },
+    {
+      "name": "Teamwork Graph",
+      "status": "warn",
+      "detail": "No graph read has happened yet. Reads run when a ticket panel is opened.",
+      "fix": null
+    },
+    {
+      "name": "Storage",
+      "status": "ok",
+      "detail": "Cold Tab can write, read and delete in Forge storage.",
+      "fix": null
+    },
+    {
+      "name": "Schema version",
+      "status": "ok",
+      "detail": "Stored data is at schema 2, the version this code expects. Engine 1.1.0.",
+      "fix": null
+    },
+    {
+      "name": "Batches",
+      "status": "ok",
+      "detail": "6 batch(es), each with a profile.",
+      "fix": null
+    }
+  ]
+}

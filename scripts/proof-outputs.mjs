@@ -1,0 +1,43 @@
+// Runs the new features on the bundled sample data in memory and writes what they return to docs/proof/output.
+import { writeFile } from 'node:fs/promises';
+import { hubView, loadSamples, splitBatch } from '../src/core/admin.js';
+import { healthCheck, migrate } from '../src/core/health.js';
+import { contextLozenge, labelsFor, panelView, recordOutcome, signOff } from '../src/core/intake.js';
+import { assessExcursion, explainVerdict, preShipClearance } from '../src/core/tools.js';
+import { JQL_LINKS } from '../src/core/admin.js';
+import { setup } from '../test/support.mjs';
+
+const out = new URL('../docs/proof/output/', import.meta.url);
+const save = (name, value) => writeFile(new URL(name, out), `${typeof value === 'string' ? value : JSON.stringify(value, null, 2)}\n`);
+
+const io = await setup();
+await migrate(io);
+const { issueKeys: [release, hold, reject] } = await loadSamples(io, 'CCD');
+const issue = (key) => io.jira.getIssue(key);
+
+const holdView = await panelView(io, await issue(hold));
+await save('01-judged-alone-and-quality.json', { ticket: hold, verdict: holdView.latest.verdict, judgedAlone: holdView.latest.alone, dataQuality: holdView.latest.quality });
+await save('02-explain-verdict.json', await explainVerdict(io, { issueKey: hold }));
+const clearance = await preShipClearance(io, { batchId: 'SAMPLE-LOT-B', destination: 'Regional clinic' });
+await save('03-pre-ship-clearance.json', clearance);
+await save('03-pre-ship-clearance-note.txt', clearance.draftNote);
+await save('04-lozenges.json', {
+  [release]: await contextLozenge(io, await issue(release)),
+  [hold]: await contextLozenge(io, await issue(hold)),
+  [reject]: await contextLozenge(io, await issue(reject)),
+});
+
+await signOff(io, await issue(hold), 'acc-qp', { decision: 'released', reason: 'Stability data covers the extra warm time.' });
+await recordOutcome(io, await issue(hold), 'acc-qp', { outcome: 'used', note: 'Administered at the regional clinic.' });
+await save('05-outcome-property-and-labels.json', {
+  ticket: hold, entityProperty: io.log.properties[hold], labels: io.log.labels[hold],
+  lastComment: io.log.comments.at(-1).text,
+});
+await save('06-split.json', await splitBatch(io, { batchId: 'SAMPLE-LOT-A', children: ['SAMPLE-LOT-A1', 'SAMPLE-LOT-A2'] }));
+const hub = await hubView(io);
+await save('07-impact.json', hub.impact);
+await save('08-onboarding-and-jql.json', { onboarding: hub.onboarding, jql: JQL_LINKS });
+await save('09-health-check.json', await healthCheck(io));
+await save('10-assess-excursion-tool.json', await assessExcursion(io, { issueKey: hold }));
+await save('11-labels-example.json', labelsFor({ signoff: { override: true }, outcome: null }, { verdict: { outcome: 'reject' }, quality: { status: 'review' } }));
+console.log('Wrote proof outputs to docs/proof/output');

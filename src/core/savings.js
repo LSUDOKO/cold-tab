@@ -29,8 +29,27 @@ export async function noteRelease(io, ticket, entry) {
   return saved;
 }
 
-/** A batch rejected later was not saved after all. */
+/** A batch rejected later, or scrapped after release, was not saved after all. */
 export const noteReject = (io, batchId) => io.kv.delete(keys.saved(batchId));
+
+/** The batch was used after its release, so the saving is confirmed rather than expected. */
+export async function confirmSaved(io, batchId, ticketKey) {
+  const saved = await io.kv.get(keys.saved(batchId));
+  if (!saved || saved.ticketKey !== ticketKey) return null;
+  const confirmed = { ...saved, confirmed: true, confirmedAt: io.now() };
+  await io.kv.set(keys.saved(batchId), confirmed);
+  return confirmed;
+}
+
+export async function clearSavedConfirmation(io, batchId, ticketKey) {
+  const key = keys.saved(batchId);
+  const saved = await io.kv.get(key);
+  if (!saved?.confirmed || saved.ticketKey !== ticketKey) return;
+  const expected = { ...saved };
+  delete expected.confirmed;
+  delete expected.confirmedAt;
+  await io.kv.set(key, expected);
+}
 
 /** The saved-loss figure. */
 export async function savedLoss(io) {
@@ -38,6 +57,7 @@ export async function savedLoss(io) {
   const items = (await listValues(io.kv, 'saved:')).sort((a, b) => a.at - b.at);
   return {
     batches: items.length,
+    confirmed: items.filter((i) => i.confirmed).length,
     value: items.reduce((sum, i) => sum + (i.value ?? 0), 0),
     withoutValue: items.filter((i) => i.value == null).length,
     currency: settings.currency ?? '',

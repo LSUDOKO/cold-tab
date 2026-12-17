@@ -113,12 +113,31 @@ export const io = {
         return false;
       }
     },
+    async canEdit(key) {
+      try {
+        const response = await asUser().requestJira(route`/rest/api/3/mypermissions?issueKey=${key}&permissions=EDIT_ISSUES`, { headers: { Accept: 'application/json' } });
+        return response.ok && (await response.json()).permissions?.EDIT_ISSUES?.havePermission === true;
+      } catch {
+        return false;
+      }
+    },
+    async isAdmin() {
+      try {
+        const response = await asUser().requestJira(route`/rest/api/3/mypermissions?permissions=ADMINISTER`, { headers: { Accept: 'application/json' } });
+        return response.ok && (await response.json()).permissions?.ADMINISTER?.havePermission === true;
+      } catch {
+        return false;
+      }
+    },
     async download(attachmentId) {
       // redirect=false makes Jira return the bytes directly instead of a redirect to the media service.
       const response = await jira(route`/rest/api/3/attachment/content/${attachmentId}?redirect=false`, { headers: { Accept: '*/*' } });
       return Buffer.from(await response.arrayBuffer());
     },
     setProperty: (key, value) => send(route`/rest/api/3/issue/${key}/properties/${PROPERTY_KEY}`, 'PUT', value),
+    /** Adds and removes labels in one edit, without touching the ticket's other labels. */
+    setLabels: (key, { add = [], remove = [] }) =>
+      send(route`/rest/api/3/issue/${key}?notifyUsers=false`, 'PUT', { update: { labels: [...add.map((l) => ({ add: l })), ...remove.map((l) => ({ remove: l }))] } }),
     /** A note for the team. Customers of a service project do not see it. */
     comment: (key, text, link) => send(route`/rest/api/3/issue/${key}/comment`, 'POST', { body: adf(text, link), properties: INTERNAL }),
     /** An answer the customer of a service project sees. */

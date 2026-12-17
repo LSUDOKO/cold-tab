@@ -57,18 +57,41 @@ To check it live: link a sample profile to a page you own, open a new ticket for
 
 ### Rovo agent, skill and MCP tools
 
-The app adds an agent called **Excursion Analyst** to Rovo chat, a skill other agents can use, and four read-only tools:
+The app adds an agent called **Excursion Analyst** to Rovo chat, two skills other agents can use, and six read-only tools:
 
 | Tool | What it returns |
 | --- | --- |
 | `assess-excursion` | The stored assessment of one deviation ticket. The caller must be allowed to see the ticket. |
 | `get-lot-budget` | The warm-time tab of one batch and every file counted on it. |
 | `lane-risk` | Incidents per route, counted from recorded trips. A record, not a forecast. |
-| `pre-ship-check` | Whether a batch can ship on a route: safe, risky, do not ship this way, or not enough history. |
+| `pre-ship-check` | Historical route/budget check recommendation: safe, risky, do not ship this way, or not enough history; never release authorization. |
+| `explain-verdict` | Nine ordered rules, first match and whether they reproduce the stored recommendation. |
+| `pre-ship-clearance` | Plain-text unsigned draft with the tab, historical route cost and sample notices. |
 
 The tools read stored results. No language model takes part in a verdict, and no tool can change one.
 
 To use the tools from another AI client, a site admin first turns them on in Atlassian Administration under Apps, Sites, your site, Connected apps, Cold Tab. The client then connects to `https://mcp.atlassian.com/forge/<app id>`, where the app id is the last part of `app.id` in `manifest.yml`.
+
+The outside-client procedure and its pending status are in [mcp-outside-test.md](mcp-outside-test.md). Eight agent acceptance prompts are in [agent-tests.md](agent-tests.md); direct core tests do not establish the agent's actual tool choices.
+
+## Decision-insight update (18 December 2026)
+
+Package 0.2.0 was deployed as Forge development **4.5.0**; lint, packaging and manifest validation succeeded and the Jira/Confluence installation is up to date. Later draft-wording, split-validation, server-side permission and saved-confirmation corrections remain local pending a new deployment. The working tree passes **93 tests**, including 15 decision-insight tests; engine version is 1.1.0 and schema is 2.
+
+Added incident-alone comparison, data-quality checks, Impact, inherited batch split, outcome follow-up, explanation/draft tools and second skill, graph provenance/log, health/onboarding, issue-context lozenge, labels and expanded JQL. [Feature catalogue](features.md), [admin guide](admin-guide.md) and [user guide](user-guide.md) explain the details.
+
+| New acceptance check | Status |
+| --- | --- |
+| Core feature outputs and negative cases | Automated pass; [real sample outputs](proof/output/) |
+| Schema migration/idempotence, health and permission-denial cases | Automated pass |
+| Mermaid architecture/sequence/verdict/data model | Rendered locally to SVG/PNG and visually checked |
+| New panel/Impact/Split/follow-up/health/sidebar interactions | Browser verification pending |
+| New JQL aliases/labels on the real site | Pending; adapter outputs and manifest tested |
+| New Rovo flows and external MCP session | Live pending; direct functions tested |
+| Fresh-site upgrade, accepted live feed and workflow enforcement | Pending |
+| Keyboard/screen-reader and large-site/concurrency qualification | Pending |
+
+New live screenshots could not be captured in this session. The terminal browser requires an unsupported terminal protocol; copying a signed-in browser profile was blocked and was not pursued. Existing proof images remain labelled as earlier versions.
 
 ## Commands
 
@@ -78,6 +101,7 @@ To use the tools from another AI client, a site admin first turns them on in Atl
 | `npm run validate` | Checks `manifest.yml` with Forge's own validator. Needs no login |
 | `npm run check` | Both of the above |
 | `npm run lint` | `forge lint`. Needs a login |
+| `npm run proof` | Regenerates sample-core JSON/text evidence; no live APIs or credentials |
 
 ## Checked on a live site
 

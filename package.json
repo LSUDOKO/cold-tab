@@ -1,9 +1,9 @@
 {
   "name": "cold-tab",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "A release desk for temperature-sensitive medicine, built inside Jira on Atlassian Forge.",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "engines": {
     "node": ">=22.12"
   },
@@ -11,6 +11,7 @@
     "test": "node --test \"test/*.test.mjs\"",
     "validate": "node scripts/validate-manifest.cjs",
     "check": "npm test && npm run validate",
+    "proof": "node scripts/proof-outputs.mjs",
     "lint": "forge lint",
     "deploy": "forge deploy"
   },

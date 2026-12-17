@@ -1,0 +1,13 @@
+{
+  "add": [
+    "coldtab-reject",
+    "coldtab-data-quality",
+    "coldtab-override"
+  ],
+  "remove": [
+    "coldtab-release",
+    "coldtab-hold",
+    "coldtab-used",
+    "coldtab-scrapped"
+  ]
+}

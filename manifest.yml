@@ -7,6 +7,22 @@ modules:
       render: native
       title: Cold Tab
       icon: resource:assets;icon.svg
+  jira:issueContext:
+    - key: coldtab-context
+      resource: main
+      resolver:
+        function: panel-resolver
+      render: native
+      title: Cold Tab
+      label: Cold Tab
+      icon: resource:assets;icon.svg
+      status:
+        type: lozenge
+        value:
+          label: Cold Tab
+          type: default
+      dynamicProperties:
+        function: context-status
   jira:globalPage:
     - key: coldtab-hub
       resource: main
@@ -51,6 +67,27 @@ modules:
         - path: balanceMinutes
           type: number
           searchAlias: coldTabMinutesLeft
+        - path: decision
+          type: string
+          searchAlias: coldTabDecision
+        - path: rule
+          type: string
+          searchAlias: coldTabRule
+        - path: quality
+          type: string
+          searchAlias: coldTabQuality
+        - path: outcome
+          type: string
+          searchAlias: coldTabOutcome
+        - path: parent
+          type: string
+          searchAlias: coldTabParent
+        - path: override
+          type: string
+          searchAlias: coldTabOverride
+        - path: decisionMinutes
+          type: number
+          searchAlias: coldTabDecisionMinutes
   trigger:
     - key: coldtab-attachment-added
       function: on-issue-updated
@@ -93,6 +130,16 @@ modules:
             contentType: application/json
             body: '{"error":"not-configured","detail":"Choose a project for feed tickets in
               Cold Tab settings, or send issueKey."}'
+          - key: too-large
+            statusCode: 413
+            contentType: application/json
+            body: '{"error":"too-large","detail":"The body is over 512 KB. Send the trip in
+              shorter parts."}'
+          - key: rate-limited
+            statusCode: 429
+            contentType: application/json
+            body: '{"error":"rate-limited","detail":"More than 60 calls in a minute. Wait
+              and try again."}'
           - key: error
             statusCode: 500
             contentType: application/json
@@ -167,6 +214,42 @@ modules:
           type: string
           required: false
           description: "Part of the origin name. Needed only when more than one route goes to the destination"
+    - key: explain-verdict
+      name: Explain verdict
+      function: tool-explain-verdict
+      actionVerb: GET
+      description: >
+        Why one deviation ticket got its recommendation: the nine verdict rules in order, what each checked and
+        which matched first, plus each incident judged alone and the file's data-quality checks. Read-only.
+      inputs:
+        issueKey:
+          title: Ticket key
+          type: string
+          required: true
+          description: "The key of the deviation ticket, for example COLD-2"
+    - key: pre-ship-clearance
+      name: Draft pre-ship clearance
+      function: tool-pre-ship-clearance
+      actionVerb: GET
+      description: >
+        Draft a pre-ship clearance note for a person to sign: warm time left on the batch, the route's usual
+        cost, the pre-ship check and its reason, and a blank signature line. Records nothing. Read-only.
+      inputs:
+        batchId:
+          title: Batch id
+          type: string
+          required: true
+          description: "The batch or lot id, for example SAMPLE-LOT-B"
+        destination:
+          title: Destination
+          type: string
+          required: true
+          description: "Part of the destination name, for example clinic"
+        origin:
+          title: Origin
+          type: string
+          required: false
+          description: "Part of the origin name. Needed only when more than one route goes to the destination"
   rovo:agent:
     - key: excursion-analyst
       name: Excursion Analyst
@@ -178,13 +261,18 @@ modules:
         - How much warm time is left on batch SAMPLE-LOT-B?
         - Which routes have had repeat incidents?
         - Can SAMPLE-LOT-B ship to the Regional clinic?
+        - Why did COLD-2 get a hold?
+        - Draft a pre-ship clearance for SAMPLE-LOT-B to the Regional clinic
       actions:
         - assess-excursion
         - get-lot-budget
         - lane-risk
         - pre-ship-check
+        - explain-verdict
+        - pre-ship-clearance
       skills:
         - assess-cold-chain-excursion
+        - pre-ship-clearance-skill
   rovo:skill:
     - key: assess-cold-chain-excursion
       source:
@@ -195,6 +283,16 @@ modules:
           - get-lot-budget
           - lane-risk
           - pre-ship-check
+          - explain-verdict
+    - key: pre-ship-clearance-skill
+      source:
+        dir: skills/pre-ship-clearance
+      dependencies:
+        tools:
+          - pre-ship-check
+          - get-lot-budget
+          - lane-risk
+          - pre-ship-clearance
   rovo:mcp:
     - key: coldtab-mcp
       name: Cold Tab
@@ -203,6 +301,8 @@ modules:
         - get-lot-budget
         - lane-risk
         - pre-ship-check
+        - explain-verdict
+        - pre-ship-clearance
   function:
     - key: panel-resolver
       handler: index.panel
@@ -214,6 +314,12 @@ modules:
       handler: index.laneRiskTool
     - key: tool-pre-ship
       handler: index.preShipTool
+    - key: tool-explain-verdict
+      handler: index.explainVerdictTool
+    - key: tool-pre-ship-clearance
+      handler: index.preShipClearanceTool
+    - key: context-status
+      handler: index.contextStatus
     - key: hub-resolver
       handler: index.hub
     - key: admin-resolver

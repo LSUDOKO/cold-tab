@@ -9,7 +9,7 @@ export function fakeIo() {
   const secrets = new Map();
   const issues = new Map();
   const files = new Map();
-  const log = { comments: [], replies: [], properties: {}, transitions: [], pages: [], links: [], assignments: [], graph: [] };
+  const log = { comments: [], replies: [], properties: {}, labels: {}, transitions: [], pages: [], links: [], assignments: [], graph: [] };
   // The Teamwork Graph as tests see it: page id to owners, issue id to goals. `graphDown` makes every call fail.
   const graph = { owners: new Map(), goals: new Map(), teams: new Map(), members: new Map() };
   let clock = Date.UTC(2026, 11, 10);
@@ -32,8 +32,16 @@ export function fakeIo() {
         return clone(issues.get(key));
       },
       visibleToUser: async (key) => issues.has(key) && !io.hidden?.includes(key),
+      canEdit: async (key) => issues.has(key) && !io.hidden?.includes(key) && !io.readOnly?.includes(key),
+      isAdmin: async () => io.admin !== false,
       download: async (id) => files.get(id),
       setProperty: async (key, value) => void (log.properties[key] = clone(value)),
+      setLabels: async (key, { add = [], remove = [] }) => {
+        const now = new Set(log.labels[key] ?? []);
+        add.forEach((l) => now.add(l));
+        remove.forEach((l) => now.delete(l));
+        log.labels[key] = [...now].sort();
+      },
       comment: async (key, text, link) => void log.comments.push({ key, text, link }),
       reply: async (key, text) => void log.replies.push({ key, text }),
       link: async (key, url, title) => void log.links.push({ key, url, title }),

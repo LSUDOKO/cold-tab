@@ -1,0 +1,28 @@
+{
+  "parent": "SAMPLE-LOT-A",
+  "inheritedMinutes": 20,
+  "children": [
+    {
+      "id": "SAMPLE-LOT-A1",
+      "productProfileId": "sample-vaccine",
+      "profileVersion": 1,
+      "budgetMinutes": 720,
+      "priorMinutes": 20,
+      "priorNote": "Inherited from parent batch SAMPLE-LOT-A when it was split (1 file on its tab).",
+      "value": null,
+      "parentId": "SAMPLE-LOT-A",
+      "createdAt": 1796860839000
+    },
+    {
+      "id": "SAMPLE-LOT-A2",
+      "productProfileId": "sample-vaccine",
+      "profileVersion": 1,
+      "budgetMinutes": 720,
+      "priorMinutes": 20,
+      "priorNote": "Inherited from parent batch SAMPLE-LOT-A when it was split (1 file on its tab).",
+      "value": null,
+      "parentId": "SAMPLE-LOT-A",
+      "createdAt": 1796860839000
+    }
+  ]
+}

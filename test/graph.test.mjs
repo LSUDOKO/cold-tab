@@ -163,7 +163,7 @@ test('goals: the panel shows goals linked to the ticket, and a failure never hid
   const io = await setup();
   const a = await ticketWithFile(io, '2026-12-05');
   io.graphData.goals.set(a.id, [{ id: 'ari:goal/1', key: 'WASTE-1', name: 'Cut cold-chain waste by 20%', url: 'https://home.invalid/goal/1' }]);
-  assert.deepEqual(await goalsFor(io, a, CLOUD), { goals: [{ id: 'ari:goal/1', key: 'WASTE-1', name: 'Cut cold-chain waste by 20%', url: 'https://home.invalid/goal/1' }], note: null });
+  assert.deepEqual(await goalsFor(io, a, CLOUD), { goals: [{ id: 'ari:goal/1', key: 'WASTE-1', name: 'Cut cold-chain waste by 20%', url: 'https://home.invalid/goal/1' }], note: null, source: 'Teamwork Graph: jiraWorkItemGoals' });
   assert.deepEqual(io.log.graph.at(-1), { query: 'workItemGoals', cloudId: 'cloud-1', id: a.id });
   io.graphDown = true;
   assert.deepEqual(await goalsFor(io, a, CLOUD), { goals: null, note: 'Linked goals could not be read from the Teamwork Graph.' });

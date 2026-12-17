@@ -1,13 +1,18 @@
 // Intake and ticket logic: turns a logger file into a tab entry and keeps the ticket in step.
-import { assess, classifyExcursions, EngineError, fmtMinutes, normalizeReadings, parseLoggerCsv, parseTime, SHAPES, splitByLegs } from '../engine/index.js';
+import { assess, checkQuality, classifyExcursions, EngineError, fmtMinutes, judgeAlone, normalizeReadings, parseLoggerCsv, parseTime, SHAPES, splitByLegs } from '../engine/index.js';
 import { answerCustomer, batchForRequest, decisionAnswer, firstAnswer, unreadableAnswer } from './portal.js';
 import { claimPackHtml, ensureReport, recalculate } from './report.js';
 import { checkRouteSafely, correctiveFor, routeName, tabOf } from './routes.js';
-import { noteReject, noteRelease } from './savings.js';
+import { clearSavedConfirmation, confirmSaved, noteReject, noteRelease } from './savings.js';
 import { similarIncidents } from './similar.js';
 import { entriesOf, keys, listValues, NOTICE, packReadings, requireId, unpackReadings, UserError } from './store.js';
 
 export { NOTICE, tabOf };
+
+export async function requireTicketEdit(io, issue) {
+  if (!(await io.jira.canEdit(issue.key))) throw new UserError('You must have permission to edit this ticket.');
+  return issue;
+}
 
 export const MAX_FILE_BYTES = 1024 * 1024;
 // ponytail: one stored value per logger file (240 KiB limit). Split by day when real files exceed this.
@@ -29,6 +34,12 @@ const stateOf = (ticket, latest) => {
   return ticket.signoff ? ticket.signoff.decision : 'under-assessment';
 };
 
+/** The single-incident comparison and the data-quality checks. Both qualify the verdict and never change it. */
+export const insightOf = (assessment, readings, { profile, appliedAt, rawCount, legCount }) => ({
+  alone: judgeAlone({ profile, excursions: assessment.excursions, tabOutcome: assessment.verdict.outcome }),
+  quality: checkQuality({ readings, rawCount, appliedAt, gaps: assessment.gaps, excursions: assessment.excursions, custody: assessment.custody, legCount }),
+});
+
 /**
  * Assesses one file for a linked ticket and stores the entry. Safe to call twice for the same file:
  * an entry is keyed by batch and file fingerprint, so a repeat changes nothing.
@@ -40,6 +51,7 @@ export async function assessFile(io, { issue, ticket, source, filename, attachme
   const batch = await io.kv.get(keys.batch(ticket.batchId));
   const profile = batch && (await io.kv.get(keys.profile(batch.productProfileId)));
   if (!batch || !profile) throw new UserError(`Batch ${ticket.batchId} or its product profile no longer exists.`);
+  if (batch.splitAt) throw new EngineError('split', `Batch ${batch.id} was split into ${batch.children.join(', ')}. Link this ticket to the sub-lot the file belongs to.`);
 
   const parsed = bytes ? parseLoggerCsv(bytes) : { fileHash, readings: normalizeReadings(readings) };
   if (parsed.readings.length > MAX_READINGS) {
@@ -58,12 +70,14 @@ export async function assessFile(io, { issue, ticket, source, filename, attachme
   if (result.duplicate) return { duplicate: true, entry: await io.kv.get(entryKey) };
 
   const { duplicate, ...assessment } = result;
+  const appliedAt = io.now();
   const entry = {
     ...assessment,
     // A suggestion for a person to confirm. Kept beside the engine result; it never changes the tab or the verdict.
     shapes: classifyExcursions(parsed.readings, assessment.excursions, profile.highC),
+    ...insightOf(assessment, parsed.readings, { profile, appliedAt, rawCount: parsed.rawCount ?? (readings?.length ?? null), legCount: shipment?.legs?.length ?? 0 }),
     batchId: batch.id, issueId: issue.id, ticketKey: issue.key, shipmentId: ticket.shipmentId,
-    source, filename, attachmentId, appliedAt: io.now(), profile, observed: observed ?? null,
+    source, filename, attachmentId, appliedAt, profile, observed: observed ?? null,
   };
   await io.kv.set(keys.readings(batch.id, entry.fileHash), packReadings(parsed.readings));
   await io.kv.set(entryKey, entry);
@@ -72,20 +86,62 @@ export async function assessFile(io, { issue, ticket, source, filename, attachme
 
 export const latestFor = (entries, issueId) => entries.filter((e) => e.issueId === issueId).at(-1) ?? null;
 
+const LABELS = ['coldtab-release', 'coldtab-hold', 'coldtab-reject', 'coldtab-data-quality', 'coldtab-override', 'coldtab-used', 'coldtab-scrapped'];
+
+/** The Jira labels a ticket should carry, so filters and boards work without the app. */
+export function labelsFor(ticket, latest) {
+  const want = [];
+  if (latest) want.push(`coldtab-${latest.verdict.outcome}`);
+  if (latest?.quality && latest.quality.status !== 'clean') want.push('coldtab-data-quality');
+  if (ticket.signoff?.override) want.push('coldtab-override');
+  if (ticket.outcome) want.push(`coldtab-${ticket.outcome.outcome}`);
+  return { add: want, remove: LABELS.filter((l) => !want.includes(l)) };
+}
+
+const ADVISED = { release: 'success', hold: 'moved', reject: 'removed' };
+const DECIDED = { released: ['Released', 'success'], held: ['Held', 'moved'], rejected: ['Rejected', 'removed'] };
+
+/** The label and colour of the issue-context lozenge, from stored results only. */
+export async function contextLozenge(io, issue) {
+  if (!issue?.id) return { label: 'Cold Tab', type: 'default' };
+  const ticket = await getTicket(io, { id: String(issue.id), key: issue.key });
+  if (!ticket.batchId) return { label: 'Not linked', type: 'default' };
+  if (ticket.signoff) {
+    const [label, type] = DECIDED[ticket.signoff.decision] ?? ['Decided', 'default'];
+    return { label, type };
+  }
+  const latest = latestFor(await entriesOf(io.kv, ticket.batchId), String(issue.id));
+  if (!latest) return { label: 'No file yet', type: 'new' };
+  const { outcome } = latest.verdict;
+  return { label: `${outcome[0].toUpperCase()}${outcome.slice(1)} advised`, type: ADVISED[outcome] };
+}
+
+/** Minutes from the file's assessment to the person's decision; null until a person signs off. */
+export const decisionMinutes = (ticket, latest) =>
+  ticket.signoff && !ticket.signoff.auto && latest ? Math.max(0, Math.round((ticket.signoff.at - latest.appliedAt) / 60000)) : null;
+
 async function publish(io, ticket, latest) {
-  const property = { batch: ticket.batchId, state: stateOf(ticket, latest), decision: ticket.signoff?.decision ?? null, approver: ticket.signoff?.by ?? null };
+  const batch = ticket.batchId ? await io.kv.get(keys.batch(ticket.batchId)) : null;
+  const property = {
+    batch: ticket.batchId, state: stateOf(ticket, latest), decision: ticket.signoff?.decision ?? null, approver: ticket.signoff?.by ?? null,
+    override: ticket.signoff?.override ? 'yes' : 'no', outcome: ticket.outcome?.outcome ?? null, parent: batch?.parentId ?? null,
+  };
   if (latest) {
     Object.assign(property, {
       verdict: latest.verdict.outcome, rule: latest.verdict.rule,
       balanceMinutes: latest.tab.balanceMinutes, usedMinutes: latest.tab.usedMinutes, budgetMinutes: latest.tab.budgetMinutes,
+      quality: latest.quality?.status ?? null, passedAlone: latest.alone?.allPassedAlone ?? null, decisionMinutes: decisionMinutes(ticket, latest),
     });
   }
   await io.jira.setProperty(ticket.issueKey, property);
+  await io.jira.setLabels(ticket.issueKey, labelsFor(ticket, latest)).catch((error) => console.warn(`Cold Tab: labels not set on ${ticket.issueKey}: ${error.message}`));
 }
 
 const verdictComment = (entry) =>
   `Cold Tab assessed ${entry.filename}: ${entry.verdict.outcome.toUpperCase()} (${entry.verdict.ruleName}). ${entry.verdict.reason} ` +
   `This file added ${fmtMinutes(entry.tab.addedMinutes)} of warm time to batch ${entry.batchId}, which now has ${fmtMinutes(entry.tab.balanceMinutes)} left of ${fmtMinutes(entry.tab.budgetMinutes)}. ` +
+  `${entry.alone?.tabStricter ? `${entry.alone.summary} ` : ''}` +
+  `${entry.quality && entry.quality.status !== 'clean' ? `Data quality: ${entry.quality.checks.filter((c) => c.severity !== 'info').map((c) => c.message).join(' ')} ` : ''}` +
   `${entry.profile?.source?.kind === 'real' ? '' : 'The product limits are sample data, not real product limits. '}${NOTICE}`;
 
 /** Records a new entry on its ticket: clears any earlier sign-off, auto-closes trivial releases, tells Jira. */
@@ -93,6 +149,8 @@ async function record(io, ticket, entry) {
   ticket.signoff = entry.verdict.autoClose
     ? { decision: 'released', auto: true, by: null, at: io.now(), override: false, reason: `Released by rule: ${entry.verdict.reason}` }
     : null;
+  ticket.outcome = null;
+  await clearSavedConfirmation(io, ticket.batchId, ticket.issueKey);
   ticket.log.push({ at: io.now(), type: 'assessed', fileHash: entry.fileHash, outcome: entry.verdict.outcome, rule: entry.verdict.rule });
   await saveTicket(io, ticket);
   await publish(io, ticket, entry);
@@ -185,6 +243,7 @@ export async function linkTicket(io, issue, { batchId, shipmentId }) {
   const ticket = await getTicket(io, issue);
   const batch = await io.kv.get(keys.batch(requireId(batchId, 'The batch id')));
   if (!batch) throw new UserError(`Batch ${batchId} does not exist. Create it on the Cold Tab page first.`);
+  if (batch.splitAt) throw new UserError(`Batch ${batch.id} was split into ${batch.children.join(', ')}. Choose one of the sub-lots.`);
   if (ticket.batchId && ticket.batchId !== batch.id && Object.keys(ticket.seen).length > 0) {
     throw new UserError(`This ticket already has files assessed for batch ${ticket.batchId}. Open a new ticket for another batch.`);
   }
@@ -259,6 +318,7 @@ const TRANSITION = { released: /releas/i, rejected: /reject/i };
 /** A named person records the decision with a reason. Nothing is released by a hold without this. */
 export async function signOff(io, issue, accountId, { decision, reason }) {
   if (!accountId) throw new UserError('You must be signed in to sign off.');
+  await requireTicketEdit(io, issue);
   if (!TRANSITION[decision]) throw new UserError('Choose a decision: release or reject.');
   const text = String(reason ?? '').trim();
   if (text.length < MIN_REASON) throw new UserError(`Give a reason of at least ${MIN_REASON} characters. It is kept with the decision.`);
@@ -275,6 +335,8 @@ export async function signOff(io, issue, accountId, { decision, reason }) {
   const override = (decision === 'released' && latest.verdict.outcome === 'reject') || (decision === 'rejected' && latest.verdict.outcome === 'release');
   ticket.signoff = { decision, reason: text.slice(0, 2000), by: accountId, at: io.now(), auto: false, override, verdict: latest.verdict.outcome, fileHash: latest.fileHash,
     approverSource: approver?.accountId ? (accountId === approver.accountId ? approver.source : 'default') : 'none' };
+  ticket.outcome = null;
+  await clearSavedConfirmation(io, ticket.batchId, ticket.issueKey);
   ticket.log.push({ type: 'signed', ...ticket.signoff });
   await saveTicket(io, ticket);
   await publish(io, ticket, latest);
@@ -284,6 +346,32 @@ export async function signOff(io, issue, accountId, { decision, reason }) {
   await ensureReport(io, ticket, latest);
   if (decision === 'released') await noteRelease(io, ticket, latest);
   else await noteReject(io, ticket.batchId);
+}
+
+const OUTCOMES = { used: 'Used', scrapped: 'Scrapped' };
+
+/**
+ * What happened to the goods after the decision. A released batch that was scrapped anyway is taken off the
+ * saved-loss figure; one that was used confirms it.
+ */
+export async function recordOutcome(io, issue, accountId, { outcome, note }) {
+  if (!accountId) throw new UserError('You must be signed in to record what happened to the batch.');
+  await requireTicketEdit(io, issue);
+  if (!OUTCOMES[outcome]) throw new UserError('Choose what happened: used or scrapped.');
+  const { ticket, latest } = await latestOf(io, issue);
+  if (!ticket.signoff) throw new UserError('Sign off the decision first, then record what happened to the batch.');
+  if (outcome === 'used' && ticket.signoff.decision !== 'released') throw new UserError('A rejected batch cannot be recorded as used.');
+  const text = String(note ?? '').trim().slice(0, 500);
+  ticket.outcome = { outcome, note: text, by: accountId, at: io.now(), fileHash: latest.fileHash };
+  ticket.log.push({ type: 'outcome', ...ticket.outcome });
+  await saveTicket(io, ticket);
+  await publish(io, ticket, latest);
+  if (ticket.signoff.decision === 'released') {
+    if (outcome === 'scrapped') await noteReject(io, ticket.batchId);
+    else await confirmSaved(io, ticket.batchId, issue.key);
+  }
+  await io.jira.comment(issue.key, `Cold Tab: batch ${ticket.batchId} was ${outcome} after the ${ticket.signoff.decision === 'released' ? 'release' : 'rejection'}.${text ? ` Note: ${text}` : ''}`);
+  return ticket.outcome;
 }
 
 const latestOf = async (io, issue) => {
@@ -357,7 +445,7 @@ function chartOf(readings, profile) {
 export async function panelView(io, issue) {
   const ticket = await getTicket(io, issue);
   if (!ticket.batchId) {
-    const batches = (await listValues(io.kv, 'batch:')).map((b) => ({ id: b.id, productProfileId: b.productProfileId }));
+    const batches = (await listValues(io.kv, 'batch:')).filter((b) => !b.splitAt).map((b) => ({ id: b.id, productProfileId: b.productProfileId }));
     return { linked: false, batches, shipments: (await listValues(io.kv, 'shipment:')).map((s) => s.id), notice: NOTICE };
   }
   const batch = await io.kv.get(keys.batch(ticket.batchId));
@@ -366,19 +454,24 @@ export async function panelView(io, issue) {
   const shipment = ticket.shipmentId ? await io.kv.get(keys.shipment(ticket.shipmentId)) : null;
   const packed = latest && (await io.kv.get(keys.readings(latest.batchId, latest.fileHash)));
   const profile = latest?.profile ?? (await io.kv.get(keys.profile(batch.productProfileId)));
-  // A file assessed before shapes existed gets its shapes the first time its ticket is opened.
-  if (latest && !latest.shapes && packed) {
-    latest.shapes = classifyExcursions(unpackReadings(packed), latest.excursions, latest.profile.highC);
+  // A file assessed before shapes, the single-incident comparison or the quality checks existed gets them the first time its ticket is opened.
+  if (latest && packed && (!latest.shapes || !latest.alone || !latest.quality)) {
+    const readings = unpackReadings(packed);
+    latest.shapes ??= classifyExcursions(readings, latest.excursions, latest.profile.highC);
+    if (!latest.alone || !latest.quality) {
+      Object.assign(latest, insightOf(latest, readings, { profile: latest.profile, appliedAt: latest.appliedAt, rawCount: null, legCount: shipment?.legs?.length ?? 0 }));
+    }
     await io.kv.set(keys.entry(latest.batchId, latest.fileHash), latest);
   }
   const corrective = await correctiveFor(io, shipment);
   const similar = latest ? similarIncidents(latest, await listValues(io.kv, 'entry:'), await listValues(io.kv, 'shipment:')) : null;
   return {
     linked: true, notice: NOTICE, state: stateOf(ticket, latest),
-    ticket: { issueKey: ticket.issueKey, batchId: ticket.batchId, shipmentId: ticket.shipmentId, signoff: ticket.signoff, errors: ticket.errors.slice(-5), approver: ticket.approver ?? null },
+    ticket: { issueKey: ticket.issueKey, batchId: ticket.batchId, shipmentId: ticket.shipmentId, signoff: ticket.signoff, errors: ticket.errors.slice(-5), approver: ticket.approver ?? null,
+      outcome: ticket.outcome ?? null, decisionMinutes: decisionMinutes(ticket, latest) },
     report: ticket.signoff && ticket.report?.decisionAt === ticket.signoff.at ? ticket.report : null,
     recalc: latest && ticket.recalc?.fileHash === latest.fileHash ? ticket.recalc : null,
-    batch: { id: batch.id, priorMinutes: batch.priorMinutes ?? 0, priorNote: batch.priorNote ?? '' },
+    batch: { id: batch.id, priorMinutes: batch.priorMinutes ?? 0, priorNote: batch.priorNote ?? '', parentId: batch.parentId ?? null, children: batch.children ?? [] },
     profile: { name: profile.name, lowC: profile.lowC, highC: profile.highC, version: profile.version, source: profile.source, allowance: profile.allowance ?? 'cumulative', notes: profile.notes ?? '' },
     tab: tabOf(batch, entries),
     history: entries.map((e) => ({
@@ -393,6 +486,7 @@ export async function panelView(io, issue) {
         return { direction, start, end, minutes, peakC, open: openStart || openEnd, shape, shapeLabel: shape && SHAPES[shape].label, cause: shape && SHAPES[shape].cause };
       }),
       engineVersion: latest.engineVersion, profileVersion: latest.profileVersion,
+      alone: latest.alone, quality: latest.quality,
     },
     legs: shipment?.legs ?? [],
     route: shipment?.origin && shipment?.destination ? { origin: shipment.origin, destination: shipment.destination, name: routeName(shipment) } : null,

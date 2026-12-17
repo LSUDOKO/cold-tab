@@ -76,14 +76,32 @@ async function ticketFor(io, payload, batchId, shipmentId) {
   return issue;
 }
 
+/** The largest body the feed reads, and how many calls a minute it answers. */
+export const FEED_LIMITS = { maxBodyBytes: 512 * 1024, perMinute: 60 };
+
+/**
+ * Counts this call against the current minute. Over the limit, the call is refused before any work.
+ * ponytail: a read then a write, so a burst can slip a few calls past the limit; enough to stop a runaway client.
+ */
+async function overRate(io) {
+  const minute = Math.floor(io.now() / 60000);
+  const key = keys.feedRate(minute);
+  const count = ((await io.kv.get(key)) ?? 0) + 1;
+  await io.kv.set(key, count);
+  if (count === 1) await io.kv.delete(keys.feedRate(minute - 1)).catch(() => {});
+  return count > FEED_LIMITS.perMinute;
+}
+
 /**
  * Handles one feed call and returns the key of a fixed response (the web trigger is static, so nothing
  * from storage can leave through it).
  * Body: { shipmentId, batchId, issueKey?, origin?, destination?, legs?, readings?: [{t, c}], epcis? }
  */
 export async function handleFeed(io, request) {
+  if (await overRate(io)) return 'rate-limited';
   if (!(await isAuthorized(io, request?.headers))) return 'unauthorized';
   if (request.method !== 'POST') return 'bad-request';
+  if (Buffer.byteLength(String(request.body ?? '')) > FEED_LIMITS.maxBodyBytes) return 'too-large';
   try {
     const payload = JSON.parse(request.body ?? '');
     const shipmentId = requireId(payload.shipmentId, 'shipmentId');
@@ -91,6 +109,7 @@ export async function handleFeed(io, request) {
     const batch = await io.kv.get(keys.batch(batchId));
     const profile = batch && (await io.kv.get(keys.profile(batch.productProfileId)));
     if (!profile) return 'unknown-batch';
+    if (batch.splitAt) return 'bad-request';
 
     const epcis = payload.epcis ? fromEpcis(payload.epcis) : { readings: [], observed: {}, legs: [] };
     const legs = Array.isArray(payload.legs) ? payload.legs : epcis.legs;

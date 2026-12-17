@@ -1,13 +1,14 @@
-// Forge entry points: three resolvers (one per screen), the attachment trigger and the feed web trigger.
+// Forge entry points: a resolver per screen, the issue-context status, the attachment trigger, the agent tools and the feed.
 import Resolver from '@forge/resolver';
-import { adminView, createBatch, hubView, loadSamples, rotateFeedSecret, saveFeedProject, savePortalProject, saveProfile, saveReportSpace, saveRouteMemory } from './core/admin.js';
+import { adminView, createBatch, hubView, loadSamples, requireAdmin, splitBatch, rotateFeedSecret, saveFeedProject, savePortalProject, saveProfile, saveReportSpace, saveRouteMemory } from './core/admin.js';
 import { handleFeed } from './core/feed.js';
 import { ensureApprover, goalsFor, linkProcedurePage, saveDefaultApprover, saveRouteTeam } from './core/graph.js';
-import { createClaimPack, linkTicket, panelView, processCreated, processIssue, publishReport, recalculateTicket, saveTicketLegs, signOff } from './core/intake.js';
+import { graphReads, healthCheck, migrate } from './core/health.js';
+import { contextLozenge, createClaimPack, linkTicket, panelView, processCreated, processIssue, publishReport, recalculateTicket, recordOutcome, requireTicketEdit, saveTicketLegs, signOff } from './core/intake.js';
 import { preShipCheck } from './core/routes.js';
 import { draftGoalUpdate, saveSavingsSettings } from './core/savings.js';
 import { UserError } from './core/store.js';
-import { assessExcursion, getLotBudget, laneRisk, preShip } from './core/tools.js';
+import { assessExcursion, explainVerdict, getLotBudget, laneRisk, preShip, preShipClearance } from './core/tools.js';
 import { EngineError } from './engine/index.js';
 import { io } from './forge-io.js';
 
@@ -24,10 +25,12 @@ const safely = (handler) => async (request) => {
 
 /** Each resolver only answers the screen it belongs to. The issue comes from Forge, never from the browser. */
 const only = (type, context) => {
-  if (context.extension?.type !== type) throw new UserError('This action is not available here.');
+  if (![].concat(type).includes(context.extension?.type)) throw new UserError('This action is not available here.');
 };
+/** The issue panel and the issue-context sidebar show the same ticket view. */
+const ISSUE_SCREENS = ['jira:issuePanel', 'jira:issueContext'];
 const issueOf = (context) => {
-  only('jira:issuePanel', context);
+  only(ISSUE_SCREENS, context);
   const { id, key } = context.extension.issue ?? {};
   if (!id || !key) throw new UserError('This panel must be opened on a work item.');
   return { id: String(id), key };
@@ -37,8 +40,12 @@ const issueOf = (context) => {
  * The panel's view. The Teamwork Graph can only be read as a user, so the approver and goal lookups happen
  * here, while someone has the ticket open, and never in the trigger. A failed lookup never hides the verdict.
  */
+const editableIssueOf = (context) => requireTicketEdit(io, issueOf(context));
+
 async function panelScreen(context) {
   const issue = issueOf(context);
+  if (!(await io.jira.visibleToUser(issue.key))) throw new UserError('This ticket does not exist or you are not allowed to see it.');
+  await migrate(io);
   const graph = { cloudId: context.cloudId };
   await ensureApprover(io, issue, graph).catch((error) => console.error('Cold Tab approver lookup failure:', error));
   const view = await panelView(io, issue);
@@ -54,43 +61,53 @@ async function panelScreen(context) {
 const panelResolver = new Resolver();
 panelResolver.define('view', safely(({ context }) => panelScreen(context)));
 panelResolver.define('link', safely(async ({ payload, context }) => {
-  await linkTicket(io, issueOf(context), payload);
+  await linkTicket(io, await editableIssueOf(context), payload);
   return panelScreen(context);
 }));
 panelResolver.define('saveLegs', safely(async ({ payload, context }) => {
-  await saveTicketLegs(io, issueOf(context), payload.legs, { origin: payload.origin, destination: payload.destination });
+  await saveTicketLegs(io, await editableIssueOf(context), payload.legs, { origin: payload.origin, destination: payload.destination });
   return panelScreen(context);
 }));
 panelResolver.define('claimPack', safely(async ({ context }) => {
-  await createClaimPack(io, issueOf(context));
+  await createClaimPack(io, await editableIssueOf(context));
   return panelScreen(context);
 }));
 panelResolver.define('signOff', safely(async ({ payload, context }) => {
-  // Look the approver up first, so a ticket whose file arrived since the panel opened is checked against the right person.
-  await ensureApprover(io, issueOf(context), { cloudId: context.cloudId });
-  await signOff(io, issueOf(context), context.accountId, payload);
+  const issue = await editableIssueOf(context);
+  await ensureApprover(io, issue, { cloudId: context.cloudId });
+  await signOff(io, issue, context.accountId, payload);
   return panelScreen(context);
 }));
 panelResolver.define('refresh', safely(async ({ context }) => {
-  await processIssue(io, issueOf(context).key, { retryClaimed: true });
+  const issue = await editableIssueOf(context);
+  await processIssue(io, issue.key, { retryClaimed: true });
   return panelScreen(context);
 }));
 panelResolver.define('recalculate', safely(async ({ context }) => {
-  await recalculateTicket(io, issueOf(context));
+  await recalculateTicket(io, await editableIssueOf(context));
+  return panelScreen(context);
+}));
+panelResolver.define('recordOutcome', safely(async ({ payload, context }) => {
+  await recordOutcome(io, await editableIssueOf(context), context.accountId, payload);
   return panelScreen(context);
 }));
 panelResolver.define('publishReport', safely(async ({ context }) => {
-  await publishReport(io, issueOf(context));
+  await publishReport(io, await editableIssueOf(context));
   return panelScreen(context);
 }));
 export const panel = panelResolver.getDefinitions();
 
 const hubResolver = new Resolver();
-hubResolver.define('view', safely(({ context }) => (only('jira:globalPage', context), hubView(io))));
+hubResolver.define('view', safely(async ({ context }) => (only('jira:globalPage', context), await migrate(io), hubView(io))));
 hubResolver.define('createBatch', safely(async ({ payload, context }) => {
   only('jira:globalPage', context);
   await createBatch(io, payload);
   return hubView(io);
+}));
+hubResolver.define('splitBatch', safely(async ({ payload, context }) => {
+  only('jira:globalPage', context);
+  const split = await splitBatch(io, payload);
+  return { ...(await hubView(io)), split };
 }));
 // Answers with the check alone; the screen keeps its view.
 hubResolver.define('preShip', safely(({ payload, context }) => (only('jira:globalPage', context), preShipCheck(io, { batchId: payload.batchId, routeKey: payload.routeKey }))));
@@ -98,10 +115,15 @@ export const hub = hubResolver.getDefinitions();
 
 // The admin page is shown to Jira admins only, and this resolver is referenced by that page alone.
 const adminResolver = new Resolver();
-const asAdmin = (handler) => safely((request) => (only('jira:adminPage', request.context), handler(request)));
+const asAdmin = (handler) => safely(async (request) => {
+  only('jira:adminPage', request.context);
+  await requireAdmin(io);
+  return handler(request);
+});
 /** Saves, then answers with the fresh settings view. The admin's own teams come from the graph, as the admin. */
 const adminSave = (save) => asAdmin(async ({ payload, context }) => (await save(payload, context), adminView(io, { accountId: context.accountId })));
-adminResolver.define('view', asAdmin(({ context }) => adminView(io, { accountId: context.accountId })));
+adminResolver.define('view', asAdmin(async ({ context }) => (await migrate(io), adminView(io, { accountId: context.accountId }))));
+adminResolver.define('health', asAdmin(async () => ({ health: await healthCheck(io), graph: await graphReads(io) })));
 adminResolver.define('saveProfile', adminSave((p) => saveProfile(io, p)));
 adminResolver.define('saveFeedProject', adminSave((p) => saveFeedProject(io, p.projectKey)));
 adminResolver.define('savePortalProject', adminSave((p) => savePortalProject(io, p.projectKey)));
@@ -114,6 +136,19 @@ adminResolver.define('saveSavings', adminSave((p) => saveSavingsSettings(io, p))
 adminResolver.define('rotateSecret', asAdmin(async () => ({ secret: await rotateFeedSecret(io) })));
 adminResolver.define('loadSamples', asAdmin(async ({ payload }) => ({ sample: await loadSamples(io, payload.projectKey) })));
 export const admin = adminResolver.getDefinitions();
+
+/**
+ * The status lozenge on the issue-context sidebar, read from stored results. The approver and goal lookups are
+ * left to the full view, so this stays one small read per ticket.
+ */
+export async function contextStatus(payload) {
+  try {
+    return { status: { type: 'lozenge', value: await contextLozenge(io, payload?.extension?.issue) } };
+  } catch (error) {
+    console.error('Cold Tab context status failure:', error);
+    return { status: { type: 'lozenge', value: { label: 'Cold Tab', type: 'default' } } };
+  }
+}
 
 /** Runs when a work item is created or changes. Only customer requests and attachment changes on linked tickets lead to any work. */
 export async function onIssueUpdated(event) {
@@ -136,6 +171,8 @@ export const assessExcursionTool = tool((p) => assessExcursion(io, { issueKey: p
 export const lotBudgetTool = tool((p) => getLotBudget(io, { batchId: p.batchId }));
 export const laneRiskTool = tool((p) => laneRisk(io, { origin: p.origin, destination: p.destination }));
 export const preShipTool = tool((p) => preShip(io, { batchId: p.batchId, origin: p.origin, destination: p.destination }));
+export const explainVerdictTool = tool((p) => explainVerdict(io, { issueKey: p.issueKey || p.context?.jira?.issueKey }));
+export const preShipClearanceTool = tool((p) => preShipClearance(io, { batchId: p.batchId, origin: p.origin, destination: p.destination }));
 
 /** The feed. Responses are fixed in the manifest, so no stored data can leave through this door. */
 export async function feed(request) {

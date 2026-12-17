@@ -75,7 +75,7 @@ const PreShip = ({ view, busy, act }) => {
     <Stack space="space.150">
       <Text>Before a batch leaves, compare what is left on its tab with what the route usually costs: the 75th percentile of warm time over the route's recent trips. A record of past trips, not a forecast.</Text>
       <Label labelFor="preship-batch">Batch</Label>
-      <Select inputId="preship-batch" placeholder="Choose a batch" options={view.batches.map((b) => ({ label: `${b.id} (${fmtMinutes(b.tab.balanceMinutes)} left)`, value: b.id }))} onChange={(o) => { setBatch(o?.value ?? null); setResult(null); }} />
+      <Select inputId="preship-batch" placeholder="Choose a batch" options={view.batches.filter((b) => !b.splitAt).map((b) => ({ label: `${b.id} (${b.tab.balanceMinutes < 0 ? `overdrawn by ${fmtMinutes(-b.tab.balanceMinutes)}` : `${fmtMinutes(b.tab.balanceMinutes)} left`})`, value: b.id }))} onChange={(o) => { setBatch(o?.value ?? null); setResult(null); }} />
       <Label labelFor="preship-route">Route</Label>
       <Select inputId="preship-route" placeholder="Choose a route" options={view.routes.map((r) => ({ label: r.route, value: r.key }))} onChange={(o) => { setRoute(o?.value ?? null); setResult(null); }} />
       <Inline>
@@ -92,6 +92,97 @@ const PreShip = ({ view, busy, act }) => {
   );
 };
 
+/** Every number is counted from stored files and tickets. */
+const Impact = ({ impact }) => (
+  <Stack space="space.200">
+    <Text>What Cold Tab changed on this site, counted from stored files and decisions. Nothing here is estimated.</Text>
+    <Stats
+      stats={[
+        { label: 'Files assessed', value: String(impact.files), hint: `${impact.byOutcome.release} release, ${impact.byOutcome.hold} hold, ${impact.byOutcome.reject} reject` },
+        { label: 'Caught by the tab', value: String(impact.caughtByTab), hint: 'Every incident passed alone; the tab said hold or reject', tone: impact.caughtByTab ? 'warn' : 'neutral' },
+        { label: 'Median time to decision', value: impact.medianDecisionMinutes == null ? 'None yet' : fmtMinutes(impact.medianDecisionMinutes), hint: `Over ${impact.decisions} signed decision${impact.decisions === 1 ? '' : 's'}`, tone: 'info' },
+        { label: 'Data quality flagged', value: String(impact.qualityFlagged), hint: 'Files to review or suspect', tone: impact.qualityFlagged ? 'warn' : 'good' },
+      ]}
+    />
+    <Stats
+      stats={[
+        { label: 'Signed by a person', value: String(impact.signed) },
+        { label: 'Closed by rule', value: String(impact.autoClosed) },
+        { label: 'Overrides', value: String(impact.overrides), hint: 'Decision differs from the recommendation', tone: impact.overrides ? 'warn' : 'neutral' },
+        { label: 'Waiting for sign-off', value: String(impact.open), tone: impact.open ? 'info' : 'neutral' },
+        { label: 'Outcomes recorded', value: `${impact.outcomes.used} used, ${impact.outcomes.scrapped} scrapped` },
+      ]}
+    />
+    <Heading size="small">Caught by the tab</Heading>
+    <Text size="small">Files where each incident would have passed on its own, as most sites judge today, but the batch's running tab said otherwise.</Text>
+    <DynamicTable
+      head={head('Ticket', 'Batch', 'Incidents in the file', 'Rule', 'Tab verdict')}
+      rows={impact.caught.map((c, i) => ({ key: `${c.ticketKey}:${c.batchId}:${i}`, cells: cells(<Link href={`/browse/${c.ticketKey}`}>{c.ticketKey}</Link>, c.batchId, String(c.incidents), c.rule, <Outcome outcome={c.outcome} />) }))}
+      emptyView={<Text>No file yet where judging incidents alone would have missed the problem.</Text>}
+    />
+  </Stack>
+);
+
+/** Saved Jira searches on the ticket property. They open in Jira's own issue search. */
+const Searches = ({ jql }) => (
+  <Stack space="space.100">
+    <Heading size="small">Jira searches</Heading>
+    <Text size="small">Cold Tab writes its results to each ticket as searchable fields and labels, so you can filter, build boards and dashboards with plain JQL.</Text>
+    <Inline space="space.200" shouldWrap>
+      {jql.map((q) => <Link key={q.label} href={q.href} openNewTab>{q.label}</Link>)}
+    </Inline>
+  </Stack>
+);
+
+const Onboarding = ({ onboarding }) => {
+  if (onboarding.done) return null;
+  const left = onboarding.steps.filter((s) => !s.done).length;
+  return (
+    <SectionMessage appearance="discovery" title={`Getting started: ${left} step${left === 1 ? '' : 's'} left`}>
+      {onboarding.steps.map((s) => (
+        <Inline key={s.key} space="space.100" alignBlock="center">
+          <Lozenge appearance={s.done ? 'success' : 'default'}>{s.done ? 'Done' : 'To do'}</Lozenge>
+          <Text>{s.label}{s.done ? '' : `: ${s.where}`}</Text>
+        </Inline>
+      ))}
+    </SectionMessage>
+  );
+};
+
+const Split = ({ view, busy, act }) => {
+  const [batch, setBatch] = useState(null);
+  const [children, setChildren] = useState('');
+  const [round, setRound] = useState(0);
+  const [done, setDone] = useState(null);
+  const open = view.batches.filter((b) => !b.splitAt);
+  const split = async () => {
+    const result = await act('splitBatch', { batchId: batch, children });
+    if (result?.split) {
+      setDone(result.split);
+      setChildren('');
+      setRound((n) => n + 1);
+    }
+  };
+  return (
+    <Stack space="space.100">
+      <Heading size="small">Split a batch</Heading>
+      <Text size="small">When a batch is divided, each sub-lot starts with the warm time the whole batch had already used, so no part can have more budget left than the whole.</Text>
+      <Label labelFor="split-batch">Batch to split</Label>
+      <Select inputId="split-batch" placeholder="Choose a batch" options={open.map((b) => ({ label: `${b.id} (${fmtMinutes(b.tab.usedMinutes)} used)`, value: b.id }))} onChange={(o) => setBatch(o?.value ?? null)} />
+      <Label labelFor="split-children">Sub-lot ids, separated by commas</Label>
+      <Textfield key={`children${round}`} id="split-children" placeholder="For example LOT-2291-A, LOT-2291-B" defaultValue={children} onChange={field(setChildren)} />
+      <Inline>
+        <LoadingButton isLoading={busy} isDisabled={!batch || children.split(',').filter((c) => c.trim()).length < 2} onClick={split}>Split</LoadingButton>
+      </Inline>
+      {done ? (
+        <SectionMessage appearance="success" title={`Batch ${done.parent} was split`}>
+          <Text>{done.children.map((c) => c.id).join(', ')} each start with {fmtMinutes(done.inheritedMinutes)} already used.</Text>
+        </SectionMessage>
+      ) : null}
+    </Stack>
+  );
+};
+
 const SavedLoss = ({ saved }) => (
   <Stack space="space.100">
     <Text>
@@ -102,6 +193,7 @@ const SavedLoss = ({ saved }) => (
       {saved.batches} batch{saved.batches === 1 ? '' : 'es'} kept{saved.value ? `, worth ${saved.value.toLocaleString('en')} ${saved.currency}`.trimEnd() : ''}
     </Heading>
     {saved.withoutValue ? <Text size="small">{saved.withoutValue} of them have no value recorded, so they add no money.</Text> : null}
+    {saved.batches ? <Text size="small">{saved.confirmed ?? 0} of them are confirmed used. A batch recorded as scrapped after release is taken off.</Text> : null}
     <DynamicTable
       head={head('Batch', 'Ticket', 'Longest excursion', 'Value', 'Goal')}
       rows={saved.items.map((s) => ({
@@ -144,6 +236,7 @@ export const Hub = () => {
     <Stack space="space.300">
       <Text>Every batch keeps one running tab of warm time. Each incident is subtracted from the same budget.</Text>
       <ErrorNote error={error} />
+      <Onboarding onboarding={view.onboarding} />
       <Stats stats={summary(view)} />
       <Tabs id="coldtab-hub">
         <TabList>
@@ -151,6 +244,7 @@ export const Hub = () => {
           <Tab>Incidents</Tab>
           <Tab>Routes</Tab>
           <Tab>Pre-ship check</Tab>
+          <Tab>Impact</Tab>
           <Tab>Saved loss</Tab>
           <Tab>Product profiles</Tab>
         </TabList>
@@ -160,12 +254,19 @@ export const Hub = () => {
               head={head('Batch', 'Product', 'Budget', 'Used', 'Left', 'Incidents')}
               rows={view.batches.map((b) => ({
                 key: b.id,
-                cells: cells(b.id, product(b.productProfileId), fmtMinutes(b.tab.budgetMinutes), fmtMinutes(b.tab.usedMinutes),
+                cells: cells(
+                  <Stack space="space.0">
+                    <Inline space="space.050" alignBlock="center"><Text>{b.id}</Text>{b.splitAt ? <Lozenge>Split</Lozenge> : null}</Inline>
+                    {b.parentId ? <Text size="small">Sub-lot of {b.parentId}</Text> : null}
+                    {b.children?.length ? <Text size="small">Into {b.children.join(', ')}</Text> : null}
+                  </Stack>,
+                  product(b.productProfileId), fmtMinutes(b.tab.budgetMinutes), fmtMinutes(b.tab.usedMinutes),
                   b.tab.balanceMinutes < 0 ? `Over by ${fmtMinutes(-b.tab.balanceMinutes)}` : fmtMinutes(b.tab.balanceMinutes), String(b.history.length)),
               }))}
               emptyView={<Text>No batches yet. Create one below, or ask a Jira admin to load the sample data.</Text>}
             />
             <NewBatch profiles={view.profiles} busy={busy} act={act} />
+            <Split view={view} busy={busy} act={act} />
           </Stack>
         </TabPanel>
         <TabPanel>
@@ -184,6 +285,12 @@ export const Hub = () => {
         </TabPanel>
         <TabPanel>
           <PreShip view={view} busy={busy} act={act} />
+        </TabPanel>
+        <TabPanel>
+          <Stack space="space.300">
+            <Impact impact={view.impact} />
+            <Searches jql={view.jql} />
+          </Stack>
         </TabPanel>
         <TabPanel>
           <SavedLoss saved={view.savedLoss} />

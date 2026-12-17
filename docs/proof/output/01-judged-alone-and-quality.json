@@ -1,0 +1,36 @@
+{
+  "ticket": "CCD-103",
+  "verdict": {
+    "outcome": "hold",
+    "rule": "low-balance",
+    "ruleName": "Little budget left",
+    "reason": "58 min of the 12 h budget is left, less than the 3 h needed for release without review.",
+    "autoClose": false
+  },
+  "judgedAlone": {
+    "each": [
+      {
+        "start": 1796113200000,
+        "minutes": 140,
+        "peakC": 13,
+        "outcome": "pass",
+        "why": "2 h 20 min is inside the 12 h budget on its own"
+      },
+      {
+        "start": 1796147580000,
+        "minutes": 42,
+        "peakC": 10,
+        "outcome": "pass",
+        "why": "42 min is inside the 12 h budget on its own"
+      }
+    ],
+    "worst": "pass",
+    "allPassedAlone": true,
+    "tabStricter": true,
+    "summary": "Judged one at a time, all 2 incidents pass. On the batch's tab the recommendation is hold: the tab counts warm time from earlier files too."
+  },
+  "dataQuality": {
+    "status": "clean",
+    "checks": []
+  }
+}

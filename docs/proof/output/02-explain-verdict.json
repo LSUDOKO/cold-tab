@@ -1,0 +1,122 @@
+{
+  "found": true,
+  "issueKey": "CCD-103",
+  "batchId": "SAMPLE-LOT-B",
+  "file": "sample-bad-handover.csv",
+  "recommendation": {
+    "outcome": "hold",
+    "rule": "low-balance",
+    "ruleName": "Little budget left",
+    "reason": "58 min of the 12 h budget is left, less than the 3 h needed for release without review."
+  },
+  "howRulesWork": "Nine rules are checked in a fixed order. The first one that matches gives the recommendation; the rules after it are not reached.",
+  "rules": [
+    {
+      "step": 1,
+      "rule": "absolute-max",
+      "ruleName": "Absolute maximum crossed",
+      "wouldGive": "reject",
+      "result": "checked, did not match",
+      "checked": "Peak 13 °C against an absolute maximum of 25 °C"
+    },
+    {
+      "step": 2,
+      "rule": "freeze",
+      "ruleName": "Freeze limit crossed",
+      "wouldGive": "reject",
+      "result": "checked, did not match",
+      "checked": "Lowest 4.6 °C against a freeze limit of 0 °C"
+    },
+    {
+      "step": 3,
+      "rule": "overdrawn",
+      "ruleName": "Warm-time budget overdrawn",
+      "wouldGive": "reject",
+      "result": "checked, did not match",
+      "checked": "58 min left of 12 h"
+    },
+    {
+      "step": 4,
+      "rule": "one-time-repeat",
+      "ruleName": "More than one excursion on a one-time allowance",
+      "wouldGive": "hold",
+      "result": "does not apply to this product",
+      "checked": "The profile is cumulative, not a one-time allowance"
+    },
+    {
+      "step": 5,
+      "rule": "data-gap",
+      "ruleName": "Data gap in the record",
+      "wouldGive": "hold",
+      "result": "checked, did not match",
+      "checked": "0 gap(s) in the record"
+    },
+    {
+      "step": 6,
+      "rule": "single-excursion",
+      "ruleName": "One excursion longer than allowed",
+      "wouldGive": "hold",
+      "result": "checked, did not match",
+      "checked": "Longest excursion 2 h 20 min against 4 h"
+    },
+    {
+      "step": 7,
+      "rule": "low-balance",
+      "ruleName": "Little budget left",
+      "wouldGive": "hold",
+      "result": "matched: this rule decided",
+      "checked": "58 min left; review below 3 h"
+    },
+    {
+      "step": 8,
+      "rule": "mkt-high",
+      "ruleName": "Mean kinetic temperature above range",
+      "wouldGive": "hold",
+      "result": "not reached",
+      "checked": "Mean kinetic temperature 6.21 °C against 8 °C"
+    },
+    {
+      "step": 9,
+      "rule": "in-budget",
+      "ruleName": "Within budget and limits",
+      "wouldGive": "release",
+      "result": "not reached",
+      "checked": "No earlier rule matched"
+    }
+  ],
+  "reproduced": true,
+  "reproducedNote": "Walking the rules again from the stored numbers gives the same rule as the stored verdict.",
+  "judgedAlone": {
+    "summary": "Judged one at a time, all 2 incidents pass. On the batch's tab the recommendation is hold: the tab counts warm time from earlier files too.",
+    "everyIncidentPassedAlone": true,
+    "tabIsStricter": true,
+    "incidents": [
+      {
+        "from": "2026-12-01T08:20:00.000Z",
+        "minutes": 140,
+        "text": "2 h 20 min (140 minutes)",
+        "peakC": 13,
+        "aloneWouldBe": "pass",
+        "why": "2 h 20 min is inside the 12 h budget on its own"
+      },
+      {
+        "from": "2026-12-01T17:53:00.000Z",
+        "minutes": 42,
+        "text": "42 min",
+        "peakC": 10,
+        "aloneWouldBe": "pass",
+        "why": "42 min is inside the 12 h budget on its own"
+      }
+    ]
+  },
+  "dataQuality": {
+    "status": "clean",
+    "checks": []
+  },
+  "repeatable": {
+    "engineVersion": "1.1.0",
+    "profileVersion": 1,
+    "fileFingerprint": "ff2b2b423f6963264d241c827a386637c4e2ab4619e8d7a528fbac3a5d5b9a20"
+  },
+  "notice": "Decision support only. A qualified person makes the release decision."
+}
