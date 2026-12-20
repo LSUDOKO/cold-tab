@@ -14,7 +14,7 @@
 
 <p align="center">
   <img alt="Forge" src="https://img.shields.io/badge/Atlassian%20Forge-dev%204.6.0%20%C2%B7%20prod%20v2-0B1D33">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-93%20passing-38BDF8">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-103%20passing-38BDF8">
   <img alt="Rovo" src="https://img.shields.io/badge/Rovo%20agent%20%2B%20MCP-6%20tools-F59E0B">
   <img alt="License" src="https://img.shields.io/badge/license-MIT-0B1D33">
 </p>
@@ -77,7 +77,7 @@ Codegeist weighs five criteria equally. Each row links to evidence a judge can o
 | --- | --- | --- |
 | **Potential impact** | Pharma quality teams judge each excursion alone, so a batch can pass four times and still be ruined. Cold Tab keeps one running budget per batch, catches the "last straw", and counts what it caught and what it saved | [Impact tab, live](docs/proof/25-hub-impact.jpg): 8 files, **3 caught by the tab**; [saved loss, live](docs/proof/41-hub-saved-loss.jpg): 1 batch kept, worth 48,000 |
 | **Innovation** | A release desk for medicine inside Jira. Each incident is shown "judged alone" beside the cumulative verdict, so the gap is visible on every ticket | [Judged alone vs on the tab, live](docs/proof/29-ticket-judged-alone-table.jpg) |
-| **Technological implementation** | Deterministic engine (9 ordered rules, engine 1.1.0, schema 2), 93 automated tests, 11 indexed JQL fields, a workflow validator, a Rovo agent, an MCP server, Teamwork Graph lookups, Confluence reports. No language model decides a verdict | [Test run](docs/proof/output/test-run.txt), [manifest](manifest.yml), [validator blocking Done, live](docs/proof/40-workflow-validator-blocks-done.jpg) |
+| **Technological implementation** | Deterministic engine (9 ordered rules, engine 1.1.0, schema 2), 103 automated tests, 11 indexed JQL fields, a workflow validator, a Rovo agent, an MCP server, Teamwork Graph lookups, Confluence reports. No language model decides a verdict | [Test run](docs/proof/output/test-run.txt), [manifest](manifest.yml), [validator blocking Done, live](docs/proof/40-workflow-validator-blocks-done.jpg) |
 | **Design** | One ticket panel answers the whole question: verdict banner, four stat cards, data quality, chart, judged-alone table, custody, route warning, sign-off. Plain words, sample data always badged | [Panel, live](docs/proof/27-ticket-verdict-and-data-quality.jpg), [issue sidebar card, live](docs/proof/31-issue-context-card.jpg) |
 | **Presentation** | Live GIFs of every new flow below, a feature catalogue, an admin guide, diagrams, and a proof index that separates live evidence from test output | [Proof index](docs/proof/), [features](docs/features.md) |
 
@@ -85,14 +85,14 @@ Codegeist weighs five criteria equally. Each row links to evidence a judge can o
 
 ## Current status and what the proof means
 
-**21 December 2026:** the current `main` was deployed as **Forge development version 4.6.0**. `forge lint`: no issues. `npm run check`: **93 tests pass**, manifest valid. The Jira/Confluence installation on the development site is up to date. Every 4.5.0/4.6.0 feature was then exercised by hand on that site and recorded as **22 new screenshots (24–45) and five GIFs**.
+**21 December 2026:** the current `main` was deployed as **Forge development version 4.6.0**. `forge lint`: no issues. `npm run check`: **103 tests pass**, manifest valid. The Jira/Confluence installation on the development site is up to date. Every 4.5.0/4.6.0 feature was then exercised by hand on that site and recorded as **22 new screenshots (24–45) and five GIFs**.
 
 | Evidence | What it proves | What it does not prove |
 | --- | --- | --- |
 | [45 live screenshots](docs/proof/) and nine GIFs | 01–23: versions 4.1.0–4.4.0 (13 December). 24–45 and the five new GIFs: version 4.6.0 (21 December), real Forge storage, Jira, Confluence, Teamwork Graph and Rovo | A fresh install on a new site; production environment |
 | [Workflow validator test](docs/proof/40-workflow-validator-blocks-done.jpg) | On the live site, moving unsigned COLD-2 to Done is refused with Cold Tab's message; signed COLD-1 moves | Only tested on the COLD project's workflow |
 | [Rovo agent runs](docs/proof/34-rovo-impact-assessment.jpg) | The agent called assess, explain-verdict, lot budget and route history and quoted the panel's numbers exactly | An outside MCP client session (procedure in [mcp-outside-test](docs/mcp-outside-test.md)) |
-| [Test run](docs/proof/output/test-run.txt) and [executable outputs](docs/proof/output/) | 93 engine/app tests; actual tool returns from the sample data | Tests use in-memory storage, not production APIs |
+| [Test run](docs/proof/output/test-run.txt) and [executable outputs](docs/proof/output/) | 103 engine/app tests; actual tool returns from the sample data | Tests use in-memory storage, not production APIs |
 
 **Production:** the same code is deployed to the Forge **production** environment (major version 2, deployed 20 December 2026 19:19 UTC) and installed in Jira on the development site. Production storage starts empty, so sample data and the feed secret are set separately from development. The Confluence half of the production install (claim packs, decision reports) is a separate `forge install -p Confluence` step.
 
@@ -363,7 +363,7 @@ The issue-context sidebar shows **Not linked**, **No file yet**, **Release/Hold/
 ```bash
 nvm use
 bun install --frozen-lockfile
-npm run check                 # 93 tests + manifest validation
+npm run check                 # 103 tests + manifest validation
 npx forge lint                # logged-in CLI
 node scripts/proof-outputs.mjs
 npx forge deploy -e development

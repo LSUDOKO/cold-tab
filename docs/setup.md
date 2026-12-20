@@ -76,7 +76,7 @@ The outside-client procedure and its pending status are in [mcp-outside-test.md]
 
 ## Decision-insight update (18–21 December 2026)
 
-The current `main` was deployed as Forge development **4.6.0** on 21 December 2026; lint, packaging and manifest validation succeeded and the Jira/Confluence installation is up to date. The new screens, both Rovo drafting flows and the workflow validator were then checked live ([proof 24–45](proof/README.md)). The working tree passes **93 tests**, including 15 decision-insight tests; engine version is 1.1.0 and schema is 2.
+The current `main` was deployed as Forge development **4.6.0** on 21 December 2026; lint, packaging and manifest validation succeeded and the Jira/Confluence installation is up to date. The new screens, both Rovo drafting flows and the workflow validator were then checked live ([proof 24–45](proof/README.md)). The working tree passes **103 tests**, including 15 decision-insight tests; engine version is 1.1.0 and schema is 2.
 
 Added incident-alone comparison, data-quality checks, Impact, inherited batch split, outcome follow-up, explanation/draft tools and second skill, graph provenance/log, health/onboarding, issue-context lozenge, labels and expanded JQL. [Feature catalogue](features.md), [admin guide](admin-guide.md) and [user guide](user-guide.md) explain the details.
 

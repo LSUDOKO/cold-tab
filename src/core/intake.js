@@ -1,5 +1,5 @@
 // Intake and ticket logic: turns a logger file into a tab entry and keeps the ticket in step.
-import { assess, checkQuality, classifyExcursions, EngineError, fmtMinutes, judgeAlone, normalizeReadings, parseLoggerCsv, parseTime, SHAPES, splitByLegs } from '../engine/index.js';
+import { assess, checkQuality, classifyExcursions, EngineError, fmtMinutes, judgeAlone, normalizeReadings, parseLoggerCsv, parseTime, SHAPES, splitByLegs, traceRules } from '../engine/index.js';
 import { answerCustomer, batchForRequest, decisionAnswer, firstAnswer, unreadableAnswer } from './portal.js';
 import { claimPackHtml, ensureReport, recalculate } from './report.js';
 import { checkRouteSafely, correctiveFor, routeName, tabOf } from './routes.js';
@@ -85,6 +85,63 @@ export async function assessFile(io, { issue, ticket, source, filename, attachme
 }
 
 export const latestFor = (entries, issueId) => entries.filter((e) => e.issueId === issueId).at(-1) ?? null;
+
+/**
+ * The batch tab file by file, with the file that first took it below the review threshold and the one that first
+ * overdrew it (the last straw). Read from the stored per-file numbers; earlier warm time is its own first row.
+ */
+export function tabTimeline(batch, entries) {
+  if (!entries.length) return [];
+  const below = (balance, profile) => balance < (profile?.holdBelowFraction ?? 0.25) * batch.budgetMinutes;
+  const marked = new Set();
+  const mark = (balance, profile) => {
+    const milestone = balance < 0 ? 'overdrawn' : below(balance, profile) ? 'review-threshold' : null;
+    if (!milestone || marked.has(milestone)) return null;
+    marked.add(milestone);
+    if (milestone === 'overdrawn') marked.add('review-threshold');
+    return milestone;
+  };
+  const prior = batch.priorMinutes ?? 0;
+  const rows = prior > 0
+    ? [{ ticketKey: null, filename: null, prior: true, addedMinutes: prior, balanceMinutes: batch.budgetMinutes - prior, milestone: mark(batch.budgetMinutes - prior, entries[0].profile) }]
+    : [];
+  return rows.concat(entries.map((e) => ({
+    ticketKey: e.ticketKey, filename: e.filename, addedMinutes: e.tab.addedMinutes, balanceMinutes: e.tab.balanceMinutes, milestone: mark(e.tab.balanceMinutes, e.profile),
+  })));
+}
+
+/** Walks the rules again from the stored numbers of the latest file; true when the same rule decides. */
+export function reproduces(batch, entries, latest) {
+  const before = entries.slice(0, entries.indexOf(latest));
+  const earlierWarm = before.some((e) => e.warmIntervals.length > 0) || (batch?.priorMinutes ?? 0) > 0;
+  const rows = traceRules({
+    profile: latest.profile, maxC: latest.stats.maxC, minC: latest.stats.minC, tab: latest.tab,
+    gaps: latest.gaps, excursions: latest.excursions, mktC: latest.mktC, earlierWarm,
+  });
+  return { rows, decided: rows.find((r) => r.decided), same: rows.find((r) => r.decided)?.rule === latest.verdict.rule };
+}
+
+/** What the evidence behind a decision looks like. Missing evidence is unknown, never ok. It never blocks or changes a verdict. */
+export function reviewChecklist({ latest, ticket, reproduced }) {
+  const row = (code, status, message) => ({ code, status, message });
+  const quality = latest?.quality;
+  const custody = latest?.custody;
+  const signoff = ticket?.signoff;
+  return [
+    !quality ? row('data-quality', 'unknown', 'No data-quality check is stored for this file.')
+      : quality.status === 'clean' ? row('data-quality', 'ok', 'The logger file passed every data-quality check.')
+        : row('data-quality', 'attention', `Data quality is ${quality.status}: read the checks before deciding.`),
+    !custody ? row('custody', 'unknown', 'No custody split is stored for this file.')
+      : custody.notAttributedMinutes > 0 ? row('custody', 'attention', `${fmtMinutes(custody.notAttributedMinutes)} of warm time is not attributed to any custodian.`)
+        : row('custody', 'ok', 'All warm time is attributed to a custodian, or there was none.'),
+    reproduced == null || !latest ? row('rule-reproduced', 'unknown', 'The rules have not been walked again for this file.')
+      : reproduced ? row('rule-reproduced', 'ok', 'Walking the rules again from the stored numbers gives the stored verdict.')
+        : row('rule-reproduced', 'attention', 'Walking the rules again does not give the stored verdict. Tell a person.'),
+    signoff && !signoff.auto ? row('signed-decision', 'ok', `A person signed off: ${signoff.decision}.`)
+      : signoff ? row('signed-decision', 'attention', 'Closed by rule; no person signed the decision.')
+        : row('signed-decision', 'attention', 'No decision is signed yet. A qualified person signs off.'),
+  ];
+}
 
 const LABELS = ['coldtab-release', 'coldtab-hold', 'coldtab-reject', 'coldtab-data-quality', 'coldtab-override', 'coldtab-used', 'coldtab-scrapped'];
 
@@ -474,6 +531,8 @@ export async function panelView(io, issue) {
     batch: { id: batch.id, priorMinutes: batch.priorMinutes ?? 0, priorNote: batch.priorNote ?? '', parentId: batch.parentId ?? null, children: batch.children ?? [] },
     profile: { name: profile.name, lowC: profile.lowC, highC: profile.highC, version: profile.version, source: profile.source, allowance: profile.allowance ?? 'cumulative', notes: profile.notes ?? '' },
     tab: tabOf(batch, entries),
+    timeline: tabTimeline(batch, entries),
+    checklist: reviewChecklist({ latest, ticket, reproduced: latest ? reproduces(batch, entries, latest).same : undefined }),
     history: entries.map((e) => ({
       fileHash: e.fileHash, ticketKey: e.ticketKey, filename: e.filename, appliedAt: e.appliedAt, addedMinutes: e.tab.addedMinutes,
       balanceMinutes: e.tab.balanceMinutes, outcome: e.verdict.outcome, mine: e.issueId === issue.id,

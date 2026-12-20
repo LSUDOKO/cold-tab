@@ -30,6 +30,14 @@ All features below are deployed to Forge development as version 4.6.0 (21 Decemb
 
 The sample hold has two passing incidents (140 and 42 minutes), yet 58 minutes remains on the cumulative tab. The **Judged alone, and on the tab** table shows both. Source: `src/engine/alone.js`, `src/frontend/panel.jsx`. [Actual output](proof/output/01-judged-alone-and-quality.json); `test/insight.test.mjs`.
 
+### Last-straw timeline
+
+*Tests only; not yet verified on the live site.* `tabTimeline(batch, entries)` lists the tab file by file from the stored per-file added minutes and balances: the first file whose balance falls below the review threshold (`holdBelowFraction` × budget) is marked **Low balance**, the first that takes it below zero **Last straw**; neither repeats. Earlier warm time is its own first row. Shown in the ticket panel as **How the tab ran down** and returned by `get-lot-budget` as `timeline`. Read-only. Source: `src/core/intake.js`; `test/timeline-checklist.test.mjs`.
+
+### Decision evidence checklist
+
+*Tests only; not yet verified on the live site.* `reviewChecklist({latest, ticket, reproduced})` returns `ok`/`attention`/`unknown` rows for data quality, custody coverage, whether the rule walk reproduces the stored verdict, and whether a person signed the decision. Missing evidence is `unknown`, never `ok`; a rule auto-close is not a signature. Shown beside sign-off and returned by `explain-verdict` as `checklist`. It never blocks sign-off or changes a verdict. Source: `src/core/intake.js`; `test/timeline-checklist.test.mjs`.
+
 ### Data quality
 
 `checkQuality` returns `{status, checks:[{code,severity,message}]}`. It never changes a stored verdict, tab balance or engine version.

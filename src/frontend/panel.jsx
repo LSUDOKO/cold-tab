@@ -141,6 +141,47 @@ const Alone = ({ latest }) => {
   );
 };
 
+const MILESTONES = { overdrawn: ['removed', 'Last straw'], 'review-threshold': ['moved', 'Low balance'] };
+
+/** The tab file by file: which file first took it below the review threshold, and which one overdrew it. */
+const Timeline = ({ timeline }) => {
+  if (!timeline?.length) return null;
+  return (
+    <Stack space="space.100">
+      <Heading size="small">How the tab ran down</Heading>
+      <DynamicTable
+        head={head('File', 'Ticket', 'Warm added', 'Left after', 'Milestone')}
+        rows={timeline.map((r, i) => {
+          const [appearance, label] = MILESTONES[r.milestone] ?? [];
+          return {
+            key: `t${i}`,
+            cells: cells(r.prior ? 'Earlier warm time' : r.filename, r.ticketKey ? <Link href={`/browse/${r.ticketKey}`}>{r.ticketKey}</Link> : '–',
+              `+${fmtMinutes(r.addedMinutes)}`, fmtMinutes(r.balanceMinutes), label ? <Lozenge appearance={appearance}>{label}</Lozenge> : '–'),
+          };
+        })}
+      />
+    </Stack>
+  );
+};
+
+const CHECKS = { ok: ['success', 'OK'], attention: ['moved', 'Look'], unknown: ['default', 'Unknown'] };
+
+/** The evidence behind a decision. It never blocks sign-off and never changes the recommendation. */
+const Checklist = ({ checklist }) => (checklist?.length ? (
+  <Stack space="space.100">
+    <Heading size="small">Evidence checklist</Heading>
+    {checklist.map((c) => {
+      const [appearance, label] = CHECKS[c.status];
+      return (
+        <Inline key={c.code} space="space.100" alignBlock="center">
+          <Lozenge appearance={appearance}>{label}</Lozenge>
+          <Text>{c.message}</Text>
+        </Inline>
+      );
+    })}
+  </Stack>
+) : null);
+
 const QUALITY = { clean: ['success', 'Clean'], review: ['warning', 'Review'], suspect: ['error', 'Suspect'] };
 
 /** Checks on the file itself. They qualify the verdict and never change it. */
@@ -450,8 +491,10 @@ export const Panel = () => {
           <LineChart data={view.chart} xAccessor={0} yAccessor={1} colorAccessor={2} title="Temperature (°C)" height={280} />
           <Excursions latest={latest} />
           <Alone latest={latest} />
+          <Timeline timeline={view.timeline} />
           <Similar similar={view.similar} />
           <Custody view={view} busy={busy} act={act} />
+          <Checklist checklist={view.checklist} />
           <SignOff view={view} busy={busy} act={act} />
           <FollowUp view={view} busy={busy} act={act} />
           <Report view={view} busy={busy} act={act} />

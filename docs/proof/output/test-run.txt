@@ -1,179 +1,179 @@
 TAP version 13
-# (node:523884) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/arpit/hackathons/cold-tab/src/core/admin.js is not specified and it doesn't parse as CommonJS.
+# (node:1644644) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/arpit/hackathons/cold-tab/src/core/admin.js is not specified and it doesn't parse as CommonJS.
 # Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 # To eliminate this warning, add "type": "module" to /home/arpit/hackathons/cold-tab/package.json.
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: sample data: a fresh install shows release, hold and reject
 ok 1 - sample data: a fresh install shows release, hold and reject
   ---
-  duration_ms: 152.945482
+  duration_ms: 59.146072
   type: 'test'
   ...
 # Subtest: attachment flow: link, assess once, never count a file twice
 ok 2 - attachment flow: link, assess once, never count a file twice
   ---
-  duration_ms: 18.543493
+  duration_ms: 6.557931
   type: 'test'
   ...
 # Subtest: a bad file gives a clear error on the ticket and is not retried
 ok 3 - a bad file gives a clear error on the ticket and is not retried
   ---
-  duration_ms: 4.99362
+  duration_ms: 1.421988
   type: 'test'
   ...
 # Subtest: sign-off: a hold cannot be released without a named person and a reason
 ok 4 - sign-off: a hold cannot be released without a named person and a reason
   ---
-  duration_ms: 43.673019
+  duration_ms: 10.961009
   type: 'test'
   ...
 # Subtest: profiles and batches are validated
 ok 5 - profiles and batches are validated
   ---
-  duration_ms: 8.16572
+  duration_ms: 2.259987
   type: 'test'
   ...
 # Subtest: loading samples again after an upgrade adds new profiles and route history, but no tickets
 ok 6 - loading samples again after an upgrade adds new profiles and route history, but no tickets
   ---
-  duration_ms: 38.594588
+  duration_ms: 12.626358
   type: 'test'
   ...
 # Subtest: two overlapping runs of the trigger handle a file once: one comment, and a dead run can be retried
 ok 7 - two overlapping runs of the trigger handle a file once: one comment, and a dead run can be retried
   ---
-  duration_ms: 16.034746
+  duration_ms: 5.338347
   type: 'test'
   ...
-# (node:523885) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/arpit/hackathons/cold-tab/src/core/admin.js is not specified and it doesn't parse as CommonJS.
+# (node:1644650) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/arpit/hackathons/cold-tab/src/core/admin.js is not specified and it doesn't parse as CommonJS.
 # Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 # To eliminate this warning, add "type": "module" to /home/arpit/hackathons/cold-tab/package.json.
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: custody: legs entered by hand split the warm minutes; bad legs are refused
 ok 8 - custody: legs entered by hand split the warm minutes; bad legs are refused
   ---
-  duration_ms: 53.654477
+  duration_ms: 24.133297
   type: 'test'
   ...
 # Subtest: feed: a wrong secret is rejected; a warm trip opens a ticket with the custody split
 ok 9 - feed: a wrong secret is rejected; a warm trip opens a ticket with the custody split
   ---
-  duration_ms: 115.434618
+  duration_ms: 32.804685
   type: 'test'
   ...
 # Subtest: feed: an EPCIS document becomes cautious readings and legs
 ok 10 - feed: an EPCIS document becomes cautious readings and legs
   ---
-  duration_ms: 8.541086
+  duration_ms: 1.726572
   type: 'test'
   ...
-# (node:523891) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/arpit/hackathons/cold-tab/src/engine/index.js is not specified and it doesn't parse as CommonJS.
+# (node:1644651) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/arpit/hackathons/cold-tab/src/engine/index.js is not specified and it doesn't parse as CommonJS.
 # Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 # To eliminate this warning, add "type": "module" to /home/arpit/hackathons/cold-tab/package.json.
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: tab and verdict: 12 h budget, incidents of 5, 4, 2 and 2 hours
 ok 11 - tab and verdict: 12 h budget, incidents of 5, 4, 2 and 2 hours
   ---
-  duration_ms: 11.422523
+  duration_ms: 6.442869
   type: 'test'
   ...
 # Subtest: exactly one quarter left is a release; the rules are named
 ok 12 - exactly one quarter left is a release; the rules are named
   ---
-  duration_ms: 2.927685
+  duration_ms: 6.543484
   type: 'test'
   ...
 # Subtest: excursions and custody: the sample trip gives 0, 140 and 42 minutes
 ok 13 - excursions and custody: the sample trip gives 0, 140 and 42 minutes
   ---
-  duration_ms: 2.735199
+  duration_ms: 1.132754
   type: 'test'
   ...
 # Subtest: custody: no legs means nothing is attributed; uncovered time is shown, not guessed
 ok 14 - custody: no legs means nothing is attributed; uncovered time is shown, not guessed
   ---
-  duration_ms: 1.030373
+  duration_ms: 1.16296
   type: 'test'
   ...
 # Subtest: custody: overlapping legs never attribute a minute twice, and parts add up to the total
 ok 15 - custody: overlapping legs never attribute a minute twice, and parts add up to the total
   ---
-  duration_ms: 0.973914
+  duration_ms: 1.131843
   type: 'test'
   ...
 # Subtest: mean kinetic temperature
 ok 16 - mean kinetic temperature
   ---
-  duration_ms: 0.683862
+  duration_ms: 0.588207
   type: 'test'
   ...
 # Subtest: the same file applied twice changes the tab once
 ok 17 - the same file applied twice changes the tab once
   ---
-  duration_ms: 0.928619
+  duration_ms: 0.94152
   type: 'test'
   ...
 # Subtest: two files that overlap by one hour count that hour once
 ok 18 - two files that overlap by one hour count that hour once
   ---
-  duration_ms: 5.28247
+  duration_ms: 1.224454
   type: 'test'
   ...
 # Subtest: a 2-hour hole in 10-minute data is a hold, and the hole is never counted as warm
 ok 19 - a 2-hour hole in 10-minute data is a hold, and the hole is never counted as warm
   ---
-  duration_ms: 1.425314
+  duration_ms: 1.069998
   type: 'test'
   ...
 # Subtest: a freeze-sensitive product with one reading at -1 °C is rejected, even with a full budget
 ok 20 - a freeze-sensitive product with one reading at -1 °C is rejected, even with a full budget
   ---
-  duration_ms: 1.411918
+  duration_ms: 1.457664
   type: 'test'
   ...
 # Subtest: hard limits, single-excursion limit, MKT rule and auto-close
 ok 21 - hard limits, single-excursion limit, MKT rule and auto-close
   ---
-  duration_ms: 4.355274
+  duration_ms: 2.944402
   type: 'test'
   ...
 # Subtest: prior warm time and observed extremes are taken into account
 ok 22 - prior warm time and observed extremes are taken into account
   ---
-  duration_ms: 1.528922
+  duration_ms: 0.987115
   type: 'test'
   ...
 # Subtest: an excursion that starts before the first reading or ends after the last is flagged open-ended
 ok 23 - an excursion that starts before the first reading or ends after the last is flagged open-ended
   ---
-  duration_ms: 0.842464
+  duration_ms: 0.538425
   type: 'test'
   ...
 # Subtest: parser: plain CSV, hash, order and exact duplicates
 ok 24 - parser: plain CSV, hash, order and exact duplicates
   ---
-  duration_ms: 7.602047
+  duration_ms: 3.956523
   type: 'test'
   ...
 # Subtest: parser: preamble, BOM, semicolons with decimal commas, separate date and time columns, zones
 ok 25 - parser: preamble, BOM, semicolons with decimal commas, separate date and time columns, zones
   ---
-  duration_ms: 2.750919
+  duration_ms: 1.636415
   type: 'test'
   ...
 # Subtest: parser: bad files are rejected with a message the user can act on
 ok 26 - parser: bad files are rejected with a message the user can act on
   ---
-  duration_ms: 4.827533
+  duration_ms: 2.759631
   type: 'test'
   ...
 # Subtest: profile validation
 ok 27 - profile validation
   ---
-  duration_ms: 1.989268
+  duration_ms: 0.713078
   type: 'test'
   ...
-# (node:523894) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/arpit/hackathons/cold-tab/src/core/admin.js is not specified and it doesn't parse as CommonJS.
+# (node:1644652) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/arpit/hackathons/cold-tab/src/core/admin.js is not specified and it doesn't parse as CommonJS.
 # Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 # To eliminate this warning, add "type": "module" to /home/arpit/hackathons/cold-tab/package.json.
 # (Use `node --trace-warnings ...` to show where the warning was created)
@@ -183,92 +183,92 @@ ok 27 - profile validation
 # Subtest: approver: the owner of the procedure page is set, assigned and is the one who signs off
 ok 28 - approver: the owner of the procedure page is set, assigned and is the one who signs off
   ---
-  duration_ms: 52.539794
+  duration_ms: 27.222968
   type: 'test'
   ...
 # Subtest: approver: changing the owner of the procedure page changes the approver on the next ticket
 ok 29 - approver: changing the owner of the procedure page changes the approver on the next ticket
   ---
-  duration_ms: 14.912779
+  duration_ms: 4.687484
   type: 'test'
   ...
 # Subtest: approver: no owner falls back to the default approver and says so on the ticket
 ok 30 - approver: no owner falls back to the default approver and says so on the ticket
   ---
-  duration_ms: 14.974026
+  duration_ms: 7.518487
   type: 'test'
   ...
 # Subtest: approver: the default approver may also sign off when the page owner is the approver
 ok 31 - approver: the default approver may also sign off when the page owner is the approver
   ---
-  duration_ms: 11.518104
+  duration_ms: 4.413047
   type: 'test'
   ...
 # Subtest: approver: a failed lookup falls back for now and is tried again
 ok 32 - approver: a failed lookup falls back for now and is tried again
   ---
-  duration_ms: 7.914702
+  duration_ms: 3.225382
   type: 'test'
   ...
 # Subtest: approver: with no page and no default, anyone may sign off, and the ticket says so once
 ok 33 - approver: with no page and no default, anyone may sign off, and the ticket says so once
   ---
-  duration_ms: 11.575785
+  duration_ms: 3.525377
   type: 'test'
   ...
 # Subtest: approver: a ticket closed by rule or with no file needs no approver
 ok 34 - approver: a ticket closed by rule or with no file needs no approver
   ---
-  duration_ms: 10.658657
+  duration_ms: 2.471989
   type: 'test'
   ...
 # Subtest: procedure page: links are parsed, checked in Confluence, and kept when the limits change
 ok 35 - procedure page: links are parsed, checked in Confluence, and kept when the limits change
   ---
-  duration_ms: 6.688157
+  duration_ms: 1.616788
   type: 'test'
   ...
 # Subtest: goals: the panel shows goals linked to the ticket, and a failure never hides the verdict
 ok 36 - goals: the panel shows goals linked to the ticket, and a failure never hides the verdict
   ---
-  duration_ms: 11.804189
+  duration_ms: 3.788462
   type: 'test'
   ...
 # Subtest: rovo tool: the assessment names the approver and the procedure page
 ok 37 - rovo tool: the assessment names the approver and the procedure page
   ---
-  duration_ms: 16.099109
+  duration_ms: 4.756061
   type: 'test'
   ...
 # Subtest: approver: linking a procedure page or choosing a default approver later updates an open ticket
 ok 38 - approver: linking a procedure page or choosing a default approver later updates an open ticket
   ---
-  duration_ms: 7.780367
+  duration_ms: 2.587193
   type: 'test'
   ...
-# (node:523898) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/arpit/hackathons/cold-tab/src/core/admin.js is not specified and it doesn't parse as CommonJS.
+# (node:1644658) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/arpit/hackathons/cold-tab/src/core/admin.js is not specified and it doesn't parse as CommonJS.
 # Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 # To eliminate this warning, add "type": "module" to /home/arpit/hackathons/cold-tab/package.json.
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: customer answers say when the limits are sample data, and only then
 ok 39 - customer answers say when the limits are sample data, and only then
   ---
-  duration_ms: 57.650436
+  duration_ms: 20.426836
   type: 'test'
   ...
 # Subtest: the verdict comment on the ticket says when the limits are sample data
 ok 40 - the verdict comment on the ticket says when the limits are sample data
   ---
-  duration_ms: 13.595791
+  duration_ms: 5.057428
   type: 'test'
   ...
 # Subtest: the pre-ship check says when the batch limits are sample data
 ok 41 - the pre-ship check says when the batch limits are sample data
   ---
-  duration_ms: 62.1999
+  duration_ms: 17.02564
   type: 'test'
   ...
-# (node:523904) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/arpit/hackathons/cold-tab/src/core/admin.js is not specified and it doesn't parse as CommonJS.
+# (node:1644666) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/arpit/hackathons/cold-tab/src/core/admin.js is not specified and it doesn't parse as CommonJS.
 # Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 # To eliminate this warning, add "type": "module" to /home/arpit/hackathons/cold-tab/package.json.
 # (Use `node --trace-warnings ...` to show where the warning was created)
@@ -276,128 +276,128 @@ ok 41 - the pre-ship check says when the batch limits are sample data
 # Subtest: judged alone: each incident against its own limits, and the tab can be stricter
 ok 42 - judged alone: each incident against its own limits, and the tab can be stricter
   ---
-  duration_ms: 9.50454
+  duration_ms: 2.81347
   type: 'test'
   ...
 # Subtest: data quality: sensor faults, stuck sensors, repeated rows and a clock in the future
 ok 43 - data quality: sensor faults, stuck sensors, repeated rows and a clock in the future
   ---
-  duration_ms: 5.61359
+  duration_ms: 1.583207
   type: 'test'
   ...
 # Subtest: the sample hold is stricter than judging its incident alone, and the panel carries both
 ok 44 - the sample hold is stricter than judging its incident alone, and the panel carries both
   ---
-  duration_ms: 103.002493
+  duration_ms: 26.480405
   type: 'test'
   ...
 # Subtest: explain-verdict walks the nine rules and reproduces every stored verdict
 ok 45 - explain-verdict walks the nine rules and reproduces every stored verdict
   ---
-  duration_ms: 67.558535
+  duration_ms: 22.489419
   type: 'test'
   ...
 # Subtest: pre-ship clearance is a draft with the check and the tab, and a line for a person to sign
 ok 46 - pre-ship clearance is a draft with the check and the tab, and a line for a person to sign
   ---
-  duration_ms: 42.063794
+  duration_ms: 12.194971
   type: 'test'
   ...
 # Subtest: outcome follow-up: needs a decision, fits the decision, and moves the saved-loss figure
 ok 47 - outcome follow-up: needs a decision, fits the decision, and moves the saved-loss figure
   ---
-  duration_ms: 48.124636
+  duration_ms: 11.185665
   type: 'test'
   ...
 # Subtest: viewer edit permission and Jira administrator permission are enforced before mutations
 ok 48 - viewer edit permission and Jira administrator permission are enforced before mutations
   ---
-  duration_ms: 8.271251
+  duration_ms: 1.464286
   type: 'test'
   ...
 # Subtest: labels follow the verdict, data quality, overrides and outcomes, and remove the rest
 ok 49 - labels follow the verdict, data quality, overrides and outcomes, and remove the rest
   ---
-  duration_ms: 1.147776
+  duration_ms: 0.168742
   type: 'test'
   ...
 # Subtest: batch split: sub-lots inherit the warm time used, and the parent takes no new file
 ok 50 - batch split: sub-lots inherit the warm time used, and the parent takes no new file
   ---
-  duration_ms: 66.920741
+  duration_ms: 13.73663
   type: 'test'
   ...
 # Subtest: impact counts what the tab caught, decisions and overrides, from stored records only
 ok 51 - impact counts what the tab caught, decisions and overrides, from stored records only
   ---
-  duration_ms: 16.297626
+  duration_ms: 5.040657
   type: 'test'
   ...
 # Subtest: every Teamwork Graph read is logged, failures included
 ok 52 - every Teamwork Graph read is logged, failures included
   ---
-  duration_ms: 2.350015
+  duration_ms: 0.810047
   type: 'test'
   ...
 # Subtest: the feed refuses a body over the size limit and calls over the rate limit
 ok 53 - the feed refuses a body over the size limit and calls over the rate limit
   ---
-  duration_ms: 6.523132
+  duration_ms: 2.268603
   type: 'test'
   ...
 # Subtest: migration brings old batches and tickets up to the schema once, and running it again does nothing
 ok 54 - migration brings old batches and tickets up to the schema once, and running it again does nothing
   ---
-  duration_ms: 1.500447
+  duration_ms: 0.601392
   type: 'test'
   ...
 # Subtest: health check: warns on a bare install, fails on real faults, never throws
 ok 55 - health check: warns on a bare install, fails on real faults, never throws
   ---
-  duration_ms: 4.69448
+  duration_ms: 1.635272
   type: 'test'
   ...
 # Subtest: the sidebar lozenge reads the stored state of each ticket
 ok 56 - the sidebar lozenge reads the stored state of each ticket
   ---
-  duration_ms: 8.776253
+  duration_ms: 3.03508
   type: 'test'
   ...
-# (node:523910) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/arpit/hackathons/cold-tab/src/engine/index.js is not specified and it doesn't parse as CommonJS.
+# (node:1644671) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/arpit/hackathons/cold-tab/src/engine/index.js is not specified and it doesn't parse as CommonJS.
 # Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 # To eliminate this warning, add "type": "module" to /home/arpit/hackathons/cold-tab/package.json.
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: pre-ship: 75th percentile by nearest rank
 ok 57 - pre-ship: 75th percentile by nearest rank
   ---
-  duration_ms: 3.336094
+  duration_ms: 1.188948
   type: 'test'
   ...
 # Subtest: pre-ship: 3 h left on a route that usually costs 4 h says do not ship this way
 ok 58 - pre-ship: 3 h left on a route that usually costs 4 h says do not ship this way
   ---
-  duration_ms: 4.134734
+  duration_ms: 1.556286
   type: 'test'
   ...
 # Subtest: pre-ship: safe, risky, the hold line itself, and too little history
 ok 59 - pre-ship: safe, risky, the hold line itself, and too little history
   ---
-  duration_ms: 1.382582
+  duration_ms: 0.411881
   type: 'test'
   ...
 # Subtest: fingerprint: spike, step, drift and sawtooth curves are each labelled
 ok 60 - fingerprint: spike, step, drift and sawtooth curves are each labelled
   ---
-  duration_ms: 19.756023
+  duration_ms: 4.472877
   type: 'test'
   ...
 # Subtest: fingerprint: the sample cases are a spike, a drift then a spike, and a step; cold excursions get no label
 ok 61 - fingerprint: the sample cases are a spike, a drift then a spike, and a step; cold excursions get no label
   ---
-  duration_ms: 24.761394
+  duration_ms: 7.323717
   type: 'test'
   ...
-# (node:523916) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/arpit/hackathons/cold-tab/src/core/admin.js is not specified and it doesn't parse as CommonJS.
+# (node:1644677) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/arpit/hackathons/cold-tab/src/core/admin.js is not specified and it doesn't parse as CommonJS.
 # Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 # To eliminate this warning, add "type": "module" to /home/arpit/hackathons/cold-tab/package.json.
 # (Use `node --trace-warnings ...` to show where the warning was created)
@@ -405,104 +405,104 @@ ok 61 - fingerprint: the sample cases are a spike, a drift then a spike, and a s
 # Subtest: route memory: the third incident on one route within 60 days opens one corrective-action ticket
 ok 62 - route memory: the third incident on one route within 60 days opens one corrective-action ticket
   ---
-  duration_ms: 115.7927
+  duration_ms: 37.226458
   type: 'test'
   ...
 # Subtest: route memory: the counts are settings, and the corrective ticket goes to the route team
 ok 63 - route memory: the counts are settings, and the corrective ticket goes to the route team
   ---
-  duration_ms: 45.573477
+  duration_ms: 12.132956
   type: 'test'
   ...
 # Subtest: pre-ship: the sample batches on the sample route are safe, and do not ship this way
 ok 64 - pre-ship: the sample batches on the sample route are safe, and do not ship this way
   ---
-  duration_ms: 117.469233
+  duration_ms: 29.616712
   type: 'test'
   ...
 # Subtest: pre-ship: a route with fewer than five trips has not enough history
 ok 65 - pre-ship: a route with fewer than five trips has not enough history
   ---
-  duration_ms: 8.571073
+  duration_ms: 2.560643
   type: 'test'
   ...
 # Subtest: fingerprint: each excursion carries its shape, and similar past incidents are listed
 ok 66 - fingerprint: each excursion carries its shape, and similar past incidents are listed
   ---
-  duration_ms: 24.511529
+  duration_ms: 6.826328
   type: 'test'
   ...
 # Subtest: saved loss: a release the blanket rule would have scrapped adds the batch value, once; a later reject removes it
 ok 67 - saved loss: a release the blanket rule would have scrapped adds the batch value, once; a later reject removes it
   ---
-  duration_ms: 24.317539
+  duration_ms: 5.824656
   type: 'test'
   ...
 # Subtest: claim pack: one click saves a page with the chart, the handover times and the verdict
 ok 68 - claim pack: one click saves a page with the chart, the handover times and the verdict
   ---
-  duration_ms: 23.102225
+  duration_ms: 5.762261
   type: 'test'
   ...
 # Subtest: shapes: a file assessed before shapes existed gets them when its ticket is opened
 ok 69 - shapes: a file assessed before shapes existed gets them when its ticket is opened
   ---
-  duration_ms: 4.489981
+  duration_ms: 1.512596
   type: 'test'
   ...
 # Subtest: route memory: a team member Jira refuses as assignee is skipped for the next one
 ok 70 - route memory: a team member Jira refuses as assignee is skipped for the next one
   ---
-  duration_ms: 7.180435
+  duration_ms: 2.390349
   type: 'test'
   ...
 # Subtest: saved loss: a saved batch is tied to the goal its ticket supports, with an update drafted for a person to post
 ok 71 - saved loss: a saved batch is tied to the goal its ticket supports, with an update drafted for a person to post
   ---
-  duration_ms: 25.694471
+  duration_ms: 8.699389
   type: 'test'
   ...
-# (node:523923) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/arpit/hackathons/cold-tab/src/core/admin.js is not specified and it doesn't parse as CommonJS.
+# (node:1644683) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/arpit/hackathons/cold-tab/src/core/admin.js is not specified and it doesn't parse as CommonJS.
 # Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 # To eliminate this warning, add "type": "module" to /home/arpit/hackathons/cold-tab/package.json.
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: a batch id is found only when it stands alone
 ok 72 - a batch id is found only when it stands alone
   ---
-  duration_ms: 11.210609
+  duration_ms: 3.461919
   type: 'test'
   ...
 # Subtest: a request that names one batch is linked, assessed and told to wait for quality
 ok 73 - a request that names one batch is linked, assessed and told to wait for quality
   ---
-  duration_ms: 63.788536
+  duration_ms: 19.486929
   type: 'test'
   ...
 # Subtest: "you can use it" is said only when the rules close the release themselves
 ok 74 - "you can use it" is said only when the rules close the release themselves
   ---
-  duration_ms: 24.787654
+  duration_ms: 6.493413
   type: 'test'
   ...
 # Subtest: no batch, or more than one, is never guessed
 ok 75 - no batch, or more than one, is never guessed
   ---
-  duration_ms: 15.157996
+  duration_ms: 4.616423
   type: 'test'
   ...
 # Subtest: a file that cannot be read is said so to the customer
 ok 76 - a file that cannot be read is said so to the customer
   ---
-  duration_ms: 5.873446
+  duration_ms: 0.979591
   type: 'test'
   ...
 # Subtest: tickets outside the customer-request project get no customer answer
 ok 77 - tickets outside the customer-request project get no customer answer
   ---
-  duration_ms: 17.556173
+  duration_ms: 3.204804
   type: 'test'
   ...
-# (node:523927) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/arpit/hackathons/cold-tab/src/core/admin.js is not specified and it doesn't parse as CommonJS.
+# (node:1644690) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/arpit/hackathons/cold-tab/src/core/admin.js is not specified and it doesn't parse as CommonJS.
 # Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 # To eliminate this warning, add "type": "module" to /home/arpit/hackathons/cold-tab/package.json.
 # (Use `node --trace-warnings ...` to show where the warning was created)
@@ -510,113 +510,177 @@ ok 77 - tickets outside the customer-request project get no customer answer
 # Subtest: a sign-off saves a report page with the numbers, the approver and the fingerprint
 ok 78 - a sign-off saves a report page with the numbers, the approver and the fingerprint
   ---
-  duration_ms: 94.317143
+  duration_ms: 23.091872
   type: 'test'
   ...
 # Subtest: a sign-off still succeeds when no space is chosen or Confluence refuses
 ok 79 - a sign-off still succeeds when no space is chosen or Confluence refuses
   ---
-  duration_ms: 27.650406
+  duration_ms: 10.614038
   type: 'test'
   ...
 # Subtest: text typed by a person cannot inject markup into the page
 ok 80 - text typed by a person cannot inject markup into the page
   ---
-  duration_ms: 12.124539
+  duration_ms: 5.694626
   type: 'test'
   ...
 # Subtest: re-running the stored inputs gives the same verdict, and a change in them is noticed
 ok 81 - re-running the stored inputs gives the same verdict, and a change in them is noticed
   ---
-  duration_ms: 16.581156
+  duration_ms: 9.410705
   type: 'test'
   ...
 # Subtest: a release closed by rule gets a report too, and a hold waits for its sign-off
 ok 82 - a release closed by rule gets a report too, and a hold waits for its sign-off
   ---
-  duration_ms: 48.896396
+  duration_ms: 13.78521
   type: 'test'
   ...
 # Subtest: only spaces that exist can be chosen for reports
 ok 83 - only spaces that exist can be chosen for reports
   ---
-  duration_ms: 4.151646
+  duration_ms: 1.122976
   type: 'test'
   ...
-# (node:523936) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/arpit/hackathons/cold-tab/src/core/admin.js is not specified and it doesn't parse as CommonJS.
+# (node:1644696) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/arpit/hackathons/cold-tab/src/core/admin.js is not specified and it doesn't parse as CommonJS.
 # Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 # To eliminate this warning, add "type": "module" to /home/arpit/hackathons/cold-tab/package.json.
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: the sourced profiles are valid, real, quoted and one-time
 ok 84 - the sourced profiles are valid, real, quoted and one-time
   ---
-  duration_ms: 10.083513
+  duration_ms: 2.988464
   type: 'test'
   ...
 # Subtest: one-time allowance: the first excursion is judged on the budget, a second one holds
 ok 85 - one-time allowance: the first excursion is judged on the budget, a second one holds
   ---
-  duration_ms: 18.955187
+  duration_ms: 6.579602
   type: 'test'
   ...
 # Subtest: sample data loads the sourced profiles beside the sample ones, without a sample badge
 ok 86 - sample data loads the sourced profiles beside the sample ones, without a sample badge
   ---
-  duration_ms: 190.482776
+  duration_ms: 47.130514
   type: 'test'
   ...
 # Subtest: re-saving a sourced profile keeps its quote while the link is the same
 ok 87 - re-saving a sourced profile keeps its quote while the link is the same
   ---
-  duration_ms: 25.711944
+  duration_ms: 6.790671
   type: 'test'
   ...
-# (node:523943) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/arpit/hackathons/cold-tab/src/core/admin.js is not specified and it doesn't parse as CommonJS.
+# (node:1644701) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/arpit/hackathons/cold-tab/src/core/admin.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/arpit/hackathons/cold-tab/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: timeline: the first entry below the review threshold is marked once
+ok 88 - timeline: the first entry below the review threshold is marked once
+  ---
+  duration_ms: 2.66177
+  type: 'test'
+  ...
+# Subtest: timeline: the first entry below zero is the last straw, and no milestone repeats
+ok 89 - timeline: the first entry below zero is the last straw, and no milestone repeats
+  ---
+  duration_ms: 0.507127
+  type: 'test'
+  ...
+# Subtest: timeline: earlier warm time is its own row, and can already be below the threshold
+ok 90 - timeline: earlier warm time is its own row, and can already be below the threshold
+  ---
+  duration_ms: 1.037056
+  type: 'test'
+  ...
+# Subtest: timeline: an empty history gives an empty timeline
+ok 91 - timeline: an empty history gives an empty timeline
+  ---
+  duration_ms: 0.351259
+  type: 'test'
+  ...
+# Subtest: checklist: a clean, reproduced, signed assessment is all ok
+ok 92 - checklist: a clean, reproduced, signed assessment is all ok
+  ---
+  duration_ms: 0.815588
+  type: 'test'
+  ...
+# Subtest: checklist: suspect data and warm time with no custodian need attention
+ok 93 - checklist: suspect data and warm time with no custodian need attention
+  ---
+  duration_ms: 0.495536
+  type: 'test'
+  ...
+# Subtest: checklist: a rule walk that does not match the stored verdict needs attention
+ok 94 - checklist: a rule walk that does not match the stored verdict needs attention
+  ---
+  duration_ms: 0.351079
+  type: 'test'
+  ...
+# Subtest: checklist: with no assessment every evidence row is unknown, never ok
+ok 95 - checklist: with no assessment every evidence row is unknown, never ok
+  ---
+  duration_ms: 0.262655
+  type: 'test'
+  ...
+# Subtest: checklist: only a person's signature counts as a signed decision
+ok 96 - checklist: only a person's signature counts as a signed decision
+  ---
+  duration_ms: 0.333847
+  type: 'test'
+  ...
+# Subtest: the panel, get-lot-budget and explain-verdict carry the views without changing the verdict
+ok 97 - the panel, get-lot-budget and explain-verdict carry the views without changing the verdict
+  ---
+  duration_ms: 31.281039
+  type: 'test'
+  ...
+# (node:1644722) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/arpit/hackathons/cold-tab/src/core/admin.js is not specified and it doesn't parse as CommonJS.
 # Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 # To eliminate this warning, add "type": "module" to /home/arpit/hackathons/cold-tab/package.json.
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: assess-excursion returns exactly the numbers the panel shows
-ok 88 - assess-excursion returns exactly the numbers the panel shows
+ok 98 - assess-excursion returns exactly the numbers the panel shows
   ---
-  duration_ms: 123.860083
+  duration_ms: 28.988771
   type: 'test'
   ...
 # Subtest: assess-excursion separates the recommendation from the recorded decision
-ok 89 - assess-excursion separates the recommendation from the recorded decision
+ok 99 - assess-excursion separates the recommendation from the recorded decision
   ---
-  duration_ms: 55.764796
+  duration_ms: 10.140033
   type: 'test'
   ...
 # Subtest: assess-excursion gives nothing away about tickets the caller cannot see
-ok 90 - assess-excursion gives nothing away about tickets the caller cannot see
+ok 100 - assess-excursion gives nothing away about tickets the caller cannot see
   ---
-  duration_ms: 30.695254
+  duration_ms: 5.122769
   type: 'test'
   ...
 # Subtest: assess-excursion says what is missing on a ticket with no batch or no file
-ok 91 - assess-excursion says what is missing on a ticket with no batch or no file
+ok 101 - assess-excursion says what is missing on a ticket with no batch or no file
   ---
-  duration_ms: 24.531076
+  duration_ms: 3.578715
   type: 'test'
   ...
 # Subtest: get-lot-budget returns the tab and its history, and finds a batch whatever the letter case
-ok 92 - get-lot-budget returns the tab and its history, and finds a batch whatever the letter case
+ok 102 - get-lot-budget returns the tab and its history, and finds a batch whatever the letter case
   ---
-  duration_ms: 17.419092
+  duration_ms: 4.122059
   type: 'test'
   ...
 # Subtest: lane-risk counts incidents per route and who held the goods
-ok 93 - lane-risk counts incidents per route and who held the goods
+ok 103 - lane-risk counts incidents per route and who held the goods
   ---
-  duration_ms: 20.074959
+  duration_ms: 4.386568
   type: 'test'
   ...
-1..93
-# tests 93
+1..103
+# tests 103
 # suites 0
-# pass 93
+# pass 103
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 688.09809
+# duration_ms 287.004897
