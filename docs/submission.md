@@ -21,9 +21,9 @@ Cold Tab keeps a running tab of warm time for every batch of cold-chain medicine
 
 ## Evidence status: 18 December 2026
 
-- The current `main` is deployed as Forge development **4.6.0** (21 December 2026). Forge lint clean; 93 tests pass; the Jira/Confluence installation is up to date.
+- The current `main` is deployed as Forge development **4.6.0** (21 December 2026). Forge lint clean; 103 tests pass; the Jira/Confluence installation is up to date.
 - Subsequent draft-wording, split-validation, permission-guard and saved-confirmation corrections are **local and need redeployment**.
-- **93 automated tests pass**, including 15 decision-insight tests. They run against an in-memory Forge/Jira adapter; they are not live system tests.
+- **103 automated tests pass**, including 15 decision-insight tests. They run against an in-memory Forge/Jira adapter; they are not live system tests.
 - [Executable sample outputs](proof/output/) are actual core/tool returns, generated with `npm run proof`. They are not external MCP transcripts or production outcomes.
 - [45 live screenshots](proof/) and nine GIFs: 01–23 show versions 4.1.0–4.4.0 (13 December); 24–45 and five new GIFs show 4.6.0 (21 December).
 - [Four Mermaid diagrams](diagrams/) have matching source, rendered SVG and PNG, visually checked locally. Diagrams explain the design, not a live application session.
@@ -76,7 +76,7 @@ Two profiles carry sourced limits from WHO-prequalified package inserts, Gardasi
 - **Confluence** holds decision reports, claim packs and procedure pages, with independent page access controls.
 - **Rovo and MCP** expose six read-only tools and two skills. They read stored evidence and cannot sign off or change recommendations.
 - **Teamwork Graph** supplies procedure owners, route teams and goals. Read provenance is visible; failures do not manufacture relationships.
-- The **plain JavaScript engine** has no Forge imports, I/O or AI. The **93-test** suite exercises engine and core behavior using the in-memory adapter.
+- The **plain JavaScript engine** has no Forge imports, I/O or AI. The **103-test** suite exercises engine and core behavior using the in-memory adapter.
 - **CI** runs tests and manifest validation and checks committed proof outputs for drift on Node 22/24. The updated workflow has not yet run remotely.
 
 The manifest has no app egress permissions. This does **not** mean information can never leave Atlassian: a user can share reports or enable an external MCP client, and the client may send results to its own model provider. Batch/route views are installation-wide rather than individually filtered by source-ticket permissions. See [privacy](privacy.md) before making data-residency or compliance claims. No Runs on Atlassian badge or certification is asserted here.

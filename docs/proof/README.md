@@ -41,7 +41,7 @@ New GIFs in [`../media/`](../media/): `agent-impact-assessment.gif`, `agent-pre-
 
 Not covered by this session: an accepted call to the transport feed, an outside-client MCP session and a fresh-site install.
 
-Other evidence: [output index](output/README.md) (actual tool returns), [test run](output/test-run.txt) (93 passing), [diagrams](../diagrams/).
+Other evidence: [output index](output/README.md) (actual tool returns), [test run](output/test-run.txt) (103 passing), [diagrams](../diagrams/).
 
 ## Settings
 

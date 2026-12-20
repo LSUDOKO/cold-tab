@@ -20,7 +20,7 @@ The fake clock starts at 10 December 2026 UTC; timestamps in the JSON are fixtur
 | [09-health-check.json](09-health-check.json) | Schema 2/storage/batches OK; sample sources and missing optional/configuration items warn |
 | [10-assess-excursion-tool.json](10-assess-excursion-tool.json) | Stored recommendation remains hold while signed decision is released and outcome is used; detailed evidence and provenance |
 | [11-labels-example.json](11-labels-example.json) | Label add/remove selection for recommendation, quality and override |
-| [test-run.txt](test-run.txt) | Actual final automated test output: 93 tests pass, none fail; not a live system test |
+| [test-run.txt](test-run.txt) | Actual final automated test output: 103 tests pass, none fail; not a live system test |
 
 ## Execution order matters
 

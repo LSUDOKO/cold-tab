@@ -1,7 +1,7 @@
 // What a Rovo agent or an MCP client can ask. Every answer is read from stored results: nothing here is
 // calculated by a language model, and nothing here changes a verdict, a tab or a sign-off.
-import { fmtMinutes, traceRules } from '../engine/index.js';
-import { latestFor, panelView, tabOf } from './intake.js';
+import { fmtMinutes } from '../engine/index.js';
+import { latestFor, panelView, reproduces, reviewChecklist, tabOf, tabTimeline } from './intake.js';
 import { preShipCheck, routeStats } from './routes.js';
 import { entriesOf, keys, listValues, NOTICE, UserError } from './store.js';
 
@@ -93,13 +93,7 @@ export async function explainVerdict(io, { issueKey }) {
   const latest = latestFor(entries, issue.id);
   if (!latest) return missing(`No logger file has been assessed on ${key} yet, so there is no verdict to explain.`);
   const batch = await io.kv.get(keys.batch(latest.batchId));
-  const before = entries.slice(0, entries.indexOf(latest));
-  const earlierWarm = before.some((e) => e.warmIntervals.length > 0) || (batch?.priorMinutes ?? 0) > 0;
-  const rows = traceRules({
-    profile: latest.profile, maxC: latest.stats.maxC, minC: latest.stats.minC, tab: latest.tab,
-    gaps: latest.gaps, excursions: latest.excursions, mktC: latest.mktC, earlierWarm,
-  });
-  const decided = rows.find((r) => r.decided);
+  const { rows, decided, same } = reproduces(batch, entries, latest);
   return {
     found: true, issueKey: key, batchId: latest.batchId, file: latest.filename,
     recommendation: { outcome: latest.verdict.outcome, rule: latest.verdict.rule, ruleName: latest.verdict.ruleName, reason: latest.verdict.reason },
@@ -109,12 +103,13 @@ export async function explainVerdict(io, { issueKey }) {
       result: !r.reached ? 'not reached' : r.decided ? 'matched: this rule decided' : !r.applies ? 'does not apply to this product' : 'checked, did not match',
       checked: r.checked,
     })),
-    reproduced: decided?.rule === latest.verdict.rule,
-    reproducedNote: decided?.rule === latest.verdict.rule
+    reproduced: same,
+    reproducedNote: same
       ? 'Walking the rules again from the stored numbers gives the same rule as the stored verdict.'
       : `Walking the rules again gives ${decided?.rule}, not the stored ${latest.verdict.rule}. Quote the stored verdict and tell a person.`,
     judgedAlone: aloneOf(latest.alone),
     dataQuality: qualityOf(latest.quality),
+    checklist: reviewChecklist({ latest, ticket: view.ticket, reproduced: same }),
     repeatable: { engineVersion: latest.engineVersion, profileVersion: latest.profileVersion, fileFingerprint: latest.fileHash },
     notice: NOTICE,
   };
@@ -164,6 +159,7 @@ export async function getLotBudget(io, { batchId }) {
     budget: span(tab.budgetMinutes), used: span(tab.usedMinutes), left: span(tab.balanceMinutes), overdrawn: tab.balanceMinutes < 0,
     warmTimeBeforeTracking: batch.priorMinutes ? { ...span(batch.priorMinutes), note: batch.priorNote } : null,
     filesCounted: entries.length,
+    timeline: tabTimeline(batch, entries).slice(-MAX_ROWS),
     history: entries.slice(-MAX_ROWS).map((e) => ({ ticket: e.ticketKey, file: e.filename, assessedAt: iso(e.appliedAt), added: span(e.tab.addedMinutes), leftAfter: span(e.tab.balanceMinutes), recommendation: e.verdict.outcome })),
     notice: NOTICE,
   };
