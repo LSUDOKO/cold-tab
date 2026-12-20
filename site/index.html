@@ -8,6 +8,7 @@
 <meta property="og:title" content="Cold Tab">
 <meta property="og:description" content="One running tab of warm time per batch. Release, hold or reject, inside Jira.">
 <meta property="og:image" content="/brand/banner.png">
+<link rel="icon" href="/brand/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fragment+Mono:ital@0;1&family=Halant:wght@300;400;500;600&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
@@ -545,14 +546,113 @@ footer{border-top:1px solid var(--line2);padding:52px 0 30px;font-size:13px;colo
   .js .reveal{opacity:1;transition:none}
   *{transition:none!important}
 }
+
+/* ---------- brand mark ---------- */
+.brand-mark{width:28px;height:28px;flex:none;display:block}
+
+/* ---------- journey ---------- */
+.journey-frame{position:relative;margin-top:48px;border-radius:22px;overflow:hidden;background:#0B1D33;box-shadow:var(--shadow-soft);aspect-ratio:1200/680}
+.journey-frame video{display:block;width:100%;height:100%;object-fit:cover}
+.journey-toggle{position:absolute;right:14px;top:14px;height:36px;padding:0 14px;border-radius:9px;background:rgba(11,29,51,.78);color:#F6F0E9;font:500 12.5px/1 var(--sans);border:1px solid rgba(246,240,233,.22)}
+.journey-toggle:hover{background:rgba(11,29,51,.95)}
+.legs{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:12px}
+.leg{background:var(--surface);border:1px solid var(--line2);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.leg img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
+.leg-body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:4px}
+.leg-name{font:500 14.5px/1.35 var(--sans);color:var(--ink)}
+.leg-cost{font-size:13px;color:var(--body)}
+.leg-left{margin-top:10px;font:400 26px/1.05 var(--serif);color:var(--ink)}
+.leg-left small{display:block;font:400 10px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.leg-meter{height:4px;border-radius:2px;margin-top:8px;background:rgba(43,24,10,.08);overflow:hidden}
+.leg-meter i{display:block;height:100%;border-radius:2px;background:#38BDF8}
+.leg-meter i.warm{background:#F59E0B}
+.leg-meter i.over{background:#EF4444}
+.leg.over-leg .leg-left{color:#B42318}
+.journey-foot{display:flex;justify-content:space-between;align-items:center;gap:12px 24px;flex-wrap:wrap;margin-top:16px;font-size:13px;color:var(--muted)}
+.text-link{color:var(--accent-ink);font-weight:500;border-bottom:1px solid currentColor;padding-bottom:1px}
+.text-link:hover{color:var(--ink)}
+
+/* ---------- tour: live tabs ---------- */
+.tour-tab .live{display:inline-block;margin-right:6px;font:400 10px/1.4 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--accent-ink)}
+.tour-window video.wide{aspect-ratio:1280/596}
+
+/* ---------- proof ---------- */
+.proof-stats{list-style:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin-top:48px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.proof-stats li{padding:22px 18px 20px;border-left:1px solid var(--line2)}
+.proof-stats li:first-child{border-left:0;padding-left:4px}
+.proof-stats b{display:block;font:400 clamp(30px,3.2vw,42px)/1 var(--serif);color:var(--ink);letter-spacing:-.01em}
+.proof-stats span{display:block;margin-top:8px;font-size:12.5px;line-height:1.45;color:var(--body)}
+.proof-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:dense;gap:16px;margin-top:28px}
+.proof-grid figure{margin:0}
+.proof-grid figure.wide{grid-column:span 2;grid-row:span 2}
+.proof-grid a{display:block;border-radius:14px;outline-offset:4px}
+.proof-shot{display:block;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--surface);box-shadow:0 2px 8px rgba(43,24,10,.06);transition:transform .45s var(--ease),box-shadow .45s var(--ease)}
+.proof-shot img{width:100%;height:auto;aspect-ratio:1568/729}
+.proof-grid figcaption{display:flex;gap:10px;align-items:baseline;margin-top:10px;font-size:13px;line-height:1.5;color:var(--body)}
+.proof-grid figcaption .n{flex:none;font:400 10.5px/1.5 var(--mono);color:var(--accent-ink)}
+@media (hover:hover){
+  .proof-grid a:hover .proof-shot{transform:translateY(-4px);box-shadow:0 18px 40px rgba(43,24,10,.16)}
+  .proof-grid a:hover figcaption{color:var(--ink)}
+}
+.proof-foot{margin-top:28px;display:flex;justify-content:center}
+
+/* ---------- for judges ---------- */
+.criteria{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:48px}
+.crit{background:var(--surface);border:1px solid var(--line2);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.crit-thumb{display:block;border-bottom:1px solid var(--line2)}
+.crit-thumb img{width:100%;height:auto;aspect-ratio:1568/729;object-fit:cover;object-position:top left}
+.crit-body{padding:20px 22px 22px;display:flex;flex-direction:column;flex:1}
+.crit h3{font:400 25px/1.15 var(--serif);margin-bottom:8px}
+.crit p{font-size:13.5px;line-height:1.6;color:var(--body)}
+.crit .ev{margin-top:auto;padding-top:14px;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px}
+.crit.bonus{background:#0B1D33;border-color:#0B1D33;color:rgba(246,240,233,.8)}
+.crit.bonus h3{color:#F6F0E9}
+.crit.bonus .micro{color:rgba(246,240,233,.6)}
+.bonus-list{list-style:none;display:flex;flex-direction:column;gap:14px;margin-top:12px}
+.bonus-list b{display:block;color:#F6F0E9;font-weight:500;font-size:14px}
+.bonus-list span{font-size:13px;line-height:1.55}
+.crit.bonus .text-link{color:#7DD3FC}
+.crit.bonus .text-link:hover{color:#F6F0E9}
+.try{display:grid;grid-template-columns:5fr 7fr;gap:40px;align-items:center;margin-top:72px}
+.try figure{margin:0}
+.try figure img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:20px;box-shadow:var(--shadow-soft)}
+.try figcaption{margin-top:10px;font-size:12.5px;color:var(--muted)}
+.try h3{font:400 clamp(28px,3vw,38px)/1.08 var(--serif);margin-bottom:10px}
+.try-lead{font-size:14.5px;line-height:1.65;margin-bottom:18px;max-width:38em}
+.try ol{list-style:none;counter-reset:t;display:flex;flex-direction:column;gap:12px}
+.try li{counter-increment:t;display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;font-size:14.5px;line-height:1.55;color:var(--body)}
+.try li::before{content:counter(t);width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--cream);font:500 12px/26px var(--sans);text-align:center}
+.not-yet{margin-top:20px;padding:14px 16px;border-radius:12px;background:var(--surface);border:1px solid var(--line2);font-size:13.5px;line-height:1.6}
+
+@media (max-width:1140px){
+  .proof-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .proof-stats li:nth-child(4){border-left:0;padding-left:4px}
+  .proof-stats li:nth-child(n+4){border-top:1px solid var(--line2)}
+  .criteria{grid-template-columns:1fr 1fr}
+}
+@media (max-width:760px){
+  .legs{grid-template-columns:1fr 1fr}
+  .proof-grid,.criteria,.try{grid-template-columns:1fr}
+  .proof-grid figure.wide{grid-column:auto;grid-row:auto}
+  .proof-stats{grid-template-columns:1fr 1fr}
+  .proof-stats li,.proof-stats li:nth-child(4){border-left:0;padding-left:4px;border-top:1px solid var(--line2)}
+  .proof-stats li:nth-child(-n+2){border-top:0}
+  .proof-stats li:nth-child(2n){border-left:1px solid var(--line2);padding-left:16px}
+  .try{gap:24px;margin-top:56px}
+  .journey-frame{border-radius:16px}
+}
+@media (max-width:480px){
+  .legs{grid-template-columns:1fr}
+}
+@media (max-width:900px){.nav-links a{white-space:nowrap;flex:none}}
 </style>
 <link rel="stylesheet" href="/motion.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <nav aria-label="Main"><div class="wrap">
-  <div class="nav-links"><a href="#idea">The Idea</a><a href="#how">How It Works</a><a href="#tour">Tour</a><a href="#features">Features</a></div>
-  <a class="brand" href="#"><span class="wordmark">Cold Tab</span></a>
+  <div class="nav-links"><a href="#idea">The Idea</a><a href="#how">How It Works</a><a href="#tour">Tour</a><a href="#features">Features</a><a href="#proof">Proof</a><a href="#judges">For Judges</a></div>
+  <a class="brand" href="#"><img class="brand-mark" src="/brand/mark.svg" width="28" height="28" alt=""><span class="wordmark">Cold Tab</span></a>
   <div class="actions"><a class="text" href="https://github.com/LSUDOKO/cold-tab">Source on GitHub</a><a class="pill-nav" href="/get-started.html#install">Install</a></div>
 </div></nav>
 
@@ -689,6 +789,29 @@ footer{border-top:1px solid var(--line2);padding:52px 0 30px;font-size:13px;colo
   </div>
 </div></section>
 
+<section id="journey"><div class="wrap">
+  <div class="sec-head reveal">
+    <span class="tag-pill">The Journey</span>
+    <h2>One Batch, Four Stops, <span class="tint">One Tab.</span></h2>
+    <p>Follow one batch from the warehouse to the clinic. Each stop passes on its own; the running tab shows where the budget runs out.</p>
+  </div>
+  <div class="journey-frame reveal">
+    <video id="journey-video" autoplay loop muted playsinline preload="metadata" poster="/video/journey-poster.webp" aria-label="Animated illustration: one batch goes from the warehouse (5 h warm) to a truck (4 h), the airport tarmac (2 h) and the clinic (2 h); the ring meter of its 12 h tab runs out at the clinic and the recommendation is Reject"><source src="/video/journey.webm" type="video/webm"><source src="/video/journey.mp4" type="video/mp4"></video>
+    <button class="journey-toggle" type="button" aria-controls="journey-video">Pause</button>
+  </div>
+  <ol class="legs reveal" aria-label="The four stops and the tab left after each">
+    <li class="leg"><img src="/brand/illustrations/warehouse.webp" alt="Illustration of a cold-store warehouse with its loading door open" width="1600" height="1067" loading="lazy"><div class="leg-body"><span class="leg-name">Warehouse door open</span><span class="leg-cost">5 h warm, passes alone</span><span class="leg-left"><small>Tab left</small>7 h</span><span class="leg-meter" aria-hidden="true"><i style="width:58.3%"></i></span></div></li>
+    <li class="leg"><img src="/brand/illustrations/truck.webp" alt="Illustration of a refrigerated truck on the road" width="1600" height="1067" loading="lazy"><div class="leg-body"><span class="leg-name">Truck cooling fails</span><span class="leg-cost">4 h warm, passes alone</span><span class="leg-left"><small>Tab left</small>3 h</span><span class="leg-meter" aria-hidden="true"><i class="warm" style="width:25%"></i></span></div></li>
+    <li class="leg"><img src="/brand/illustrations/plane.webp" alt="Illustration of cargo waiting beside a plane on the tarmac" width="1600" height="1067" loading="lazy"><div class="leg-body"><span class="leg-name">Tarmac wait</span><span class="leg-cost">2 h warm, passes alone</span><span class="leg-left"><small>Tab left</small>1 h</span><span class="leg-meter" aria-hidden="true"><i class="warm" style="width:8.3%"></i></span></div></li>
+    <li class="leg over-leg"><img src="/brand/illustrations/clinic.webp" alt="Illustration of a clinic receiving the delivery" width="1600" height="1067" loading="lazy"><div class="leg-body"><span class="leg-name">Clinic delay</span><span class="leg-cost">2 h warm, passes alone</span><span class="leg-left"><small>Tab left</small>Over by 1 h</span><span class="leg-meter" aria-hidden="true"><i class="over" style="width:100%"></i></span></div></li>
+  </ol>
+  <div class="journey-foot reveal">
+    <span>Illustration · sample numbers, not product limits</span>
+    <a class="text-link" href="/journey.html">Open the interactive version</a>
+  </div>
+</div></section>
+
+
 <section id="how"><div class="wrap">
   <div class="sec-head reveal">
     <span class="tag-pill">Step by Step</span>
@@ -738,7 +861,7 @@ footer{border-top:1px solid var(--line2);padding:52px 0 30px;font-size:13px;colo
   <div class="sec-head reveal">
     <span class="tag-pill">A Quick Look</span>
     <h2>See It <span class="tint">Working</span></h2>
-    <p>Screenshots from a live Jira development site with the app deployed to Forge. Sample batches are labelled as sample data.</p>
+    <p>Screenshots and recordings from a live Jira development site: Forge development 4.6.0 (21 December 2026) and 4.1 to 4.4 (13 December). Sample batches are labelled as sample data.</p>
   </div>
   <div class="tour-layout reveal">
     <div class="tour-tabs" role="tablist" aria-label="Product Tour" aria-orientation="vertical">
@@ -746,6 +869,11 @@ footer{border-top:1px solid var(--line2);padding:52px 0 30px;font-size:13px;colo
       <button class="tour-tab" type="button" role="tab" id="tour-tab-2" aria-controls="tour-panel-2" aria-selected="false" tabindex="-1"><span class="t-num">02</span><span><span class="t-title">The Ticket Panel</span><span class="t-sub">The verdict where the work happens.</span></span></button>
       <button class="tour-tab" type="button" role="tab" id="tour-tab-3" aria-controls="tour-panel-3" aria-selected="false" tabindex="-1"><span class="t-num">03</span><span><span class="t-title">Sourced Product Profiles</span><span class="t-sub">Limits from WHO-prequalified package inserts.</span></span></button>
       <button class="tour-tab" type="button" role="tab" id="tour-tab-4" aria-controls="tour-panel-4" aria-selected="false" tabindex="-1"><span class="t-num">04</span><span><span class="t-title">The Paper Trail</span><span class="t-sub">Claim packs, decision reports and route actions.</span></span></button>
+      <button class="tour-tab" type="button" role="tab" id="tour-tab-5" aria-controls="tour-panel-5" aria-selected="false" tabindex="-1"><span class="t-num">05</span><span><span class="t-title">Rovo Agent: Impact Assessment</span><span class="t-sub"><span class="live">Live · Forge 4.6.0</span>Drafted from Cold Tab tools.</span></span></button>
+      <button class="tour-tab" type="button" role="tab" id="tour-tab-6" aria-controls="tour-panel-6" aria-selected="false" tabindex="-1"><span class="t-num">06</span><span><span class="t-title">Rovo Agent: Pre-ship Draft</span><span class="t-sub"><span class="live">Live · Forge 4.6.0</span>Do not ship, overdrawn by 32 min.</span></span></button>
+      <button class="tour-tab" type="button" role="tab" id="tour-tab-7" aria-controls="tour-panel-7" aria-selected="false" tabindex="-1"><span class="t-num">07</span><span><span class="t-title">Workflow Guard</span><span class="t-sub"><span class="live">Live · Forge 4.6.0</span>An unsigned release cannot reach Done.</span></span></button>
+      <button class="tour-tab" type="button" role="tab" id="tour-tab-8" aria-controls="tour-panel-8" aria-selected="false" tabindex="-1"><span class="t-num">08</span><span><span class="t-title">Batch Split</span><span class="t-sub"><span class="live">Live · Forge 4.6.0</span>Sub-lots inherit the time used.</span></span></button>
+      <button class="tour-tab" type="button" role="tab" id="tour-tab-9" aria-controls="tour-panel-9" aria-selected="false" tabindex="-1"><span class="t-num">09</span><span><span class="t-title">Outcome Follow-up</span><span class="t-sub"><span class="live">Live · Forge 4.6.0</span>What happened to a released batch.</span></span></button>
     </div>
     <div class="tour-panels">
       <div class="tour-panel" role="tabpanel" id="tour-panel-1" aria-labelledby="tour-tab-1">
@@ -806,8 +934,124 @@ footer{border-top:1px solid var(--line2);padding:52px 0 30px;font-size:13px;colo
           <p>A claim pack for the custodian with the most warm time, a decision report for auditors, and the corrective-action ticket route memory opened.</p>
         </div>
       </div>
+      <div class="tour-panel" role="tabpanel" id="tour-panel-5" aria-labelledby="tour-tab-5" hidden>
+        <div class="tour-stage">
+          <div class="window tour-window">
+            <div class="titlebar"><span class="dots-mini"><i></i><i></i><i></i></span><span class="win-title">Rovo: impact assessment</span><span class="win-meta">Live</span></div>
+            <div class="win-body"><video class="wide" autoplay loop muted playsinline preload="none" poster="/video/agent-impact-assessment-poster.webp" aria-label="Recording: the Rovo Excursion Analyst drafts an impact assessment for COLD-2 from Cold Tab tools"><source src="/video/agent-impact-assessment.webm" type="video/webm"><source src="/video/agent-impact-assessment.mp4" type="video/mp4"></video></div>
+          </div>
+        </div>
+        <div class="tour-notes">
+          <span class="micro">What to look for</span>
+          <ul>
+            <li>The Excursion Analyst calls Cold Tab tools for COLD-2</li>
+            <li>Rule low-balance, recommendation hold</li>
+            <li>Custody minutes that match the ticket panel</li>
+            <li>A draft for a person; Rovo only reads and explains</li>
+          </ul>
+        </div>
+      </div>
+      <div class="tour-panel" role="tabpanel" id="tour-panel-6" aria-labelledby="tour-tab-6" hidden>
+        <div class="tour-stage">
+          <div class="window tour-window">
+            <div class="titlebar"><span class="dots-mini"><i></i><i></i><i></i></span><span class="win-title">Rovo: pre-ship draft</span><span class="win-meta">Live</span></div>
+            <div class="win-body"><video class="wide" autoplay loop muted playsinline preload="none" poster="/video/agent-pre-ship-clearance-poster.webp" aria-label="Recording: Rovo drafts a pre-ship clearance for SAMPLE-LOT-B: do not ship, overdrawn by 32 minutes"><source src="/video/agent-pre-ship-clearance.webm" type="video/webm"><source src="/video/agent-pre-ship-clearance.mp4" type="video/mp4"></video></div>
+          </div>
+        </div>
+        <div class="tour-notes">
+          <span class="micro">What to look for</span>
+          <ul>
+            <li>SAMPLE-LOT-B to the Regional clinic</li>
+            <li>58 min left against a usual cost of 1 h 30 min</li>
+            <li>Same numbers as the pre-ship check on the overview</li>
+            <li>A blank “Cleared by” line for a person</li>
+          </ul>
+        </div>
+      </div>
+      <div class="tour-panel" role="tabpanel" id="tour-panel-7" aria-labelledby="tour-tab-7" hidden>
+        <div class="tour-stage">
+          <div class="window tour-window">
+            <div class="titlebar"><span class="dots-mini"><i></i><i></i><i></i></span><span class="win-title">Jira: workflow transition</span><span class="win-meta">Live</span></div>
+            <div class="win-body"><video class="wide" autoplay loop muted playsinline preload="none" poster="/video/workflow-validator-block-poster.webp" aria-label="Recording: moving unsigned COLD-2 to Done fails with Cold Tab's message"><source src="/video/workflow-validator-block.webm" type="video/webm"><source src="/video/workflow-validator-block.mp4" type="video/mp4"></video></div>
+          </div>
+        </div>
+        <div class="tour-notes">
+          <span class="micro">What to look for</span>
+          <ul>
+            <li>“Cold Tab release sign-off” in Jira's validator picker</li>
+            <li>The validator on the COLD workflow's Done transition</li>
+            <li>Unsigned COLD-2 is refused with Cold Tab's message</li>
+            <li>Through REST: COLD-2 got HTTP 400, signed COLD-1 got 204</li>
+          </ul>
+        </div>
+      </div>
+      <div class="tour-panel" role="tabpanel" id="tour-panel-8" aria-labelledby="tour-tab-8" hidden>
+        <div class="tour-stage">
+          <div class="window tour-window">
+            <div class="titlebar"><span class="dots-mini"><i></i><i></i><i></i></span><span class="win-title">Cold Tab: batch split</span><span class="win-meta">Live</span></div>
+            <div class="win-body"><video class="wide" autoplay loop muted playsinline preload="none" poster="/video/batch-split-poster.webp" aria-label="Recording: new batch DEMO-LOT-9 is split into two sub-lots that inherit its 1 h 30 min of used warm time"><source src="/video/batch-split.webm" type="video/webm"><source src="/video/batch-split.mp4" type="video/mp4"></video></div>
+          </div>
+        </div>
+        <div class="tour-notes">
+          <span class="micro">What to look for</span>
+          <ul>
+            <li>New batch DEMO-LOT-9 with 90 min of prior warm time</li>
+            <li>Split into DEMO-LOT-9-A and DEMO-LOT-9-B</li>
+            <li>Each sub-lot starts with the parent's 1 h 30 min used</li>
+            <li>The parent is marked Split and refuses new files</li>
+          </ul>
+        </div>
+      </div>
+      <div class="tour-panel" role="tabpanel" id="tour-panel-9" aria-labelledby="tour-tab-9" hidden>
+        <div class="tour-stage">
+          <div class="window tour-window">
+            <div class="titlebar"><span class="dots-mini"><i></i><i></i><i></i></span><span class="win-title">Cold Tab: outcome</span><span class="win-meta">Live</span></div>
+            <div class="win-body"><video class="wide" autoplay loop muted playsinline preload="none" poster="/video/outcome-follow-up-poster.webp" aria-label="Recording: a released batch is recorded as used"><source src="/video/outcome-follow-up.webm" type="video/webm"><source src="/video/outcome-follow-up.mp4" type="video/mp4"></video></div>
+          </div>
+        </div>
+        <div class="tour-notes">
+          <span class="micro">What to look for</span>
+          <ul>
+            <li>COLD-1 recorded as “the batch was used”, with who and when</li>
+            <li>Used confirms the saving; scrapped removes it</li>
+            <li>Rejected goods cannot be recorded as used</li>
+            <li>coldTabOutcome = "used" in JQL returns COLD-1</li>
+          </ul>
+        </div>
+      </div>
     </div>
   </div>
+</div></section>
+
+<section id="proof"><div class="wrap">
+  <div class="sec-head reveal">
+    <span class="tag-pill">The Evidence</span>
+    <h2>Proof, Not <span class="tint">Promises.</span></h2>
+    <p>Screenshots from the live Jira development site with Forge development 4.6.0, taken on 21 December 2026. Sample batches are labelled as sample data.</p>
+  </div>
+  <ul class="proof-stats reveal" aria-label="Evidence in numbers">
+    <li><b class="count">93</b><span>Automated tests passing</span></li>
+    <li><b class="count">45</b><span>Screenshots from the live site</span></li>
+    <li><b class="count">9</b><span>GIF tours of the live site</span></li>
+    <li><b>4.6.0</b><span>On Forge development; production deployed too</span></li>
+    <li><b class="count">6</b><span>Read-only tools for Rovo and MCP</span></li>
+    <li><b class="count">11</b><span>Indexed JQL fields</span></li>
+  </ul>
+  <div class="proof-grid reveal">
+    <figure class="wide"><a href="/proof/25-hub-impact.jpg" aria-label="Open screenshot 25 full size: Impact tab: 8 files (4 release, 3 hold, 1 reject), 3 caught by the tab, overrides and files waiting for sign-off"><span class="proof-shot"><img src="/proof/25-hub-impact.jpg" alt="Live screenshot 25: Impact tab: 8 files (4 release, 3 hold, 1 reject), 3 caught by the tab, overrides and files waiting for sign-off" width="1568" height="729" loading="lazy" decoding="async"></span><figcaption><span class="n">25</span><span>Impact tab: 8 files (4 release, 3 hold, 1 reject), 3 caught by the tab, overrides and files waiting for sign-off</span></figcaption></a></figure>
+    <figure><a href="/proof/27-ticket-verdict-and-data-quality.jpg" aria-label="Open screenshot 27 full size: Ticket panel: Hold banner, stat cards, data quality “Clean”"><span class="proof-shot"><img src="/proof/27-ticket-verdict-and-data-quality.jpg" alt="Live screenshot 27: Ticket panel: Hold banner, stat cards, data quality “Clean”" width="1568" height="729" loading="lazy" decoding="async"></span><figcaption><span class="n">27</span><span>Ticket panel: Hold banner, stat cards, data quality “Clean”</span></figcaption></a></figure>
+    <figure><a href="/proof/29-ticket-judged-alone-table.jpg" aria-label="Open screenshot 29 full size: Both incidents pass alone; the tab says hold"><span class="proof-shot"><img src="/proof/29-ticket-judged-alone-table.jpg" alt="Live screenshot 29: Both incidents pass alone; the tab says hold" width="1568" height="729" loading="lazy" decoding="async"></span><figcaption><span class="n">29</span><span>Both incidents pass alone; the tab says hold</span></figcaption></a></figure>
+    <figure><a href="/proof/34-rovo-impact-assessment.jpg" aria-label="Open screenshot 34 full size: Rovo Excursion Analyst drafts an impact assessment for COLD-2 from Cold Tab tools"><span class="proof-shot"><img src="/proof/34-rovo-impact-assessment.jpg" alt="Live screenshot 34: Rovo Excursion Analyst drafts an impact assessment for COLD-2 from Cold Tab tools" width="1568" height="729" loading="lazy" decoding="async"></span><figcaption><span class="n">34</span><span>Rovo Excursion Analyst drafts an impact assessment for COLD-2 from Cold Tab tools</span></figcaption></a></figure>
+    <figure><a href="/proof/40-workflow-validator-blocks-done.jpg" aria-label="Open screenshot 40 full size: Moving unsigned COLD-2 to Done fails with Cold Tab's message"><span class="proof-shot"><img src="/proof/40-workflow-validator-blocks-done.jpg" alt="Live screenshot 40: Moving unsigned COLD-2 to Done fails with Cold Tab's message" width="1568" height="729" loading="lazy" decoding="async"></span><figcaption><span class="n">40</span><span>Moving unsigned COLD-2 to Done fails with Cold Tab's message</span></figcaption></a></figure>
+    <figure class="wide"><a href="/proof/36-rovo-pre-ship-clearance.jpg" aria-label="Open screenshot 36 full size: Rovo drafts a pre-ship clearance: do not ship, overdrawn by 32 min"><span class="proof-shot"><img src="/proof/36-rovo-pre-ship-clearance.jpg" alt="Live screenshot 36: Rovo drafts a pre-ship clearance: do not ship, overdrawn by 32 min" width="1568" height="729" loading="lazy" decoding="async"></span><figcaption><span class="n">36</span><span>Rovo drafts a pre-ship clearance: do not ship, overdrawn by 32 min</span></figcaption></a></figure>
+    <figure><a href="/proof/44-hub-pre-ship-check-result.jpg" aria-label="Open screenshot 44 full size: Pre-ship check result, same numbers as the Rovo draft"><span class="proof-shot"><img src="/proof/44-hub-pre-ship-check-result.jpg" alt="Live screenshot 44: Pre-ship check result, same numbers as the Rovo draft" width="1568" height="729" loading="lazy" decoding="async"></span><figcaption><span class="n">44</span><span>Pre-ship check result, same numbers as the Rovo draft</span></figcaption></a></figure>
+    <figure><a href="/proof/31-issue-context-card.jpg" aria-label="Open screenshot 31 full size: The compact issue-context card in the Jira sidebar"><span class="proof-shot"><img src="/proof/31-issue-context-card.jpg" alt="Live screenshot 31: The compact issue-context card in the Jira sidebar" width="1568" height="729" loading="lazy" decoding="async"></span><figcaption><span class="n">31</span><span>The compact issue-context card in the Jira sidebar</span></figcaption></a></figure>
+    <figure><a href="/proof/33-admin-health-check.jpg" aria-label="Open screenshot 33 full size: Settings health check: storage, schema 2, engine 1.1.0, Confluence and Teamwork Graph OK"><span class="proof-shot"><img src="/proof/33-admin-health-check.jpg" alt="Live screenshot 33: Settings health check: storage, schema 2, engine 1.1.0, Confluence and Teamwork Graph OK" width="1568" height="729" loading="lazy" decoding="async"></span><figcaption><span class="n">33</span><span>Settings health check: storage, schema 2, engine 1.1.0, Confluence and Teamwork Graph OK</span></figcaption></a></figure>
+    <figure class="wide"><a href="/proof/41-hub-saved-loss.jpg" aria-label="Open screenshot 41 full size: Saved loss: 1 batch kept, worth 48,000, linked to its goal"><span class="proof-shot"><img src="/proof/41-hub-saved-loss.jpg" alt="Live screenshot 41: Saved loss: 1 batch kept, worth 48,000, linked to its goal" width="1568" height="729" loading="lazy" decoding="async"></span><figcaption><span class="n">41</span><span>Saved loss: 1 batch kept, worth 48,000, linked to its goal</span></figcaption></a></figure>
+    <figure><a href="/proof/42-hub-routes.jpg" aria-label="Open screenshot 42 full size: Routes with trips, incidents, usual cost, team and the corrective-action ticket"><span class="proof-shot"><img src="/proof/42-hub-routes.jpg" alt="Live screenshot 42: Routes with trips, incidents, usual cost, team and the corrective-action ticket" width="1568" height="729" loading="lazy" decoding="async"></span><figcaption><span class="n">42</span><span>Routes with trips, incidents, usual cost, team and the corrective-action ticket</span></figcaption></a></figure>
+    <figure><a href="/proof/24-hub-batches-after-split.jpg" aria-label="Open screenshot 24 full size: After a split: each sub-lot starts with the parent's 1 h 30 min used"><span class="proof-shot"><img src="/proof/24-hub-batches-after-split.jpg" alt="Live screenshot 24: After a split: each sub-lot starts with the parent's 1 h 30 min used" width="1568" height="729" loading="lazy" decoding="async"></span><figcaption><span class="n">24</span><span>After a split: each sub-lot starts with the parent's 1 h 30 min used</span></figcaption></a></figure>
+  </div>
+  <div class="proof-foot reveal"><a class="btn ghost" href="https://github.com/LSUDOKO/cold-tab/tree/main/docs/proof">All 45 Screenshots on GitHub<span class="btn-ico" aria-hidden="true"><svg viewBox="0 0 10 10"><path d="M3 1.5 7.5 5 3 8.5z"/></svg></span></a></div>
 </div></section>
 
 <section id="features"><div class="wrap track-grid">
@@ -896,6 +1140,41 @@ footer{border-top:1px solid var(--line2);padding:52px 0 30px;font-size:13px;colo
 
 
 
+<section id="judges"><div class="wrap">
+  <div class="sec-head reveal">
+    <span class="tag-pill">For Judges</span>
+    <h2>Five Criteria, <span class="tint">Each with Evidence.</span></h2>
+    <p>Codegeist weighs five criteria equally. Each card links to a live screenshot or a file in the repository.</p>
+  </div>
+  <div class="criteria reveal">
+    <article class="crit"><a class="crit-thumb" href="/proof/25-hub-impact.jpg" tabindex="-1" aria-hidden="true"><img src="/proof/25-hub-impact.jpg" alt="" width="1568" height="729" loading="lazy" decoding="async"></a><div class="crit-body"><h3>Potential Impact</h3><p>Quality teams judge each excursion alone, so a batch can pass four times and still be ruined. Cold Tab keeps one running budget per batch and counts what it caught and what it saved.</p><div class="ev"><a class="text-link" href="/proof/25-hub-impact.jpg">Impact tab: 3 caught by the tab</a> <a class="text-link" href="/proof/41-hub-saved-loss.jpg">Saved loss: 48,000</a></div></div></article>
+    <article class="crit"><a class="crit-thumb" href="/proof/29-ticket-judged-alone-table.jpg" tabindex="-1" aria-hidden="true"><img src="/proof/29-ticket-judged-alone-table.jpg" alt="" width="1568" height="729" loading="lazy" decoding="async"></a><div class="crit-body"><h3>Innovation</h3><p>A release desk for medicine inside Jira. Each incident is shown judged alone beside the cumulative verdict, so the gap is visible on every ticket.</p><div class="ev"><a class="text-link" href="/proof/29-ticket-judged-alone-table.jpg">Judged alone vs on the tab</a></div></div></article>
+    <article class="crit"><a class="crit-thumb" href="/proof/40-workflow-validator-blocks-done.jpg" tabindex="-1" aria-hidden="true"><img src="/proof/40-workflow-validator-blocks-done.jpg" alt="" width="1568" height="729" loading="lazy" decoding="async"></a><div class="crit-body"><h3>Technological Implementation</h3><p>A deterministic engine of 9 ordered rules, 93 automated tests, 11 indexed JQL fields, a workflow validator, a Rovo agent, an MCP server, Teamwork Graph lookups and Confluence reports. No language model decides a verdict.</p><div class="ev"><a class="text-link" href="https://github.com/LSUDOKO/cold-tab/blob/main/docs/proof/output/test-run.txt">Test run</a> <a class="text-link" href="https://github.com/LSUDOKO/cold-tab/blob/main/manifest.yml">Manifest</a> <a class="text-link" href="/proof/40-workflow-validator-blocks-done.jpg">Validator blocking Done</a></div></div></article>
+    <article class="crit"><a class="crit-thumb" href="/proof/27-ticket-verdict-and-data-quality.jpg" tabindex="-1" aria-hidden="true"><img src="/proof/27-ticket-verdict-and-data-quality.jpg" alt="" width="1568" height="729" loading="lazy" decoding="async"></a><div class="crit-body"><h3>Design</h3><p>One ticket panel answers the whole question: verdict banner, four stat cards, data quality, chart, judged-alone table, custody, route warning and sign-off. Sample data is always badged.</p><div class="ev"><a class="text-link" href="/proof/27-ticket-verdict-and-data-quality.jpg">Ticket panel</a> <a class="text-link" href="/proof/31-issue-context-card.jpg">Issue sidebar card</a></div></div></article>
+    <article class="crit"><a class="crit-thumb" href="/proof/26-hub-impact-jira-searches.jpg" tabindex="-1" aria-hidden="true"><img src="/proof/26-hub-impact-jira-searches.jpg" alt="" width="1568" height="729" loading="lazy" decoding="async"></a><div class="crit-body"><h3>Presentation</h3><p>Live recordings of every new flow, a feature catalogue, an admin guide, diagrams, and a proof index that separates live evidence from test output.</p><div class="ev"><a class="text-link" href="https://github.com/LSUDOKO/cold-tab/tree/main/docs/proof">Proof index</a> <a class="text-link" href="https://github.com/LSUDOKO/cold-tab/blob/main/docs/features.md">Feature catalogue</a></div></div></article>
+    <article class="crit bonus"><div class="crit-body"><span class="micro">Bonus prizes</span><h3 style="margin-top:10px">Agents, MCP and the Teamwork Graph</h3><ul class="bonus-list">
+      <li><b>Best Agents</b><span>The Excursion Analyst drafts from six Cold Tab tools. <a class="text-link" href="/proof/34-rovo-impact-assessment.jpg">Live draft</a></span></li>
+      <li><b>Best App with Atlassian MCP</b><span><code>rovo:mcp</code> exposes the same six read-only tools.</span></li>
+      <li><b>Best Teamwork Graph Integration</b><span>Approver, route team and goal come from the graph and change what the app does. <a class="text-link" href="/proof/33-admin-health-check.jpg">Health check</a></span></li>
+    </ul></div></article>
+  </div>
+  <div class="try reveal">
+    <figure><img src="/brand/illustrations/qa-person.webp" alt="Illustration of a quality reviewer checking a batch record at a desk" width="1600" height="1067" loading="lazy"><figcaption>Illustration</figcaption></figure>
+    <div>
+      <h3>Try It in Five Minutes</h3>
+      <p class="try-lead">On a site with the sample data loaded and the validator on the Done transition (see <a class="text-link" href="/get-started.html">Get Started</a>):</p>
+      <ol>
+        <li><span>Open the sample ticket <b>COLD-2</b>. The Cold Tab panel shows <b>Hold</b>, rule <code>low-balance</code>.</span></li>
+        <li><span>Open the Cold Tab overview page and choose the <b>Impact</b> tab.</span></li>
+        <li><span>In Rovo, ask the Excursion Analyst: <b>“Draft an impact assessment for COLD-2”</b>.</span></li>
+        <li><span>Try moving <b>COLD-2</b> to Done. The validator refuses it until a person signs off.</span></li>
+        <li><span>Open <b>Pre-ship check</b> and choose <b>SAMPLE-LOT-B</b> to the <b>Regional clinic</b>: do not ship this way.</span></li>
+      </ol>
+      <p class="not-yet"><b>Not yet verified:</b> an accepted call to the transport feed, an outside-client MCP session and a fresh-site install.</p>
+    </div>
+  </div>
+</div></section>
+
 <section id="faq"><div class="wrap">
   <div class="sec-head reveal">
     <span class="tag-pill">FAQ</span>
@@ -942,7 +1221,7 @@ footer{border-top:1px solid var(--line2);padding:52px 0 30px;font-size:13px;colo
 <footer><div class="wrap">
   <div class="f-grid">
     <div>
-      <div class="f-brand"><span>Cold Tab</span></div>
+      <div class="f-brand"><img class="brand-mark" src="/brand/mark.svg" width="28" height="28" alt=""><span>Cold Tab</span></div>
       <p>A release desk for temperature-sensitive medicine, built inside Jira. Every batch keeps one running tab of warm time, with every number shown.</p>
     </div>
     <div class="f-col">
@@ -952,6 +1231,8 @@ footer{border-top:1px solid var(--line2);padding:52px 0 30px;font-size:13px;colo
       <a href="#tour">Tour</a>
       <a href="#features">Features</a>
       
+      <a href="#proof">Proof</a>
+      <a href="#judges">For Judges</a>
       <a href="#faq">FAQ</a>
     </div>
     <div class="f-col">
@@ -1094,7 +1375,7 @@ footer{border-top:1px solid var(--line2);padding:52px 0 30px;font-size:13px;colo
   if(tourSection){
     if(reduce){
       [].slice.call(document.querySelectorAll('.tour-window video')).forEach(function(v){
-        v.autoplay=false; v.removeAttribute('autoplay'); v.pause();
+        v.autoplay=false; v.removeAttribute('autoplay'); v.pause(); v.load();
       });
     }
     if('IntersectionObserver' in window){
@@ -1104,6 +1385,27 @@ footer{border-top:1px solid var(--line2);padding:52px 0 30px;font-size:13px;colo
       },{threshold:.15}).observe(tourSection);
     }else{tourVisible=true;syncVideos();}
     document.addEventListener('visibilitychange',syncVideos);
+  }
+
+  /* Journey film: plays only while visible; a button pauses it; reduced motion shows the poster. */
+  var jv=document.getElementById('journey-video'), jb=document.querySelector('.journey-toggle');
+  if(jv){
+    var jUser=false, jVisible=false, jr=reduce;
+    function jSync(){
+      var run=!jr&&!jUser&&jVisible&&!document.hidden;
+      if(run){var p=jv.play();if(p&&p.catch)p.catch(function(){});}else jv.pause();
+      if(jb){jb.textContent=jUser?'Play':'Pause';}
+    }
+    if(jr){jv.autoplay=false;jv.removeAttribute('autoplay');jv.pause();jv.load();jUser=true;}
+    if(jb) jb.addEventListener('click',function(){
+      if(jr){jr=false;jUser=false;}else jUser=!jUser;
+      jSync();
+    });
+    if('IntersectionObserver' in window){
+      new IntersectionObserver(function(en){jVisible=en[0].isIntersecting;jSync();},{threshold:.2}).observe(jv);
+    }else{jVisible=true;}
+    document.addEventListener('visibilitychange',jSync);
+    jSync();
   }
 
   /* FAQ: animate the answer open and closed. */
