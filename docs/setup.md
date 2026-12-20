@@ -74,9 +74,9 @@ To use the tools from another AI client, a site admin first turns them on in Atl
 
 The outside-client procedure and its pending status are in [mcp-outside-test.md](mcp-outside-test.md). Eight agent acceptance prompts are in [agent-tests.md](agent-tests.md); direct core tests do not establish the agent's actual tool choices.
 
-## Decision-insight update (18 December 2026)
+## Decision-insight update (18–21 December 2026)
 
-Package 0.2.0 was deployed as Forge development **4.5.0**; lint, packaging and manifest validation succeeded and the Jira/Confluence installation is up to date. Later draft-wording, split-validation, server-side permission and saved-confirmation corrections remain local pending a new deployment. The working tree passes **93 tests**, including 15 decision-insight tests; engine version is 1.1.0 and schema is 2.
+The current `main` was deployed as Forge development **4.6.0** on 21 December 2026; lint, packaging and manifest validation succeeded and the Jira/Confluence installation is up to date. The new screens, both Rovo drafting flows and the workflow validator were then checked live ([proof 24–45](proof/README.md)). The working tree passes **93 tests**, including 15 decision-insight tests; engine version is 1.1.0 and schema is 2.
 
 Added incident-alone comparison, data-quality checks, Impact, inherited batch split, outcome follow-up, explanation/draft tools and second skill, graph provenance/log, health/onboarding, issue-context lozenge, labels and expanded JQL. [Feature catalogue](features.md), [admin guide](admin-guide.md) and [user guide](user-guide.md) explain the details.
 
@@ -85,13 +85,15 @@ Added incident-alone comparison, data-quality checks, Impact, inherited batch sp
 | Core feature outputs and negative cases | Automated pass; [real sample outputs](proof/output/) |
 | Schema migration/idempotence, health and permission-denial cases | Automated pass |
 | Mermaid architecture/sequence/verdict/data model | Rendered locally to SVG/PNG and visually checked |
-| New panel/Impact/Split/follow-up/health/sidebar interactions | Browser verification pending |
-| New JQL aliases/labels on the real site | Pending; adapter outputs and manifest tested |
-| New Rovo flows and external MCP session | Live pending; direct functions tested |
-| Fresh-site upgrade, accepted live feed and workflow enforcement | Pending |
+| New panel/Impact/Split/follow-up/health/sidebar interactions | Live pass on 4.6.0 ([24–33](proof/README.md)) |
+| New JQL aliases/labels on the real site | Live pass: `coldTabVerdict`, `coldTabOutcome`, labels |
+| New Rovo flows | Live pass ([34–37](proof/README.md)) |
+| External MCP session | Pending; direct functions tested |
+| Workflow enforcement | Live pass: unsigned Done refused ([40](proof/40-workflow-validator-blocks-done.jpg)) |
+| Fresh-site upgrade and accepted live feed | Pending |
 | Keyboard/screen-reader and large-site/concurrency qualification | Pending |
 
-New live screenshots could not be captured in this session. The terminal browser requires an unsupported terminal protocol; copying a signed-in browser profile was blocked and was not pursued. Existing proof images remain labelled as earlier versions.
+Live checks on 21 December 2026 were made in a signed-in browser on the development site. Pictures 01–23 remain labelled as earlier versions.
 
 ## Commands
 

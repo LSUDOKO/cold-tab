@@ -4,16 +4,44 @@ Screenshots taken on 13 December 2026 on a Jira development site, with versions 
 
 Everything on the three `SAMPLE-LOT` batches is sample data. Batch `GARD-LOT-7` is a test batch on the Gardasil 9 profile, whose limits come from the WHO-prequalified package insert.
 
-## Decision-insight evidence (18 December 2026)
+## Version 4.6.0 live checks (21 December 2026)
 
-The original 4.5.0 feature build was deployed to Forge development. Local code now passes 93 tests; subsequent draft-wording, split-validation, permission and saved-confirmation corrections need another deploy. **No new live screenshots are claimed.** Browser access was unavailable; the 23 images below still prove versions 4.1.0–4.4.0 only.
+The current `main` was deployed to Forge development as version 4.6.0 and each new feature was used by hand on the same development site in a signed-in browser. Pictures 24–45 and the five new GIFs come from that session. Pictures 01–23 stay labelled as versions 4.1.0–4.4.0.
 
-- [Output index](output/README.md): actual sample-core JSON/text, not live API/MCP transcripts.
-- [Test run](output/test-run.txt): 93 passing tests.
-- [Mermaid diagrams](../diagrams/): source, rendered SVG and PNG, visually checked in a clean headless browser. These are diagrams, not application screenshots.
-- [New feature details](../features.md), [agent cases](../agent-tests.md) and [outside-client test](../mcp-outside-test.md).
+What the session changed on the site: batch `DEMO-LOT-9` was created (90 min prior warm time) and split into `DEMO-LOT-9-A` and `DEMO-LOT-9-B`; COLD-1 got a "used" outcome and was moved to Done; the Cold Tab release sign-off validator was added to the Done transition of the COLD workflow.
 
-Pending screenshots: incident-alone comparison/quality panel, outcome follow-up, hub Impact/Split/JQL, settings health/graph reads and dynamic sidebar. Capture these on the deployed build after the new UI/access checks; do not relabel old images as new proof.
+| Picture | What it shows |
+| --- | --- |
+| [24](24-hub-batches-after-split.jpg) | Overview after a split: the parent is marked Split, each sub-lot starts with the parent's 1 h 30 min used |
+| [25](25-hub-impact.jpg) | Impact tab: 8 files (4 release, 3 hold, 1 reject), 3 caught by the tab, median time to decision, overrides, waiting for sign-off |
+| [26](26-hub-impact-jira-searches.jpg) | Caught-by-the-tab table and the seven ready-made Jira searches built on the indexed fields |
+| [27](27-ticket-verdict-and-data-quality.jpg) | Ticket panel: Hold banner, stat cards, data quality "Clean" |
+| [28](28-ticket-chart-and-judged-alone.jpg) | Chart with excursion shapes and the start of "Judged alone, and on the tab" |
+| [29](29-ticket-judged-alone-table.jpg) | Both incidents pass alone; the tab says hold. Similar past incidents |
+| [30](30-ticket-custody-repeat-route-signoff.jpg) | Custody legs, repeat-route warning linking COLD-5, claim pack, sign-off with the approver from the Teamwork Graph |
+| [31](31-issue-context-card.jpg) | The compact issue-context card in the Jira sidebar with the Released and Release lozenges |
+| [32](32-outcome-recorded.jpg) | Outcome follow-up recorded: "the batch was used", with who and when |
+| [33](33-admin-health-check.jpg) | Settings health check: storage, schema 2, engine 1.1.0, batches, Confluence and Teamwork Graph OK; three admin to-dos flagged honestly |
+| [34](34-rovo-impact-assessment.jpg) | Rovo Excursion Analyst drafts an impact assessment for COLD-2 from Cold Tab tools |
+| [35](35-rovo-impact-rule-and-custody.jpg) | The same draft: rule `low-balance`, hold, custody minutes that match the panel |
+| [36](36-rovo-pre-ship-clearance.jpg) | Rovo drafts a pre-ship clearance: do not ship, overdrawn by 32 min |
+| [37](37-rovo-pre-ship-draft-note.jpg) | The draft note with a blank "Cleared by" line for a person |
+| [38](38-workflow-validator-in-rule-picker.jpg) | Jira's rule picker lists "Cold Tab release sign-off" as a validator |
+| [39](39-workflow-validator-on-done.jpg) | The validator on the Done transition |
+| [40](40-workflow-validator-blocks-done.jpg) | Moving unsigned COLD-2 to Done fails with Cold Tab's message. Through REST, COLD-2 got HTTP 400 and signed COLD-1 got 204 |
+| [41](41-hub-saved-loss.jpg) | Saved loss: 1 batch kept, worth 48,000, linked to its goal |
+| [42](42-hub-routes.jpg) | Routes with trips, incidents, usual cost, team and the corrective-action ticket |
+| [43](43-hub-incidents.jpg) | Every assessed file with its verdict, including the JSM requests CCR-1 and CCR-2 |
+| [44](44-hub-pre-ship-check-result.jpg) | Pre-ship check result, same numbers as the Rovo draft. The split parent is not offered for shipping |
+| [45](45-hub-product-profiles.jpg) | Product profiles with sources and versions; sample limits badged |
+
+Also checked through Jira REST: `coldTabVerdict = "hold"` returns COLD-7, COLD-2, CCR-1; `coldTabOutcome = "used"` returns COLD-1; COLD-1 carries the labels `coldtab-release` and `coldtab-used`.
+
+New GIFs in [`../media/`](../media/): `agent-impact-assessment.gif`, `agent-pre-ship-clearance.gif`, `workflow-validator-block.gif`, `batch-split.gif`, `outcome-follow-up.gif`.
+
+Not covered by this session: an accepted call to the transport feed, an outside-client MCP session and a fresh-site install.
+
+Other evidence: [output index](output/README.md) (actual tool returns), [test run](output/test-run.txt) (93 passing), [diagrams](../diagrams/).
 
 ## Settings
 
@@ -70,4 +98,4 @@ Pending screenshots: incident-alone comparison/quality panel, outcome follow-up,
 
 ## GIF tours
 
-The GIFs in [`../media/`](../media/) are built from these screenshots: the overview page, the ticket panel, the sourced profile and the paper trail.
+The four older GIFs in [`../media/`](../media/) are built from pictures 01–23. The five 4.6.0 GIFs are direct recordings of the live session.
