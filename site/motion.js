@@ -68,10 +68,10 @@
     [].forEach.call(document.querySelectorAll('.idea-toggle button'),function(b){b.addEventListener('click',request);});
   }
 
-  /* #11 Page colour: cream drifts to sand as the dark idea panel nears the centre. */
+  /* #11 Page colour: black drifts to a deep verdigris as the idea panel nears the centre. */
   var panel=document.querySelector('.idea-panel');
   if(panel&&!reduce){
-    var from=[246,240,233], to=[240,232,221];
+    var from=[0,0,0], to=[2,9,6];
     onScroll.push(function(){
       var r=panel.getBoundingClientRect(), vh=window.innerHeight;
       var t=1-clamp(Math.abs(r.top+r.height/2-vh/2)/(vh*.95),0,1);
