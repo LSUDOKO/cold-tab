@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cold Tab: one batch, one tab of warm time</title>
+<style>
+  :root{--paper:#F6F0E9;--ink:#0B1D33;--body:#4A5A6E;--ice:#38BDF8;--amber:#F59E0B;--red:#EF4444;--track:#E2D8CC}
+  *{box-sizing:border-box;margin:0}
+  html,body{background:var(--paper);color:var(--ink);font-family:"IBM Plex Sans",system-ui,sans-serif}
+  .j{position:relative;max-width:1200px;margin:0 auto;padding:18px}
+  .scene{position:relative;border-radius:22px;overflow:hidden;aspect-ratio:16/9;background:#F3EBE0 url(/brand/illustrations/hero-journey.webp) center/cover no-repeat;box-shadow:0 24px 60px rgba(11,29,51,.14)}
+  .route{position:absolute;inset:0;width:100%;height:100%}
+  .stop{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:6px;opacity:.35;transition:opacity .4s}
+  .stop.on{opacity:1}
+  .chip{background:#fff;border-radius:12px;padding:7px 11px;font-size:clamp(10px,1.25vw,14px);line-height:1.25;box-shadow:0 8px 22px rgba(11,29,51,.16);white-space:nowrap;text-align:center}
+  .chip b{display:block;font-size:1.05em}
+  .chip .ok{color:#0E7A4E;font-weight:600}
+  .pin{width:14px;height:14px;border-radius:50%;background:var(--ice);border:3px solid #fff;box-shadow:0 0 0 2px var(--ink)}
+  .stop.warm .pin{background:var(--amber)}
+  .stop.over .pin{background:var(--red)}
+  .box{position:absolute;width:22px;height:22px;border-radius:6px;background:#fff;border:2.5px solid var(--ink);transform:translate(-50%,-50%);box-shadow:0 6px 14px rgba(11,29,51,.25)}
+  .box::after{content:"";position:absolute;inset:4px;border-radius:2px;background:var(--ice)}
+  .box.warm::after{background:var(--amber)} .box.over::after{background:var(--red)}
+  .meter{position:absolute;right:2.2%;top:4%;width:23%;min-width:150px;background:rgba(255,255,255,.94);border-radius:18px;padding:14px 14px 12px;box-shadow:0 14px 36px rgba(11,29,51,.18);text-align:center}
+  .meter svg{width:72%;display:block;margin:0 auto}
+  .meter .lbl{font-size:clamp(9px,1vw,12px);letter-spacing:.08em;text-transform:uppercase;color:var(--body)}
+  .meter .left{font-size:clamp(14px,2vw,26px);font-weight:600;margin-top:4px}
+  .meter .verdict{margin-top:8px;display:inline-block;border-radius:999px;padding:4px 12px;font-weight:600;font-size:clamp(10px,1.2vw,14px);background:#DCF5EA;color:#0E7A4E}
+  .meter .verdict.hold{background:#FDF0D5;color:#9A5B00}
+  .meter .verdict.reject{background:#FDE2E0;color:#B42318}
+  .note{position:absolute;left:2%;top:4%;background:rgba(11,29,51,.86);color:#E6F6FE;border-radius:12px;padding:8px 12px;font-size:clamp(9px,1.05vw,13px);max-width:44%}
+  .tabbar{position:absolute;left:4%;right:4%;top:82%;height:9%;border-radius:12px;background:rgba(255,255,255,.7);box-shadow:inset 0 0 0 2px rgba(11,29,51,.08);overflow:visible}
+  .tabbar i{position:absolute;top:0;bottom:0;border-radius:10px;display:flex;align-items:center;padding-left:10px;font-style:normal;font-size:clamp(9px,1.1vw,14px);font-weight:600;color:#0B1D33;overflow:hidden;white-space:nowrap}
+  .tabbar i:nth-child(1){background:#38BDF8}.tabbar i:nth-child(2){background:#7DD3FC}.tabbar i:nth-child(3){background:#F59E0B}.tabbar i:nth-child(4){background:#EF4444;color:#fff}
+  .tabbar .line{position:absolute;top:-22%;bottom:-22%;width:0;border-left:3px dashed #0B1D33;left:92.3%}
+  .tabbar .line span{position:absolute;bottom:105%;left:-4px;font-size:clamp(9px,1vw,12px);white-space:nowrap;color:#0B1D33;transform:translateX(-100%)}
+  .tabcap{position:absolute;left:4%;top:78.2%;font-size:clamp(9px,1vw,12px);letter-spacing:.08em;text-transform:uppercase;color:#4A5A6E}
+  .foot{display:flex;justify-content:space-between;gap:12px;margin-top:10px;font-size:12px;color:var(--body)}
+  @media (prefers-reduced-motion:reduce){.stop{transition:none}}
+</style>
+</head>
+<body>
+<div class="j">
+  <div class="scene" role="img" aria-label="Illustration: one batch travels from warehouse to truck to airport tarmac to clinic. Each incident passes on its own (5 h, 4 h, 2 h, 2 h), but the batch's 12 hour warm-time tab is overdrawn by 1 hour at the clinic, so Cold Tab recommends reject. Sample numbers.">
+    <svg class="route" viewBox="0 0 1000 562.5" preserveAspectRatio="none" aria-hidden="true">
+      <line x1="60" y1="393" x2="955" y2="393" stroke="#0B1D33" stroke-opacity=".18" stroke-width="5" stroke-linecap="round"/>
+      <line id="trail" x1="60" y1="393" x2="60" y2="393" stroke="#38BDF8" stroke-width="5" stroke-linecap="round"/>
+    </svg>
+    <div class="note" id="note">Each incident is checked on its own today. Watch what happens when they share one tab.</div>
+    <div class="stop" data-x="10" id="s0"><div class="chip"><b>Warehouse door</b>5 h warm · <span class="ok">passes alone</span></div><i class="pin"></i></div>
+    <div class="stop" data-x="34" id="s1"><div class="chip"><b>Truck cooling fails</b>4 h warm · <span class="ok">passes alone</span></div><i class="pin"></i></div>
+    <div class="stop" data-x="58" id="s2"><div class="chip"><b>Tarmac wait</b>2 h warm · <span class="ok">passes alone</span></div><i class="pin"></i></div>
+    <div class="stop" data-x="86" id="s3"><div class="chip"><b>Clinic delay</b>2 h warm · <span class="ok">passes alone</span></div><i class="pin"></i></div>
+    <div class="tabcap">One running tab for the batch</div>
+    <div class="tabbar" aria-hidden="true"><i id="b0"></i><i id="b1"></i><i id="b2"></i><i id="b3"></i><div class="line"><span>12 h budget ends</span></div></div>
+    <div class="box" id="box"></div>
+    <div class="meter">
+      <div class="lbl">Batch tab · 12 h budget</div>
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <circle cx="60" cy="60" r="48" fill="none" stroke="#E2D8CC" stroke-width="12"/>
+        <circle id="arcLeft" cx="60" cy="60" r="48" fill="none" stroke="#38BDF8" stroke-width="12" stroke-linecap="round" transform="rotate(-90 60 60)" stroke-dasharray="301.6 301.6"/>
+        <circle id="arcOver" opacity="0" cx="60" cy="60" r="48" fill="none" stroke="#EF4444" stroke-width="12" stroke-linecap="round" transform="rotate(-90 60 60)" stroke-dasharray="0 301.6"/>
+        <text id="pct" x="60" y="67" text-anchor="middle" font-size="22" font-weight="600" fill="#0B1D33" font-family="IBM Plex Sans,system-ui">12 h</text>
+      </svg>
+      <div class="left" id="left">12 h left</div>
+      <div class="verdict" id="verdict">Release</div>
+    </div>
+  </div>
+  <div class="foot"><span>Illustration · sample numbers, not product limits</span><span>Cold Tab · decision support; a qualified person signs off</span></div>
+</div>
+<script>
+(() => {
+  const legs=[5,4,2,2], X=[10,34,58,86], BUDGET=12, LOOP=12000;
+  const C=2*Math.PI*48, $=id=>document.getElementById(id);
+  const stops=[0,1,2,3].map(i=>$('s'+i)), box=$('box'), scene=document.querySelector('.scene');
+  stops.forEach(s=>{s.style.left=s.dataset.x+'%';s.style.top='66%'});
+  const fmt=h=>{const m=Math.round(Math.abs(h)*60);return Math.floor(m/60)+' h'+(m%60?' '+(m%60)+' min':'')};
+  const notes=['Each incident is checked on its own today. Watch what happens when they share one tab.',
+    'Warehouse door: 5 h warm. Fine on its own. The tab has 7 h left.',
+    'Truck cooling fails: 4 h. Still fine on its own. The tab has 3 h left.',
+    'Tarmac wait: 2 h. Fine on its own. Only 1 h left on the tab.',
+    'Clinic delay: 2 h. Fine on its own, but the tab is overdrawn by 1 h. Reject.'];
+  const names=['Warehouse 5 h','Truck 4 h','Tarmac 2 h','Clinic 2 h'];
+  function render(t){ // t in [0,1)
+    const p=Math.min(1,t/0.86), pos=p*4;                 // 4 legs over 86% of the loop, then hold
+    const leg=Math.min(3,Math.floor(pos)), f=p>=1?1:pos-leg;
+    const travel=Math.min(1,f/0.4), dwell=Math.max(0,(f-0.4)/0.6); // move to the stop, then the warm time accrues there
+    let used=0; for(let i=0;i<leg;i++) used+=legs[i]; used+=legs[leg]*dwell;
+    const left=BUDGET-used;
+    const x0=leg===0?4:X[leg-1], x=x0+(X[leg]-x0)*travel;
+    box.style.left=x+'%'; box.style.top='70.5%';
+    $('trail').setAttribute('x2',x*10);
+    const state=left<0?'over':left<3?'warm':'';
+    box.className='box '+state;
+    let acc=0;
+    stops.forEach((s,i)=>{acc+=legs[i];const done=i<leg||(i===leg&&dwell>0);s.classList.toggle('on',done);s.classList.toggle('warm',done&&BUDGET-acc<3&&BUDGET-acc>=0);s.classList.toggle('over',done&&BUDGET-acc<0)});
+    let off=0; for(let i=0;i<4;i++){const h=i<leg?legs[i]:i===leg?legs[i]*dwell:0;const b=$('b'+i);b.style.left=(off/13*100)+'%';b.style.width=(h/13*100)+'%';b.textContent=h>=legs[i]*0.99?names[i]:'';off+=h}
+    $('arcLeft').setAttribute('stroke-dasharray',(Math.max(0,left)/BUDGET*C)+' '+C);
+    $('arcLeft').setAttribute('stroke',left<3?'#F59E0B':'#38BDF8');
+    $('arcLeft').setAttribute('opacity',left>0?1:0);
+    $('arcOver').setAttribute('stroke-dasharray',(Math.max(0,-left)/BUDGET*C)+' '+C);
+    $('arcOver').setAttribute('opacity',left<0?1:0);
+    $('pct').textContent=left<0?'−'+fmt(left):fmt(left);
+    $('left').textContent=left<0?'Over by '+fmt(left):fmt(left)+' left';
+    const v=$('verdict'); v.className='verdict '+(left<0?'reject':left<3?'hold':'');
+    v.textContent=left<0?'Reject':left<3?'Hold':'Release';
+    $('note').textContent=notes[dwell>=1?leg+1:leg];
+  }
+  window.renderAt=render;
+  const q=new URLSearchParams(location.search);
+  if(q.has('t')){render(parseFloat(q.get('t')));return;}
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){render(0.99);return;}
+  const t0=performance.now(); (function tick(now){render(((now-t0)%LOOP)/LOOP);requestAnimationFrame(tick)})(t0);
+})();
+</script>
+</body>
+</html>

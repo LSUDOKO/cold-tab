@@ -8,12 +8,23 @@
   <rect width="1600" height="560" rx="32" fill="url(#bg)"/>
   <!-- mark -->
   <g transform="translate(96 92) scale(0.875)">
-    <rect width="128" height="128" rx="28" fill="#0F2744" stroke="#1E3A5F" stroke-width="2"/>
-    <circle cx="64" cy="64" r="38" fill="none" stroke="#1E3A5F" stroke-width="10"/>
-    <circle cx="64" cy="64" r="38" fill="none" stroke="#38BDF8" stroke-width="10" stroke-linecap="round" stroke-dasharray="171 239" transform="rotate(-90 64 64)"/>
-    <circle cx="64" cy="64" r="38" fill="none" stroke="#F59E0B" stroke-width="10" stroke-linecap="round" stroke-dasharray="34 239" stroke-dashoffset="-190" transform="rotate(-90 64 64)"/>
-    <g stroke="#E6F6FE" stroke-width="6" stroke-linecap="round"><path d="M64 46v36M48.4 55l31.2 18M48.4 73l31.2-18"/></g>
+  <rect width="128" height="128" rx="30" fill="#0B1D33"/>
+  <!-- the budget ring, clockwise from the top: cold time left (ice), time used (amber), spent (dark) -->
+  <circle cx="64" cy="64" r="44" fill="none" stroke="#17304F" stroke-width="8"/>
+  <circle cx="64" cy="64" r="44" fill="none" stroke="#38BDF8" stroke-width="8" stroke-linecap="round"
+          stroke-dasharray="176 276.5" transform="rotate(-90 64 64)"/>
+  <circle cx="64" cy="64" r="44" fill="none" stroke="#F59E0B" stroke-width="8" stroke-linecap="round"
+          stroke-dasharray="36 276.5" stroke-dashoffset="-184" transform="rotate(-90 64 64)"/>
+  <!-- the tab: a receipt with a torn edge -->
+  <path d="M46 36h36v50l-6-4.2-6 4.2-6-4.2-6 4.2-6-4.2-6 4.2z" fill="#E6F6FE"/>
+  <!-- snowflake: three bars with branch tips -->
+  <g stroke="#0B1D33" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M64 47v24M53.6 53l20.8 12M53.6 65l20.8-12"/>
+    <path d="M60.5 48.5 64 52l3.5-3.5M60.5 69.5 64 66l3.5 3.5"/>
+    <path d="M53.3 57.6l4.7-1.2-1.3-4.7M74.7 60.4l-4.7 1.2 1.3 4.7"/>
+    <path d="M56.7 66.3l1.3-4.7-4.7-1.2M71.3 51.7l-1.3 4.7 4.7 1.2"/>
   </g>
+</g>
   <text x="232" y="176" font-family="Space Grotesk, Inter Tight, sans-serif" font-weight="700" font-size="84" fill="#F5F9FC" letter-spacing="-2">Cold Tab</text>
   <text x="96" y="286" font-family="Inter Tight, sans-serif" font-weight="600" font-size="38" fill="#E6F6FE">A running tab of warm time for every batch of medicine.</text>
   <text x="96" y="336" font-family="Inter Tight, sans-serif" font-weight="400" font-size="28" fill="#9DB7D1">Release, hold or reject, decided by fixed rules inside Jira. A qualified person signs off.</text>

@@ -1,30 +1,67 @@
 <p align="center">
-  <img src="docs/brand/banner.png" alt="Cold Tab: every batch keeps one tab of warm time" width="100%">
+  <img src="docs/brand/banner.png" alt="Cold Tab: a running tab of warm time for every batch of medicine" width="100%">
 </p>
 
 <p align="center">
   <b>A release desk for temperature-sensitive medicine, inside Jira.</b><br>
-  One running tab per batch. Fixed rules, visible evidence, a person's decision.<br>
+  One running tab per batch. Fixed rules, visible evidence, a person's decision.<br><br>
   <a href="https://cold-tab.adoranto737.workers.dev">Website</a> ·
+  <a href="#for-judges-start-here">For judges</a> ·
+  <a href="docs/proof/">Live proof (45 screenshots, 9 recordings)</a> ·
   <a href="docs/features.md">All features</a> ·
-  <a href="docs/proof/">Proof</a> ·
   <a href="docs/setup.md">Set up</a>
+</p>
+
+<p align="center">
+  <img alt="Forge" src="https://img.shields.io/badge/Atlassian%20Forge-dev%204.6.0%20%C2%B7%20prod%20v2-0B1D33">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-93%20passing-38BDF8">
+  <img alt="Rovo" src="https://img.shields.io/badge/Rovo%20agent%20%2B%20MCP-6%20tools-F59E0B">
+  <img alt="License" src="https://img.shields.io/badge/license-MIT-0B1D33">
 </p>
 
 Built for [Atlassian Codegeist 2026](https://codegeist2026.devpost.com/), Apps for Specialized Industries. Forge hosts the app, storage and UI Kit screens; Jira holds the work; Confluence holds the reports; Teamwork Graph supplies context; Rovo explains stored results. **No language model decides a verdict.**
 
 ## Why a tab?
 
-Four warm incidents can each pass alone and still exhaust one batch's stability allowance.
+Vaccines and biologics may spend a limited number of hours outside 2–8 °C over their whole life. Today each warm incident is usually judged on its own ticket. Four incidents can each pass alone and still exhaust one batch's allowance.
 
-| Event | Warm time | Left from a 12 h budget |
-| --- | --- | --- |
-| Warehouse door | 5 h | 7 h |
-| Truck cooling fails | 4 h | 3 h |
-| Airport tarmac | 2 h | 1 h |
-| Clinic delay | 2 h | **Overdrawn by 1 h** |
+<p align="center">
+  <img src="docs/media/cold-chain-journey.gif" alt="Animation: one batch travels warehouse, truck, tarmac, clinic. Each incident passes alone, but the 12 h tab is overdrawn by 1 h at the clinic, so the recommendation is reject" width="100%">
+  <br><sub>Illustration · sample numbers, not product limits. <a href="https://cold-tab.adoranto737.workers.dev/journey.html">Interactive version</a></sub>
+</p>
 
-These are **sample numbers**, not product limits. Cold Tab adds the time across files and tickets, then recommends release, hold or reject. A qualified person makes the release decision.
+<table>
+<tr>
+<td width="25%"><img src="docs/brand/illustrations/warehouse.webp" alt="Illustration: warehouse loading door left open"><br><b>Warehouse door</b><br>5 h warm · 7 h left</td>
+<td width="25%"><img src="docs/brand/illustrations/truck.webp" alt="Illustration: refrigerated truck with failing cooling"><br><b>Truck cooling fails</b><br>4 h warm · 3 h left</td>
+<td width="25%"><img src="docs/brand/illustrations/plane.webp" alt="Illustration: medicine boxes waiting on a hot tarmac"><br><b>Tarmac wait</b><br>2 h warm · 1 h left</td>
+<td width="25%"><img src="docs/brand/illustrations/clinic.webp" alt="Illustration: clinic receiving a medicine box"><br><b>Clinic delay</b><br>2 h warm · <b>over by 1 h</b></td>
+</tr>
+</table>
+
+Cold Tab adds the time across files and tickets, then recommends release, hold or reject with the rule that fired. A qualified person signs off.
+
+## For judges (start here)
+
+**Try it in five minutes on the development site** (sample data is badged):
+
+1. Open ticket **COLD-2**. The Cold Tab panel shows **Hold**, rule `low-balance`: both incidents pass alone, but only 58 min are left on the batch's 12 h tab. [What you will see](docs/proof/27-ticket-verdict-and-data-quality.jpg)
+2. Open **Apps → Cold Tab**, tab **Impact**: 8 files assessed, 3 caught by the tab that single-incident checks would have passed. [Screenshot](docs/proof/25-hub-impact.jpg)
+3. In Rovo, pick **Excursion Analyst** and ask *"Draft an impact assessment for COLD-2"*. It calls Cold Tab's tools and quotes the panel's numbers. [Recording](docs/media/agent-impact-assessment.gif)
+4. Try to move **COLD-2** to **Done**. The workflow validator refuses: no signed release decision. [Recording](docs/media/workflow-validator-block.gif)
+5. **Pre-ship check**: SAMPLE-LOT-B to the Regional clinic says *do not ship this way*, the usual trip would overdraw it by 32 min. [Screenshot](docs/proof/44-hub-pre-ship-check-result.jpg)
+
+Judges without access to that site can read the [proof index](docs/proof/README.md): every picture names the version and date it was taken on, and live evidence is kept apart from test output.
+
+<table>
+<tr>
+<td width="40%"><img src="docs/brand/illustrations/qa-person.webp" alt="Illustration: a quality pharmacist reviewing a batch decision and signing"></td>
+<td>
+<b>Who it is for.</b> The qualified person or quality lead who has to sign a release for a batch that got warm. Cold Tab puts the whole history of that batch, every number and the rule that fired on the Jira ticket they already work in, then records their decision with an audit page in Confluence.<br><br>
+<b>What it never does.</b> Decide on its own. The verdict is fixed arithmetic tested against a written spec; Rovo only explains stored results.
+</td>
+</tr>
+</table>
 
 ## How Cold Tab meets the judging criteria
 
@@ -85,6 +122,16 @@ GIFs recorded on the live development site. Sample batches are labelled.
 <img src="docs/media/ticket-tour.gif" alt="Live Jira ticket: verdict, tab, chart, custody and sign-off" width="100%">
 
 <img src="docs/media/audit-trail.gif" alt="Confluence claim pack and decision report, Jira corrective-action ticket" width="100%">
+
+### Live screenshots, Forge 4.6.0 (21 December 2026)
+
+<table>
+<tr><td width="33%"><a href="docs/proof/27-ticket-verdict-and-data-quality.jpg"><img src="docs/proof/27-ticket-verdict-and-data-quality.jpg" alt="Ticket panel: Hold banner, stat cards, data quality"></a><br><sub>Ticket panel: Hold banner, stat cards, data quality</sub></td><td width="33%"><a href="docs/proof/29-ticket-judged-alone-table.jpg"><img src="docs/proof/29-ticket-judged-alone-table.jpg" alt="Both incidents pass alone; the tab says hold"></a><br><sub>Both incidents pass alone; the tab says hold</sub></td><td width="33%"><a href="docs/proof/31-issue-context-card.jpg"><img src="docs/proof/31-issue-context-card.jpg" alt="Issue sidebar card with Released lozenge"></a><br><sub>Issue sidebar card with Released lozenge</sub></td></tr>
+<tr><td width="33%"><a href="docs/proof/25-hub-impact.jpg"><img src="docs/proof/25-hub-impact.jpg" alt="Impact: 8 files, 3 caught by the tab"></a><br><sub>Impact: 8 files, 3 caught by the tab</sub></td><td width="33%"><a href="docs/proof/34-rovo-impact-assessment.jpg"><img src="docs/proof/34-rovo-impact-assessment.jpg" alt="Rovo Excursion Analyst drafting from Cold Tab tools"></a><br><sub>Rovo Excursion Analyst drafting from Cold Tab tools</sub></td><td width="33%"><a href="docs/proof/40-workflow-validator-blocks-done.jpg"><img src="docs/proof/40-workflow-validator-blocks-done.jpg" alt="Workflow refuses Done without a signed release"></a><br><sub>Workflow refuses Done without a signed release</sub></td></tr>
+<tr><td width="33%"><a href="docs/proof/24-hub-batches-after-split.jpg"><img src="docs/proof/24-hub-batches-after-split.jpg" alt="Batch split: sub-lots inherit used time"></a><br><sub>Batch split: sub-lots inherit used time</sub></td><td width="33%"><a href="docs/proof/33-admin-health-check.jpg"><img src="docs/proof/33-admin-health-check.jpg" alt="Settings health check and Teamwork Graph reads"></a><br><sub>Settings health check and Teamwork Graph reads</sub></td><td width="33%"><a href="docs/proof/44-hub-pre-ship-check-result.jpg"><img src="docs/proof/44-hub-pre-ship-check-result.jpg" alt="Pre-ship check: do not ship this way"></a><br><sub>Pre-ship check: do not ship this way</sub></td></tr>
+</table>
+
+All 45 with captions: [proof index](docs/proof/README.md).
 
 ## All features, with evidence
 
@@ -331,7 +378,7 @@ For a new site, login/register/install as described in [setup](docs/setup.md). D
 | [Feed contract](docs/feed.md) | Transport payloads, authentication and fixed responses |
 | [Submission](docs/submission.md) | Judging evidence, demo and remaining human tasks |
 
-The public landing page in `site/` is a separate static Cloudflare Workers project. This change does not republish it.
+The public landing page in `site/` is a separate static Cloudflare Workers project, built with `site/build.sh`.
 
 ## Production boundaries
 
@@ -341,5 +388,12 @@ The public landing page in `site/` is a separate static Cloudflare Workers proje
 - Hub and migration list stored records. No load/performance qualification has been completed for large sites.
 - No in-app bulk data deletion/retention scheduler. Follow-up does not retroactively rewrite an already published report.
 - Live UI checks of 4.6.0 and the workflow validator passed on the development site (21 December 2026). Still open: keyboard/screen-reader acceptance, external MCP authentication, a fresh-site install, an accepted live feed call, a security release review and a Marketplace listing.
+
+## About the visuals
+
+- **Screenshots and recordings** in `docs/proof/` and `docs/media/` are taken from the live Jira development site. Nothing there is a mockup.
+- **Illustrations** in `docs/brand/illustrations/` (warehouse, truck, plane, ship, clinic, the pharmacist) were generated with OpenAI Codex image generation from written style prompts, then curated. They explain the idea; they are not product screens.
+- The **logo** is a hand-built SVG ([mark](docs/brand/mark.svg)): a budget ring, mostly cold with the used part warm, around a torn receipt (the tab) with a snowflake. [Early Codex concepts](docs/brand/illustrations/logo-concepts.webp).
+- The **journey animation** is an HTML page ([site/journey.html](site/journey.html)) rendered frame by frame to GIF with headless Chrome and FFmpeg.
 
 **MIT licensed. Decision support only. A qualified person makes the release decision.**
