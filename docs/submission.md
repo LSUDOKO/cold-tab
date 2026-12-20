@@ -147,7 +147,8 @@ The earlier script is in [`plan/06-judging-and-submission.md`](../plan/06-judgin
 | Outside-client MCP session | Pending |
 | Workflow validator | Done: unsigned COLD-2 refused, signed COLD-1 allowed ([40](proof/40-workflow-validator-blocks-done.jpg)) |
 | Accepted live feed call | Pending; needs the owner's feed secret. Do not put it in the entry |
-| Installation link for judges | Pending production deploy and distribution link |
+| Production deploy | Done: Forge production, major version 2 (20 December 2026), installed in Jira; Confluence production install is a separate step |
+| Installation link for judges | Pending: create a distribution link in the developer console |
 | Public English demo under five minutes | Pending |
 | Category/bonus prizes and written explanation | Draft above; team must verify competition requirements |
 | Marketplace listing/review-ticket link | Pending |
