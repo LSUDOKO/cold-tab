@@ -3,23 +3,23 @@
 
 /* #9 nav slides away while reading down, comes back on any scroll up */
 nav{transition:transform .45s var(--ease)}
-nav.nav-hidden{transform:translateY(-100%)}
+nav.nav-hidden{transform:translateY(calc(-100% - 20px))}
 
-/* #11 page colour drifts toward sand near the dark idea panel (--page set by JS) */
-body,nav,main{background:var(--page,var(--bg))}
+/* #11 page colour drifts toward deep verdigris near the idea panel (--page set by JS) */
+body,main{background:var(--page,var(--bg))}
 
 /* #3 the running-tab bar fills as you scroll; the budget line lights when crossed */
 .bar.scrub .seg{will-change:clip-path}
 .bar.scrub .budget-line{opacity:.35;transition:opacity .4s,filter .4s}
 .bar.scrub .budget-line span{opacity:0;transform:translateY(4px);transition:opacity .4s,transform .5s var(--ease)}
-.bar.scrub.crossed .budget-line{opacity:1;filter:drop-shadow(0 0 5px rgba(240,138,91,.75))}
+.bar.scrub.crossed .budget-line{opacity:1;filter:drop-shadow(0 0 6px rgba(255,90,95,.75))}
 .bar.scrub.crossed .budget-line span{opacity:1;transform:none}
 
-/* #6 card spotlight: a warm glow and border light follow the cursor */
+/* #6 card spotlight: a verdigris glow and border light follow the cursor */
 .spot{position:relative;isolation:isolate}
 .spot::before,.spot::after{content:"";position:absolute;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s}
-.spot::before{inset:0;z-index:-1;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(255,252,247,.85),rgba(255,252,247,0) 70%)}
-.spot::after{inset:-1px;padding:1px;background:radial-gradient(200px circle at var(--mx,50%) var(--my,50%),rgba(200,85,43,.4),rgba(200,85,43,0) 70%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.spot::before{inset:0;z-index:-1;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(61,187,130,.13),rgba(61,187,130,0) 70%)}
+.spot::after{inset:-1px;padding:1px;background:radial-gradient(200px circle at var(--mx,50%) var(--my,50%),rgba(184,230,204,.5),rgba(184,230,204,0) 70%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 .spot:hover::before,.spot:hover::after{opacity:1}
 
 /* #10 the "built with" line becomes a slow endless strip; pauses on hover */
@@ -27,5 +27,5 @@ body,nav,main{background:var(--page,var(--bg))}
 .marquee-track{display:flex;width:max-content;animation:marquee 48s linear infinite}
 .stack-line.marquee:hover .marquee-track{animation-play-state:paused}
 .stack-line.marquee span+span::before{content:none}
-.stack-line.marquee span::after{content:"·";margin:0 14px;color:rgba(43,24,10,.32)}
+.stack-line.marquee span::after{content:"·";margin:0 14px;color:rgba(236,238,231,.32)}
 @keyframes marquee{to{transform:translateX(-50%)}}

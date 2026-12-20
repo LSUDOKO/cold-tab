@@ -4,74 +4,83 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cold Tab: one batch, one tab of warm time</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-  :root{--paper:#F6F0E9;--ink:#0B1D33;--body:#4A5A6E;--ice:#38BDF8;--amber:#F59E0B;--red:#EF4444;--track:#E2D8CC}
+  :root{--bg:#000;--paper:#eceee7;--dim:#a9b0ab;--line:rgba(236,238,231,.14);--ok:#3dbb82;--lichen:#b8e6cc;--amber:#F5A524;--coral:#FF5A5F;--glass:rgba(6,14,10,.72);--mono:"JetBrains Mono",ui-monospace,monospace}
   *{box-sizing:border-box;margin:0}
-  html,body{background:var(--paper);color:var(--ink);font-family:"IBM Plex Sans",system-ui,sans-serif}
+  html,body{background:var(--bg);color:var(--paper);font-family:"Outfit",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
   .j{position:relative;max-width:1200px;margin:0 auto;padding:18px}
-  .scene{position:relative;border-radius:22px;overflow:hidden;aspect-ratio:16/9;background:#F3EBE0 url(/brand/illustrations/hero-journey.webp) center/cover no-repeat;box-shadow:0 24px 60px rgba(11,29,51,.14)}
+  .scene{position:relative;border-radius:22px;overflow:hidden;aspect-ratio:16/9;background:#000;box-shadow:inset 0 0 0 1px var(--line)}
   .route{position:absolute;inset:0;width:100%;height:100%}
-  .stop{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:6px;opacity:.35;transition:opacity .4s}
+  .stop{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:6px;opacity:.35;transition:opacity .4s cubic-bezier(.22,1,.36,1)}
   .stop.on{opacity:1}
-  .chip{background:#fff;border-radius:12px;padding:7px 11px;font-size:clamp(10px,1.25vw,14px);line-height:1.25;box-shadow:0 8px 22px rgba(11,29,51,.16);white-space:nowrap;text-align:center}
-  .chip b{display:block;font-size:1.05em}
-  .chip .ok{color:#0E7A4E;font-weight:600}
-  .pin{width:14px;height:14px;border-radius:50%;background:var(--ice);border:3px solid #fff;box-shadow:0 0 0 2px var(--ink)}
-  .stop.warm .pin{background:var(--amber)}
-  .stop.over .pin{background:var(--red)}
-  .box{position:absolute;width:22px;height:22px;border-radius:6px;background:#fff;border:2.5px solid var(--ink);transform:translate(-50%,-50%);box-shadow:0 6px 14px rgba(11,29,51,.25)}
-  .box::after{content:"";position:absolute;inset:4px;border-radius:2px;background:var(--ice)}
-  .box.warm::after{background:var(--amber)} .box.over::after{background:var(--red)}
-  .meter{position:absolute;right:2.2%;top:4%;width:23%;min-width:150px;background:rgba(255,255,255,.94);border-radius:18px;padding:14px 14px 12px;box-shadow:0 14px 36px rgba(11,29,51,.18);text-align:center}
+  .chip{background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:12px;padding:7px 11px;font-size:clamp(10px,1.25vw,14px);line-height:1.25;color:var(--dim);box-shadow:inset 0 0 0 1px var(--line),0 10px 26px rgba(0,0,0,.5);white-space:nowrap;text-align:center}
+  .chip b{display:block;font-size:1.05em;font-weight:600;color:var(--paper);letter-spacing:-.01em}
+  .chip .ok{color:var(--lichen);font-weight:500}
+  .pin{width:14px;height:14px;border-radius:50%;background:var(--ok);border:3px solid #000;box-shadow:0 0 0 1.5px var(--paper),0 0 14px rgba(61,187,130,.6)}
+  .stop.warm .pin{background:var(--amber);box-shadow:0 0 0 1.5px var(--paper),0 0 14px rgba(245,165,36,.6)}
+  .stop.over .pin{background:var(--coral);box-shadow:0 0 0 1.5px var(--paper),0 0 14px rgba(255,90,95,.6)}
+  .box{position:absolute;width:22px;height:22px;border-radius:6px;background:#0a0d0b;border:2px solid var(--paper);transform:translate(-50%,-50%);box-shadow:0 6px 16px rgba(0,0,0,.6)}
+  .box::after{content:"";position:absolute;right:-5px;top:-5px;width:12px;height:12px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+  .box.warm::after{background:var(--amber)} .box.over::after{background:var(--coral)}
+  .meter{position:absolute;right:2.2%;top:4%;width:23%;min-width:150px;background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);border-radius:18px;padding:14px 14px 12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(184,230,204,.16),0 18px 44px rgba(0,0,0,.6);text-align:center}
   .meter svg{width:72%;display:block;margin:0 auto}
-  .meter .lbl{font-size:clamp(9px,1vw,12px);letter-spacing:.08em;text-transform:uppercase;color:var(--body)}
-  .meter .left{font-size:clamp(14px,2vw,26px);font-weight:600;margin-top:4px}
-  .meter .verdict{margin-top:8px;display:inline-block;border-radius:999px;padding:4px 12px;font-weight:600;font-size:clamp(10px,1.2vw,14px);background:#DCF5EA;color:#0E7A4E}
-  .meter .verdict.hold{background:#FDF0D5;color:#9A5B00}
-  .meter .verdict.reject{background:#FDE2E0;color:#B42318}
-  .note{position:absolute;left:2%;top:4%;background:rgba(11,29,51,.86);color:#E6F6FE;border-radius:12px;padding:8px 12px;font-size:clamp(9px,1.05vw,13px);max-width:44%}
-  .tabbar{position:absolute;left:4%;right:4%;top:82%;height:9%;border-radius:12px;background:rgba(255,255,255,.7);box-shadow:inset 0 0 0 2px rgba(11,29,51,.08);overflow:visible}
-  .tabbar i{position:absolute;top:0;bottom:0;border-radius:10px;display:flex;align-items:center;padding-left:10px;font-style:normal;font-size:clamp(9px,1.1vw,14px);font-weight:600;color:#0B1D33;overflow:hidden;white-space:nowrap}
-  .tabbar i:nth-child(1){background:#38BDF8}.tabbar i:nth-child(2){background:#7DD3FC}.tabbar i:nth-child(3){background:#F59E0B}.tabbar i:nth-child(4){background:#EF4444;color:#fff}
-  .tabbar .line{position:absolute;top:-22%;bottom:-22%;width:0;border-left:3px dashed #0B1D33;left:92.3%}
-  .tabbar .line span{position:absolute;bottom:105%;left:-4px;font-size:clamp(9px,1vw,12px);white-space:nowrap;color:#0B1D33;transform:translateX(-100%)}
-  .tabcap{position:absolute;left:4%;top:78.2%;font-size:clamp(9px,1vw,12px);letter-spacing:.08em;text-transform:uppercase;color:#4A5A6E}
-  .foot{display:flex;justify-content:space-between;gap:12px;margin-top:10px;font-size:12px;color:var(--body)}
+  .meter .lbl{font:400 clamp(8px,.9vw,11px)/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+  .meter .left{font-size:clamp(14px,2vw,26px);font-weight:600;letter-spacing:-.02em;margin-top:4px;color:#fff}
+  .meter .verdict{margin-top:8px;display:inline-block;border-radius:999px;padding:4px 12px;font-weight:600;font-size:clamp(10px,1.2vw,14px);background:rgba(61,187,130,.16);color:var(--lichen);box-shadow:inset 0 0 0 1px rgba(61,187,130,.4)}
+  .meter .verdict.hold{background:rgba(245,165,36,.14);color:var(--amber);box-shadow:inset 0 0 0 1px rgba(245,165,36,.4)}
+  .meter .verdict.reject{background:rgba(255,90,95,.14);color:var(--coral);box-shadow:inset 0 0 0 1px rgba(255,90,95,.45)}
+  .note{position:absolute;left:2%;top:4%;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--paper);border-radius:12px;padding:8px 12px;font-size:clamp(9px,1.05vw,13px);max-width:44%;box-shadow:inset 0 0 0 1px var(--line)}
+  .tabbar{position:absolute;left:4%;right:4%;top:82%;height:9%;border-radius:12px;background:rgba(236,238,231,.05);box-shadow:inset 0 0 0 1px var(--line);overflow:visible}
+  .tabbar i{position:absolute;top:0;bottom:0;border-radius:10px;display:flex;align-items:center;padding-left:10px;font-style:normal;font-size:clamp(9px,1.1vw,14px);font-weight:600;color:#04140c;overflow:hidden;white-space:nowrap}
+  .tabbar i:nth-child(1){background:var(--ok)}.tabbar i:nth-child(2){background:var(--lichen)}.tabbar i:nth-child(3){background:var(--amber);color:#1a1000}.tabbar i:nth-child(4){background:var(--coral);color:#fff}
+  .tabbar .line{position:absolute;top:-22%;bottom:-22%;width:0;border-left:2px dashed var(--coral);left:92.3%}
+  .tabbar .line span{position:absolute;bottom:105%;left:-4px;font:400 clamp(8px,.9vw,11px)/1.2 var(--mono);white-space:nowrap;color:var(--paper);transform:translateX(-100%)}
+  .tabcap{position:absolute;left:4%;top:78.2%;font:400 clamp(8px,.9vw,11px)/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+  .foot{display:flex;justify-content:space-between;gap:12px;margin-top:10px;font:400 10.5px/1.5 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+  .prop{position:absolute;width:19%;top:30%;transform:translateX(-50%);filter:grayscale(.85) brightness(.45);transition:filter .6s cubic-bezier(.22,1,.36,1),transform .6s cubic-bezier(.22,1,.36,1);-webkit-mask-image:radial-gradient(closest-side,#000 70%,transparent);mask-image:radial-gradient(closest-side,#000 70%,transparent);pointer-events:none}
+  .prop.on{filter:none;transform:translateX(-50%) translateY(-2%)}
+  .prop.warm{filter:drop-shadow(0 0 22px rgba(245,165,36,.35))}
+  .prop.over{filter:drop-shadow(0 0 26px rgba(255,90,95,.45))}
+  .box{background:url(/brand/3d/shipper.webp) center/170% no-repeat #000 !important;width:52px !important;height:34px !important;border-radius:8px !important}
   @media (prefers-reduced-motion:reduce){.stop{transition:none}}
 </style>
 </head>
 <body>
 <div class="j">
-  <div class="scene" role="img" aria-label="Illustration: one batch travels from warehouse to truck to airport tarmac to clinic. Each incident passes on its own (5 h, 4 h, 2 h, 2 h), but the batch's 12 hour warm-time tab is overdrawn by 1 hour at the clinic, so Cold Tab recommends reject. Sample numbers.">
+  <div class="scene" role="img" aria-label="Animated diagram: one batch travels from warehouse to truck to airport tarmac to clinic. Each incident passes on its own (5 h, 4 h, 2 h, 2 h), but the batch's 12 hour warm-time tab is overdrawn by 1 hour at the clinic, so Cold Tab recommends reject. Sample numbers.">
     <svg class="route" viewBox="0 0 1000 562.5" preserveAspectRatio="none" aria-hidden="true">
-      <line x1="60" y1="393" x2="955" y2="393" stroke="#0B1D33" stroke-opacity=".18" stroke-width="5" stroke-linecap="round"/>
-      <line id="trail" x1="60" y1="393" x2="60" y2="393" stroke="#38BDF8" stroke-width="5" stroke-linecap="round"/>
+      <line x1="60" y1="393" x2="740" y2="393" stroke="#eceee7" stroke-opacity=".14" stroke-width="5" stroke-linecap="round"/>
+      <line id="trail" x1="60" y1="393" x2="60" y2="393" stroke="#3dbb82" stroke-width="5" stroke-linecap="round"/>
     </svg>
     <div class="note" id="note">Each incident is checked on its own today. Watch what happens when they share one tab.</div>
+<img class="prop" id="p0" src="/brand/3d/warehouse.webp" alt="" style="left:10%"><img class="prop" id="p1" src="/brand/3d/truck.webp" alt="" style="left:30%"><img class="prop" id="p2" src="/brand/3d/plane.webp" alt="" style="left:50%"><img class="prop" id="p3" src="/brand/3d/clinic.webp" alt="" style="left:70%">
     <div class="stop" data-x="10" id="s0"><div class="chip"><b>Warehouse door</b>5 h warm · <span class="ok">passes alone</span></div><i class="pin"></i></div>
-    <div class="stop" data-x="34" id="s1"><div class="chip"><b>Truck cooling fails</b>4 h warm · <span class="ok">passes alone</span></div><i class="pin"></i></div>
-    <div class="stop" data-x="58" id="s2"><div class="chip"><b>Tarmac wait</b>2 h warm · <span class="ok">passes alone</span></div><i class="pin"></i></div>
-    <div class="stop" data-x="86" id="s3"><div class="chip"><b>Clinic delay</b>2 h warm · <span class="ok">passes alone</span></div><i class="pin"></i></div>
+    <div class="stop" data-x="30" id="s1"><div class="chip"><b>Truck cooling fails</b>4 h warm · <span class="ok">passes alone</span></div><i class="pin"></i></div>
+    <div class="stop" data-x="50" id="s2"><div class="chip"><b>Tarmac wait</b>2 h warm · <span class="ok">passes alone</span></div><i class="pin"></i></div>
+    <div class="stop" data-x="70" id="s3"><div class="chip"><b>Clinic delay</b>2 h warm · <span class="ok">passes alone</span></div><i class="pin"></i></div>
     <div class="tabcap">One running tab for the batch</div>
     <div class="tabbar" aria-hidden="true"><i id="b0"></i><i id="b1"></i><i id="b2"></i><i id="b3"></i><div class="line"><span>12 h budget ends</span></div></div>
     <div class="box" id="box"></div>
     <div class="meter">
       <div class="lbl">Batch tab · 12 h budget</div>
       <svg viewBox="0 0 120 120" aria-hidden="true">
-        <circle cx="60" cy="60" r="48" fill="none" stroke="#E2D8CC" stroke-width="12"/>
-        <circle id="arcLeft" cx="60" cy="60" r="48" fill="none" stroke="#38BDF8" stroke-width="12" stroke-linecap="round" transform="rotate(-90 60 60)" stroke-dasharray="301.6 301.6"/>
-        <circle id="arcOver" opacity="0" cx="60" cy="60" r="48" fill="none" stroke="#EF4444" stroke-width="12" stroke-linecap="round" transform="rotate(-90 60 60)" stroke-dasharray="0 301.6"/>
-        <text id="pct" x="60" y="67" text-anchor="middle" font-size="22" font-weight="600" fill="#0B1D33" font-family="IBM Plex Sans,system-ui">12 h</text>
+        <circle cx="60" cy="60" r="48" fill="none" stroke="#eceee7" stroke-opacity=".1" stroke-width="12"/>
+        <circle id="arcLeft" cx="60" cy="60" r="48" fill="none" stroke="#3dbb82" stroke-width="12" stroke-linecap="round" transform="rotate(-90 60 60)" stroke-dasharray="301.6 301.6"/>
+        <circle id="arcOver" opacity="0" cx="60" cy="60" r="48" fill="none" stroke="#FF5A5F" stroke-width="12" stroke-linecap="round" transform="rotate(-90 60 60)" stroke-dasharray="0 301.6"/>
+        <text id="pct" x="60" y="67" text-anchor="middle" font-size="22" font-weight="600" fill="#eceee7" font-family="Outfit,system-ui">12 h</text>
       </svg>
       <div class="left" id="left">12 h left</div>
       <div class="verdict" id="verdict">Release</div>
     </div>
   </div>
-  <div class="foot"><span>Illustration · sample numbers, not product limits</span><span>Cold Tab · decision support; a qualified person signs off</span></div>
+  <div class="foot"><span>Generated illustration · sample numbers, not product limits</span><span>Cold Tab · decision support; a qualified person signs off</span></div>
 </div>
 <script>
 (() => {
-  const legs=[5,4,2,2], X=[10,34,58,86], BUDGET=12, LOOP=12000;
+  const legs=[5,4,2,2], X=[10,30,50,70], BUDGET=12, LOOP=12000;
   const C=2*Math.PI*48, $=id=>document.getElementById(id);
   const stops=[0,1,2,3].map(i=>$('s'+i)), box=$('box'), scene=document.querySelector('.scene');
   stops.forEach(s=>{s.style.left=s.dataset.x+'%';s.style.top='66%'});
@@ -94,10 +103,10 @@
     const state=left<0?'over':left<3?'warm':'';
     box.className='box '+state;
     let acc=0;
-    stops.forEach((s,i)=>{acc+=legs[i];const done=i<leg||(i===leg&&dwell>0);s.classList.toggle('on',done);s.classList.toggle('warm',done&&BUDGET-acc<3&&BUDGET-acc>=0);s.classList.toggle('over',done&&BUDGET-acc<0)});
-    let off=0; for(let i=0;i<4;i++){const h=i<leg?legs[i]:i===leg?legs[i]*dwell:0;const b=$('b'+i);b.style.left=(off/13*100)+'%';b.style.width=(h/13*100)+'%';b.textContent=h>=legs[i]*0.99?names[i]:'';off+=h}
+    stops.forEach((s,i)=>{acc+=legs[i];const done=i<leg||(i===leg&&dwell>0);s.classList.toggle('on',done);s.classList.toggle('warm',done&&BUDGET-acc<3&&BUDGET-acc>=0);s.classList.toggle('over',done&&BUDGET-acc<0);const pr=$('p'+i);pr.classList.toggle('on',done);pr.classList.toggle('warm',done&&BUDGET-acc<3&&BUDGET-acc>=0);pr.classList.toggle('over',done&&BUDGET-acc<0)});
+    let off=0; for(let i=0;i<4;i++){const h=i<leg?legs[i]:i===leg?legs[i]*dwell:0;const b=$("b"+i);b.style.display=h>0?"":"none";b.style.left=(off/13*100)+'%';b.style.width=(h/13*100)+'%';b.textContent=h>=legs[i]*0.99?names[i]:'';off+=h}
     $('arcLeft').setAttribute('stroke-dasharray',(Math.max(0,left)/BUDGET*C)+' '+C);
-    $('arcLeft').setAttribute('stroke',left<3?'#F59E0B':'#38BDF8');
+    $('arcLeft').setAttribute('stroke',left<3?'#F5A524':'#3dbb82');
     $('arcLeft').setAttribute('opacity',left>0?1:0);
     $('arcOver').setAttribute('stroke-dasharray',(Math.max(0,-left)/BUDGET*C)+' '+C);
     $('arcOver').setAttribute('opacity',left<0?1:0);

@@ -3,9 +3,11 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 rm -rf dist && mkdir -p dist/brand dist/media dist/proof dist/video
-cp index.html get-started.html journey.html 404.html painting.webp motion.css motion.js dist/
+cp index.html get-started.html journey.html 404.html motion.css motion.js dist/
 cp ../docs/brand/*.svg ../docs/brand/*.png dist/brand/
-mkdir -p dist/brand/illustrations && cp ../docs/brand/illustrations/*.webp dist/brand/illustrations/
+# photoreal 3D renders (black backgrounds); tolerate the folder being empty while they are generated
+mkdir -p dist/brand/3d
+if compgen -G "../docs/brand/3d/*.webp" >/dev/null; then cp ../docs/brand/3d/*.webp dist/brand/3d/; fi
 cp ../docs/media/*.gif dist/media/
 cp ../docs/proof/*.jpg dist/proof/
 cp video/* dist/video/

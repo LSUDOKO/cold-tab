@@ -27,17 +27,23 @@ Vaccines and biologics may spend a limited number of hours outside 2–8 °C ove
 
 <p align="center">
   <img src="docs/media/cold-chain-journey.gif" alt="Animation: one batch travels warehouse, truck, tarmac, clinic. Each incident passes alone, but the 12 h tab is overdrawn by 1 h at the clinic, so the recommendation is reject" width="100%">
-  <br><sub>Illustration · sample numbers, not product limits. <a href="https://cold-tab.adoranto737.workers.dev/journey.html">Interactive version</a></sub>
+  <br><sub>Generated illustration · sample numbers, not product limits. <a href="https://cold-tab.adoranto737.workers.dev/journey.html">Interactive version</a></sub>
 </p>
 
 <table>
 <tr>
-<td width="25%"><img src="docs/brand/illustrations/warehouse.webp" alt="Illustration: warehouse loading door left open"><br><b>Warehouse door</b><br>5 h warm · 7 h left</td>
-<td width="25%"><img src="docs/brand/illustrations/truck.webp" alt="Illustration: refrigerated truck with failing cooling"><br><b>Truck cooling fails</b><br>4 h warm · 3 h left</td>
-<td width="25%"><img src="docs/brand/illustrations/plane.webp" alt="Illustration: medicine boxes waiting on a hot tarmac"><br><b>Tarmac wait</b><br>2 h warm · 1 h left</td>
-<td width="25%"><img src="docs/brand/illustrations/clinic.webp" alt="Illustration: clinic receiving a medicine box"><br><b>Clinic delay</b><br>2 h warm · <b>over by 1 h</b></td>
+<td width="25%"><img src="docs/brand/3d/warehouse.webp" alt="Generated 3D illustration: cold-store with its loading door open"><br><b>Warehouse door</b><br>5 h warm · 7 h left</td>
+<td width="25%"><img src="docs/brand/3d/truck.webp" alt="Generated 3D illustration: refrigerated truck with failing cooling"><br><b>Truck cooling fails</b><br>4 h warm · 3 h left</td>
+<td width="25%"><img src="docs/brand/3d/plane.webp" alt="Generated 3D illustration: cargo plane unloading medicine shippers"><br><b>Tarmac wait</b><br>2 h warm · 1 h left</td>
+<td width="25%"><img src="docs/brand/3d/clinic.webp" alt="Generated 3D illustration: clinic receiving a medicine box"><br><b>Clinic delay</b><br>2 h warm · <b>over by 1 h</b></td>
 </tr>
 </table>
+
+<p align="center">
+  <img src="docs/brand/3d/shipper.webp" width="32%" alt="Generated 3D illustration: insulated vaccine shipper with a data logger in the lid">
+  <img src="docs/brand/3d/ship.webp" width="32%" alt="Generated 3D illustration: container ship with refrigerated containers, one warming">
+  <img src="docs/brand/3d/verdict.webp" width="32%" alt="Generated 3D illustration: release, hold and reject buttons">
+</p>
 
 Cold Tab adds the time across files and tickets, then recommends release, hold or reject with the rule that fired. A qualified person signs off.
 
@@ -55,7 +61,7 @@ Judges without access to that site can read the [proof index](docs/proof/README.
 
 <table>
 <tr>
-<td width="40%"><img src="docs/brand/illustrations/qa-person.webp" alt="Illustration: a quality pharmacist reviewing a batch decision and signing"></td>
+<td width="40%"><img src="docs/brand/3d/qa-person.webp" alt="Generated 3D illustration: a quality pharmacist reviewing a batch decision and signing"></td>
 <td>
 <b>Who it is for.</b> The qualified person or quality lead who has to sign a release for a batch that got warm. Cold Tab puts the whole history of that batch, every number and the rule that fired on the Jira ticket they already work in, then records their decision with an audit page in Confluence.<br><br>
 <b>What it never does.</b> Decide on its own. The verdict is fixed arithmetic tested against a written spec; Rovo only explains stored results.
@@ -392,8 +398,8 @@ The public landing page in `site/` is a separate static Cloudflare Workers proje
 ## About the visuals
 
 - **Screenshots and recordings** in `docs/proof/` and `docs/media/` are taken from the live Jira development site. Nothing there is a mockup.
-- **Illustrations** in `docs/brand/illustrations/` (warehouse, truck, plane, ship, clinic, the pharmacist) were generated with OpenAI Codex image generation from written style prompts, then curated. They explain the idea; they are not product screens.
-- The **logo** is a hand-built SVG ([mark](docs/brand/mark.svg)): a budget ring, mostly cold with the used part warm, around a torn receipt (the tab) with a snowflake. [Early Codex concepts](docs/brand/illustrations/logo-concepts.webp).
+- **3D illustrations** in `docs/brand/3d/` (shipper, logger, vial, truck, plane, ship, warehouse, clinic, pharmacist, gauge, ledger, verdict console, audit folder) were generated with OpenAI Codex image generation from the written prompts in [docs/brand/prompts.md](docs/brand/prompts.md), one style anchor and the same lighting and black studio backdrop for all, then curated. They explain the idea and can be cut out for the demo video; they are not product screens.
+- The **logo** is a hand-built SVG ([mark](docs/brand/mark.svg)): a budget ring, mostly cold (green) with the used part warm (amber), around a torn receipt (the tab) with a snowflake.
 - The **journey animation** is an HTML page ([site/journey.html](site/journey.html)) rendered frame by frame to GIF with headless Chrome and FFmpeg.
 
 **MIT licensed. Decision support only. A qualified person makes the release decision.**
