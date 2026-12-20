@@ -95,6 +95,18 @@ Added incident-alone comparison, data-quality checks, Impact, inherited batch sp
 
 Live checks on 21 December 2026 were made in a signed-in browser on the development site. Pictures 01–23 remain labelled as earlier versions.
 
+## Production environment
+
+Deployed 20 December 2026 (major version 2). The Forge CLI needs Node `^22.23.4`, `^24.22.1` or `>=26.12.1`; with nvm, run `nvm use 24.24.0` first.
+
+```bash
+npx forge deploy -e production
+npx forge install -e production --site <site>.atlassian.net --product jira
+npx forge install -e production --site <site>.atlassian.net --product confluence
+```
+
+Production storage is separate from development: load sample data from the settings page and set the feed secret again. For judges on other sites, create a distribution link in the Atlassian developer console.
+
 ## Commands
 
 | Command | What it does |

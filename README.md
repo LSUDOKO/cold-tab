@@ -51,7 +51,9 @@ Codegeist weighs five criteria equally. Each row links to evidence a judge can o
 | [Rovo agent runs](docs/proof/34-rovo-impact-assessment.jpg) | The agent called assess, explain-verdict, lot budget and route history and quoted the panel's numbers exactly | An outside MCP client session (procedure in [mcp-outside-test](docs/mcp-outside-test.md)) |
 | [Test run](docs/proof/output/test-run.txt) and [executable outputs](docs/proof/output/) | 93 engine/app tests; actual tool returns from the sample data | Tests use in-memory storage, not production APIs |
 
-Still open, and not claimed: an accepted call to the transport feed (needs the owner's feed secret), an outside-client MCP session, a fresh-site install, and the production deploy.
+**Production:** the same code is deployed to the Forge **production** environment (major version 2, deployed 20 December 2026 19:19 UTC) and installed in Jira on the development site. Production storage starts empty, so sample data and the feed secret are set separately from development. The Confluence half of the production install (claim packs, decision reports) is a separate `forge install -p Confluence` step.
+
+Still open, and not claimed: an accepted call to the transport feed (needs the owner's feed secret), an outside-client MCP session, a fresh-site install, and a public distribution link for judges.
 
 ## See it working
 
