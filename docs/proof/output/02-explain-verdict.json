@@ -113,6 +113,28 @@
     "status": "clean",
     "checks": []
   },
+  "checklist": [
+    {
+      "code": "data-quality",
+      "status": "ok",
+      "message": "The logger file passed every data-quality check."
+    },
+    {
+      "code": "custody",
+      "status": "ok",
+      "message": "All warm time is attributed to a custodian, or there was none."
+    },
+    {
+      "code": "rule-reproduced",
+      "status": "ok",
+      "message": "Walking the rules again from the stored numbers gives the stored verdict."
+    },
+    {
+      "code": "signed-decision",
+      "status": "attention",
+      "message": "No decision is signed yet. A qualified person signs off."
+    }
+  ],
   "repeatable": {
     "engineVersion": "1.1.0",
     "profileVersion": 1,
