@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img alt="Atlassian Forge" src="https://img.shields.io/badge/Atlassian%20Forge-dev%204.8.0%20%C2%B7%20prod%20v2-0b3d2a?style=for-the-badge&labelColor=000000">
+  <img alt="Atlassian Forge" src="https://img.shields.io/badge/Atlassian%20Forge-dev%204.8.0%20%C2%B7%20prod%202.1.0-0b3d2a?style=for-the-badge&labelColor=000000">
   <img alt="Tests" src="https://img.shields.io/badge/tests-107%20passing-17744f?style=for-the-badge&labelColor=000000">
   <img alt="Rovo agent and MCP" src="https://img.shields.io/badge/Rovo%20%2B%20MCP-6%20tools-3dbb82?style=for-the-badge&labelColor=000000">
   <img alt="Codegeist 2026" src="https://img.shields.io/badge/Codegeist-2026-b8e6cc?style=for-the-badge&labelColor=000000">
@@ -106,7 +106,7 @@ The live screenshots and recordings document **Forge development version 4.6.0**
 | [Rovo agent runs](docs/proof/34-rovo-impact-assessment.jpg) | The agent called assess, explain-verdict, lot budget and route history and quoted the panel's numbers exactly | An outside MCP client session (procedure in [mcp-outside-test](docs/mcp-outside-test.md)) |
 | [Regression tests](test/release-review.test.mjs) and [executable outputs](docs/proof/output/) | Late cross-ticket evidence makes an earlier release stale, and a duplicate upload leaves it unchanged | Tests use in-memory storage |
 
-**Production:** the previously deployed Forge production build is major version 2 (20 December 2026 19:19 UTC). Sample data and the feed secret are set separately from development. Confluence reports require connecting the production app to Confluence.
+**Production:** Forge version **2.1.0** is deployed. Production is installed in Jira and Confluence on the project site. The judge distribution link, production sample-data configuration and a fresh-site walkthrough are still pending.
 
 Still open, and not claimed: an accepted call to the transport feed (needs the owner's feed secret), an outside-client MCP session, a fresh-site install, and a public distribution link for judges.
 
