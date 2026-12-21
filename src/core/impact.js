@@ -1,6 +1,7 @@
 // Impact figures for the overview page: what the tab caught, how fast people decided and what was kept.
 import { judgeAlone } from '../engine/index.js';
 import { decisionMinutes, latestFor } from './intake.js';
+import { needsReview, reviewStatus } from './release-review.js';
 import { savedLoss } from './savings.js';
 import { listValues } from './store.js';
 
@@ -13,7 +14,17 @@ const median = (xs) => {
 
 /** Every figure is counted from stored entries and tickets; nothing is estimated. */
 export async function impactView(io) {
-  const [entries, tickets] = await Promise.all([listValues(io.kv, 'entry:'), listValues(io.kv, 'ticket:')]);
+  const [entries, tickets, batches, indexes] = await Promise.all([
+    listValues(io.kv, 'entry:'), listValues(io.kv, 'ticket:'), listValues(io.kv, 'batch:'), io.kv.list('evidence:'),
+  ]);
+  const byBatch = new Map(batches.map((batch) => [batch.id, batch]));
+  const evidence = new Map(indexes.map(({ key, value }) => [key.slice('evidence:'.length), value]));
+  const reviewTickets = tickets.filter((ticket) => {
+    const decision = ticket.signoff ?? ticket.previousSignoff;
+    return decision?.decision === 'released' && !decision.auto && needsReview(reviewStatus(byBatch.get(ticket.batchId), ticket, evidence.get(ticket.batchId)));
+  });
+  const reviewQueue = (await Promise.all(reviewTickets.sort((a, b) => b.updatedAt - a.updatedAt).map(async (ticket) =>
+    await io.jira.visibleToUser(ticket.issueKey) ? { issueKey: ticket.issueKey, batchId: ticket.batchId } : null))).filter(Boolean);
   const byOutcome = { release: 0, hold: 0, reject: 0 };
   let caughtByTab = 0;
   let qualityFlagged = 0;
@@ -53,6 +64,8 @@ export async function impactView(io) {
     autoClosed,
     overrides,
     open,
+    releaseReviewsOpen: reviewQueue.length,
+    releaseReviewQueue: reviewQueue.slice(0, 10),
     outcomes,
     medianDecisionMinutes: median(times),
     decisions: times.length,

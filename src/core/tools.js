@@ -32,6 +32,13 @@ export async function assessExcursion(io, { issueKey }) {
     found: true, issueKey: key, batchId: ticket.batchId, shipmentId: ticket.shipmentId, state: view.state,
     product: { name: view.profile.name, safeRangeC: { low: view.profile.lowC, high: view.profile.highC }, limitsSource: sourceOf(view.profile.source), allowance: allowanceOf(view.profile) },
     batchTabNow: { budget: span(tab.budgetMinutes), used: span(tab.usedMinutes), left: span(tab.balanceMinutes), overdrawn: tab.balanceMinutes < 0 },
+    releaseReview: {
+      status: view.review.status, filesNow: view.review.fileCount,
+      lastSigned: view.review.signed && { files: view.review.signed.fileCount, left: span(view.review.signed.balanceMinutes) },
+      newFileCount: view.review.newFileCount, visibleNewFiles: view.review.newFiles,
+      holdRecommendations: view.review.holdCount, rejectRecommendations: view.review.rejectCount,
+      historicalDecision: view.review.previous?.decision ?? null,
+    },
     notice: NOTICE,
   };
   if (!latest) {
@@ -48,7 +55,7 @@ export async function assessExcursion(io, { issueKey }) {
       perLeg: latest.custody.perLeg.map((l) => ({ leg: l.name, custodian: l.custodian, warm: span(l.minutes) })),
       notAttributed: span(latest.custody.notAttributedMinutes),
     },
-    decision: ticket.signoff
+    decision: view.review.status === 'current' || view.review.status === 'automatic'
       ? { decision: ticket.signoff.decision, closedByRule: Boolean(ticket.signoff.auto), byAccountId: ticket.signoff.by, at: iso(ticket.signoff.at), reason: ticket.signoff.reason, overridesRecommendation: Boolean(ticket.signoff.override) }
       : null,
     approver: ticket.approver
@@ -59,7 +66,8 @@ export async function assessExcursion(io, { issueKey }) {
         note: ticket.approver.note,
       }
       : null,
-    decisionNeeded: ticket.signoff ? null : 'No decision is recorded. A qualified person signs off in the Cold Tab panel on the ticket.',
+    decisionNeeded: view.review.status === 'current' ? null : view.review.status === 'split'
+      ? 'Review the relevant sub-lot.' : 'A qualified person must sign off on the current batch evidence in the Cold Tab panel before a protected release transition.',
     report: view.report?.published ? { title: view.report.title, url: view.report.url } : null,
     judgedAlone: aloneOf(latest.alone),
     dataQuality: qualityOf(latest.quality),
@@ -92,8 +100,8 @@ export async function explainVerdict(io, { issueKey }) {
   const entries = await entriesOf(io.kv, view.ticket.batchId);
   const latest = latestFor(entries, issue.id);
   if (!latest) return missing(`No logger file has been assessed on ${key} yet, so there is no verdict to explain.`);
-  const batch = await io.kv.get(keys.batch(latest.batchId));
-  const { rows, decided, same } = reproduces(batch, entries, latest);
+  const [batch, packed] = await Promise.all([io.kv.get(keys.batch(latest.batchId)), io.kv.get(keys.readings(latest.batchId, latest.fileHash))]);
+  const { rows, decided, same } = reproduces(batch, entries, latest, packed);
   return {
     found: true, issueKey: key, batchId: latest.batchId, file: latest.filename,
     recommendation: { outcome: latest.verdict.outcome, rule: latest.verdict.rule, ruleName: latest.verdict.ruleName, reason: latest.verdict.reason },
@@ -104,12 +112,13 @@ export async function explainVerdict(io, { issueKey }) {
       checked: r.checked,
     })),
     reproduced: same,
-    reproducedNote: same
+    reproducedNote: same == null ? 'The stored rounded value is on the threshold. The raw readings are needed to verify the rule.' : same
       ? 'Walking the rules again from the stored numbers gives the same rule as the stored verdict.'
       : `Walking the rules again gives ${decided?.rule}, not the stored ${latest.verdict.rule}. Quote the stored verdict and tell a person.`,
     judgedAlone: aloneOf(latest.alone),
     dataQuality: qualityOf(latest.quality),
-    checklist: reviewChecklist({ latest, ticket: view.ticket, reproduced: same }),
+    checklist: reviewChecklist({ latest, ticket: view.ticket, status: view.review.status, reproduced: same }),
+    releaseReview: { status: view.review.status, newFileCount: view.review.newFileCount, batchBalanceMinutes: view.review.balanceMinutes },
     repeatable: { engineVersion: latest.engineVersion, profileVersion: latest.profileVersion, fileFingerprint: latest.fileHash },
     notice: NOTICE,
   };

@@ -1,0 +1,44 @@
+{
+  "originalTicket": "CCD-103",
+  "lateTicket": "CCD-108",
+  "transitionBefore": {
+    "result": true
+  },
+  "transitionAfter": {
+    "result": false,
+    "errorMessage": "Cold Tab: the release needs a fresh review. Open the Cold Tab panel and sign off on the current batch evidence."
+  },
+  "lateFile": {
+    "recommendation": "reject",
+    "rule": "overdrawn",
+    "addedMinutes": 120
+  },
+  "decisionNow": null,
+  "review": {
+    "status": "changed",
+    "filesNow": 2,
+    "lastSigned": {
+      "files": 1,
+      "left": {
+        "minutes": 58,
+        "text": "58 min"
+      }
+    },
+    "newFileCount": 1,
+    "visibleNewFiles": [
+      {
+        "ticketKey": "CCD-108",
+        "filename": "sample-late-logger.csv",
+        "recommendation": "reject"
+      }
+    ],
+    "holdRecommendations": 1,
+    "rejectRecommendations": 1,
+    "historicalDecision": "released"
+  },
+  "batchBalanceNow": {
+    "minutes": -62,
+    "text": "1 h 2 min (62 minutes)"
+  },
+  "duplicateFilesAssessed": 0
+}

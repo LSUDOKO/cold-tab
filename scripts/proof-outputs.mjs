@@ -1,8 +1,9 @@
 // Runs the new features on the bundled sample data in memory and writes what they return to docs/proof/output.
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { hubView, loadSamples, splitBatch } from '../src/core/admin.js';
 import { healthCheck, migrate } from '../src/core/health.js';
-import { contextLozenge, labelsFor, panelView, recordOutcome, signOff } from '../src/core/intake.js';
+import { contextLozenge, labelsFor, linkTicket, panelView, processIssue, recordOutcome, signOff } from '../src/core/intake.js';
+import { validateRelease } from '../src/core/release-review.js';
 import { assessExcursion, explainVerdict, preShipClearance } from '../src/core/tools.js';
 import { JQL_LINKS } from '../src/core/admin.js';
 import { setup } from '../test/support.mjs';
@@ -40,4 +41,22 @@ await save('08-onboarding-and-jql.json', { onboarding: hub.onboarding, jql: JQL_
 await save('09-health-check.json', await healthCheck(io));
 await save('10-assess-excursion-tool.json', await assessExcursion(io, { issueKey: hold }));
 await save('11-labels-example.json', labelsFor({ signoff: { override: true }, outcome: null }, { verdict: { outcome: 'reject' }, quality: { status: 'review' } }));
+
+const signed = await issue(hold);
+const before = await validateRelease(io, signed.id);
+const late = await io.jira.createIssue({ projectKey: 'CCD', summary: 'Sample: late logger' });
+const lateCsv = await readFile(new URL('../docs/samples/sample-late-logger.csv', import.meta.url), 'utf8');
+await io.jira.attach(late.key, 'sample-late-logger.csv', lateCsv);
+await linkTicket(io, late, { batchId: 'SAMPLE-LOT-B' });
+const lateView = await panelView(io, late);
+const after = await validateRelease(io, signed.id);
+const tool = await assessExcursion(io, { issueKey: signed.key });
+await io.jira.attach(late.key, 'duplicate.csv', lateCsv);
+const { assessed } = await processIssue(io, late.key);
+await save('12-late-evidence-release-review.json', {
+  originalTicket: signed.key, lateTicket: late.key, transitionBefore: before, transitionAfter: after,
+  lateFile: { recommendation: lateView.latest.verdict.outcome, rule: lateView.latest.verdict.rule, addedMinutes: lateView.latest.tab.addedMinutes },
+  decisionNow: tool.decision, review: tool.releaseReview, batchBalanceNow: tool.batchTabNow.left,
+  duplicateFilesAssessed: assessed,
+});
 console.log('Wrote proof outputs to docs/proof/output');

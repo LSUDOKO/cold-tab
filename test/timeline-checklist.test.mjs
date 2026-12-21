@@ -7,9 +7,10 @@ import { explainVerdict, getLotBudget } from '../src/core/tools.js';
 import { setup } from './support.mjs';
 
 const batch = (priorMinutes = 0) => ({ id: 'LOT-T', budgetMinutes: 720, priorMinutes });
-const entry = (ticketKey, addedMinutes, balanceMinutes) => ({
-  ticketKey, filename: `${ticketKey}.csv`, tab: { budgetMinutes: 720, addedMinutes, balanceMinutes }, profile: { holdBelowFraction: 0.25 },
-});
+const entry = (ticketKey, addedMinutes) => {
+  const start = Number(ticketKey.split('-')[1]) * 2000 * 60000;
+  return { ticketKey, filename: `${ticketKey}.csv`, warmIntervals: [[start, start + addedMinutes * 60000]], profile: { holdBelowFraction: 0.25 } };
+};
 const milestones = (rows) => rows.map((r) => r.milestone);
 
 test('timeline: the first entry below the review threshold is marked once', () => {
@@ -36,6 +37,16 @@ test('timeline: earlier warm time is its own row, and can already be below the t
 test('timeline: an empty history gives an empty timeline', () => {
   assert.deepEqual(tabTimeline(batch(), []), []);
   assert.deepEqual(tabTimeline(batch(300), []), []);
+});
+
+test('timeline: overlaps spend only the new minutes even if per-file stored balances disagree', () => {
+  const hour = 3600000;
+  const rows = tabTimeline(batch(360), [
+    { ...entry('C-1', 0), warmIntervals: [[0, 4 * hour]], tab: { addedMinutes: 240 } },
+    { ...entry('C-2', 0), warmIntervals: [[3 * hour, 7 * hour]], tab: { addedMinutes: 240 } },
+  ]);
+  assert.deepEqual(rows.map(({ addedMinutes, balanceMinutes, milestone }) => [addedMinutes, balanceMinutes, milestone]),
+    [[360, 360, null], [240, 120, 'review-threshold'], [180, -60, 'overdrawn']]);
 });
 
 const clean = {

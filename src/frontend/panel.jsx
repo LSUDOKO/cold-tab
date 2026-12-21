@@ -8,6 +8,7 @@ import { cells, ErrorNote, field, fmtMinutes, head, Outcome, Stats, useScreen, w
 const STATES = {
   quarantined: ['default', 'Quarantined'],
   'under-assessment': ['inprogress', 'Under assessment'],
+  'review-required': ['moved', 'Review required'],
   released: ['success', 'Released'],
   rejected: ['removed', 'Rejected'],
 };
@@ -59,13 +60,13 @@ const Verdict = ({ latest }) => {
   const low = !over && tab.balanceMinutes < tab.budgetMinutes * 0.25;
   return (
     <Stack space="space.150">
-      <SectionMessage appearance={appearance} title={`Recommendation: ${label}. ${latest.verdict.ruleName}`}>
+      <SectionMessage appearance={appearance} title={`File recommendation: ${label}. ${latest.verdict.ruleName}`}>
         <Text>{latest.verdict.reason}</Text>
         <Text size="small">From {latest.filename}, assessed {when(latest.appliedAt)}.</Text>
       </SectionMessage>
       <Stats
         stats={[
-          { label: over ? 'Over budget by' : 'Left on the tab', value: fmtMinutes(Math.abs(tab.balanceMinutes)), tone: over ? 'bad' : low ? 'warn' : 'good' },
+          { label: over ? 'Over budget after file' : 'Left after this file', value: fmtMinutes(Math.abs(tab.balanceMinutes)), tone: over ? 'bad' : low ? 'warn' : 'good' },
           { label: 'Added by this file', value: fmtMinutes(tab.addedMinutes) },
           { label: 'Used so far', value: fmtMinutes(tab.usedMinutes) },
           { label: 'Budget', value: fmtMinutes(tab.budgetMinutes) },
@@ -372,11 +373,29 @@ const Goals = ({ goals, goalUpdate }) => {
   );
 };
 
+const EvidenceReview = ({ review }) => {
+  if (review.status === 'split') return <SectionMessage appearance="warning" title="Review the sub-lot"><Text>This batch was split. Record the next decision on the applicable sub-lot.</Text></SectionMessage>;
+  if (review.status !== 'changed' && review.status !== 'unverified') return null;
+  const balance = (minutes) => minutes < 0 ? `${fmtMinutes(-minutes)} over budget` : `${fmtMinutes(minutes)} left`;
+  const { previous, signed, newFileCount, newFiles } = review;
+  return (
+    <SectionMessage appearance="warning" title="Batch release needs fresh review">
+      {signed ? <Text>When signed, {signed.fileCount} logger file(s) were assessed and the batch had {balance(signed.balanceMinutes)}. It now has {review.fileCount} file(s) and {balance(review.balanceMinutes)}.</Text>
+        : <Text>The earlier decision predates the current evidence record. Review the batch before signing again.</Text>}
+      {newFileCount > 0 ? <Text>{newFileCount} logger file(s) assessed after sign-off.</Text> : null}
+      {newFiles.map((file) => <Text key={`${file.ticketKey}-${file.filename}`}><Link href={`/browse/${file.ticketKey}`}>{file.ticketKey}</Link> · {file.filename} · {file.recommendation}</Text>)}
+      {previous && !previous.auto ? <><Text size="small">Earlier decision: {previous.decision}, {when(previous.at)}. {previous.reason}</Text><User accountId={previous.by} /></> : null}
+      <Text>A Jira release transition that uses the Cold Tab validator requires a fresh human sign-off.</Text>
+    </SectionMessage>
+  );
+};
+
 const SignOff = ({ view, busy, act }) => {
   const [decision, setDecision] = useState(null);
   const [reason, setReason] = useState('');
-  const { signoff } = view.ticket;
-  if (signoff) {
+  const { review, ticket: { signoff } } = view;
+  if (review.status === 'split') return null;
+  if (review.status === 'current') {
     return (
       <SectionMessage appearance={signoff.decision === 'released' ? 'success' : 'error'} title={signoff.decision === 'released' ? 'Released' : 'Rejected'}>
         <Text>{signoff.reason}</Text>
@@ -385,6 +404,7 @@ const SignOff = ({ view, busy, act }) => {
           {signoff.auto ? 'Closed by rule, no review needed' : 'Signed off'} on {when(signoff.at)}.{signoff.override ? ' This overrides the recommendation.' : ''}
           {view.ticket.decisionMinutes != null ? ` Decided ${fmtMinutes(view.ticket.decisionMinutes)} after the file was assessed.` : ''}
         </Text>
+        <Text size="small">Signed against {review.signed.fileCount} logger file(s) on this batch.</Text>
       </SectionMessage>
     );
   }
@@ -392,13 +412,15 @@ const SignOff = ({ view, busy, act }) => {
     <Stack space="space.100">
       <Heading size="small">Sign-off</Heading>
       <Approver approver={view.ticket.approver} />
-      <Text>The verdict is a recommendation. Record your decision and the reason; both are kept with the ticket under your name.</Text>
+      {review.status === 'automatic' ? <Text>Cold Tab closed the assessment by rule. A person still signs off before the protected Jira release transition.</Text> : null}
+      <Text>Your decision covers {review.fileCount} assessed logger file(s) on this batch.</Text>
+      {review.rejectCount || review.holdCount ? <Text>Across the batch, {review.holdCount} file(s) recommended hold and {review.rejectCount} recommended reject. Review them before signing.</Text> : null}
       <Label labelFor="decision">Decision</Label>
       <Select inputId="decision" placeholder="Choose a decision" options={DECISIONS} onChange={(option) => setDecision(option?.value ?? null)} />
       <Label labelFor="reason">Reason</Label>
       <TextArea id="reason" placeholder="For example: stability data from the manufacturer covers this exposure (ref. QA-123)." defaultValue={reason} onChange={field(setReason)} />
       <Inline>
-        <LoadingButton appearance="primary" isLoading={busy} isDisabled={!decision || reason.trim().length < 10} onClick={() => act('signOff', { decision, reason })}>
+        <LoadingButton appearance="primary" isLoading={busy} isDisabled={!decision || reason.trim().length < 10} onClick={() => act('signOff', { decision, reason, evidenceRevision: review.revision })}>
           Sign off
         </LoadingButton>
       </Inline>
@@ -485,6 +507,7 @@ export const Panel = () => {
       ))}
       {latest ? (
         <>
+          <EvidenceReview review={view.review} />
           <Verdict latest={latest} />
           <Quality quality={latest.quality} />
           <Tab view={view} />
@@ -495,8 +518,8 @@ export const Panel = () => {
           <Similar similar={view.similar} />
           <Custody view={view} busy={busy} act={act} />
           <Checklist checklist={view.checklist} />
-          <SignOff view={view} busy={busy} act={act} />
-          <FollowUp view={view} busy={busy} act={act} />
+          <SignOff key={view.review.revision} view={view} busy={busy} act={act} />
+          {['current', 'automatic'].includes(view.review.status) ? <FollowUp view={view} busy={busy} act={act} /> : null}
           <Report view={view} busy={busy} act={act} />
           <Text size="small">
             Mean kinetic temperature {latest.mktC} °C over {latest.stats.count} readings ({latest.stats.minC} to {latest.stats.maxC} °C). Engine {latest.engineVersion}, profile version {latest.profileVersion}, file fingerprint {latest.fileHash.slice(0, 16)}.

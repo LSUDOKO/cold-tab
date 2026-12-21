@@ -107,7 +107,8 @@ test('sign-off: a hold cannot be released without a named person and a reason', 
   await io.jira.attach(issue.key, 'more.csv', warmCsv(300, '2026-12-07'));
   await processIssue(io, issue.key);
   view = await panelView(io, issue);
-  assert.deepEqual([view.state, view.ticket.signoff, view.latest.verdict.outcome], ['under-assessment', null, 'reject']);
+  assert.deepEqual([view.state, view.ticket.signoff, view.latest.verdict.outcome], ['review-required', null, 'reject']);
+  assert.equal(view.review.previous.by, 'acc-1');
   await signOff(io, issue, 'acc-2', { decision: 'released', reason: 'Released under concession QA-77 after review.' });
   assert.equal((await panelView(io, issue)).ticket.signoff.override, true);
 

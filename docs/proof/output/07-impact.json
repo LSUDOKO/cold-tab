@@ -27,6 +27,8 @@
   "autoClosed": 1,
   "overrides": 0,
   "open": 1,
+  "releaseReviewsOpen": 0,
+  "releaseReviewQueue": [],
   "outcomes": {
     "used": 1,
     "scrapped": 0
@@ -52,9 +54,9 @@
         "rule": {
           "scrapOverMinutes": 60
         },
-        "at": 1796860835000,
+        "at": 1796860833000,
         "confirmed": true,
-        "confirmedAt": 1796860838000
+        "confirmedAt": 1796860836000
       }
     ]
   }
