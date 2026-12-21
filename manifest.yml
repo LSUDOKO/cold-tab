@@ -6,7 +6,7 @@ modules:
         function: panel-resolver
       render: native
       title: Cold Tab
-      icon: resource:assets;icon.svg
+      icon: resource:assets;icon.png
   jira:issueContext:
     - key: coldtab-context
       resource: main
@@ -15,7 +15,7 @@ modules:
       render: native
       title: Cold Tab
       label: Cold Tab
-      icon: resource:assets;icon.svg
+      icon: resource:assets;icon.png
       status:
         type: lozenge
         value:
@@ -30,7 +30,7 @@ modules:
         function: hub-resolver
       render: native
       title: Cold Tab
-      icon: resource:assets;icon.svg
+      icon: resource:assets;icon.png
   jira:adminPage:
     - key: coldtab-admin
       resource: main
@@ -38,7 +38,7 @@ modules:
         function: admin-resolver
       render: native
       title: Cold Tab settings
-      icon: resource:assets;icon.svg
+      icon: resource:assets;icon.png
   jira:workflowValidator:
     - key: coldtab-release-needs-signoff
       name: Cold Tab release sign-off

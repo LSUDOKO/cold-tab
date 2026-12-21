@@ -1,11 +1,24 @@
 <p align="center">
-  <img src="docs/brand/banner.png" alt="Cold Tab: a running tab of warm time for every batch of medicine" width="100%">
+  <img src="docs/brand/icon.png" alt="Cold Tab logo: a glass budget ring around a torn receipt with a snowflake" width="128">
 </p>
+
+<h1 align="center">Cold Tab</h1>
 
 <p align="center">
   <b>A release desk for temperature-sensitive medicine, inside Jira.</b><br>
-  One running tab per batch. Fixed rules, visible evidence, a person's decision.<br><br>
-  <a href="https://cold-tab.adoranto737.workers.dev">Website</a> ·
+  One running tab of warm time per batch. Fixed rules, visible evidence, a person's decision.
+</p>
+
+<p align="center">
+  <img alt="Atlassian Forge" src="https://img.shields.io/badge/Atlassian%20Forge-dev%204.6.0%20%C2%B7%20prod%20v2-0b3d2a?style=for-the-badge&labelColor=000000">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-103%20passing-17744f?style=for-the-badge&labelColor=000000">
+  <img alt="Rovo agent and MCP" src="https://img.shields.io/badge/Rovo%20%2B%20MCP-6%20tools-3dbb82?style=for-the-badge&labelColor=000000">
+  <img alt="Codegeist 2026" src="https://img.shields.io/badge/Codegeist-2026-b8e6cc?style=for-the-badge&labelColor=000000">
+  <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-0b3d2a?style=for-the-badge&labelColor=000000">
+</p>
+
+<p align="center">
+  <a href="https://cold-tab.adoranto737.workers.dev"><b>Website</b></a> ·
   <a href="#for-judges-start-here">For judges</a> ·
   <a href="docs/proof/">Live proof (45 screenshots, 9 recordings)</a> ·
   <a href="docs/features.md">All features</a> ·
@@ -13,10 +26,7 @@
 </p>
 
 <p align="center">
-  <img alt="Forge" src="https://img.shields.io/badge/Atlassian%20Forge-dev%204.6.0%20%C2%B7%20prod%20v2-0B1D33">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-103%20passing-38BDF8">
-  <img alt="Rovo" src="https://img.shields.io/badge/Rovo%20agent%20%2B%20MCP-6%20tools-F59E0B">
-  <img alt="License" src="https://img.shields.io/badge/license-MIT-0B1D33">
+  <img src="docs/brand/banner.png" alt="Cold Tab: a running tab of warm time for every batch of medicine. Release, hold or reject; a person signs." width="100%">
 </p>
 
 Built for [Atlassian Codegeist 2026](https://codegeist2026.devpost.com/), Apps for Specialized Industries. Forge hosts the app, storage and UI Kit screens; Jira holds the work; Confluence holds the reports; Teamwork Graph supplies context; Rovo explains stored results. **No language model decides a verdict.**
@@ -399,7 +409,7 @@ The public landing page in `site/` is a separate static Cloudflare Workers proje
 
 - **Screenshots and recordings** in `docs/proof/` and `docs/media/` are taken from the live Jira development site. Nothing there is a mockup.
 - **3D illustrations** in `docs/brand/3d/` (shipper, logger, vial, truck, plane, ship, warehouse, clinic, pharmacist, gauge, ledger, verdict console, audit folder) were generated with OpenAI Codex image generation from the written prompts in [docs/brand/prompts.md](docs/brand/prompts.md), one style anchor and the same lighting and black studio backdrop for all, then curated. They explain the idea and can be cut out for the demo video; they are not product screens.
-- The **logo** is a hand-built SVG ([mark](docs/brand/mark.svg)): a budget ring, mostly cold (green) with the used part warm (amber), around a torn receipt (the tab) with a snowflake.
+- The **logo** ([docs/brand/logo.png](docs/brand/logo.png), 1024 px; [icon.png](docs/brand/icon.png), 256 px) is a glass budget ring with a gap where the allowance is used, around a torn receipt (the tab) with a snowflake. The **banner** is rendered from [docs/brand/banner.html](docs/brand/banner.html) with headless Chrome in the site's fonts (Outfit, GFS Didot, JetBrains Mono).
 - The **journey animation** is an HTML page ([site/journey.html](site/journey.html)) rendered frame by frame to GIF with headless Chrome and FFmpeg.
 
 **MIT licensed. Decision support only. A qualified person makes the release decision.**
