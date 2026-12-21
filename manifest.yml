@@ -42,11 +42,8 @@ modules:
   jira:workflowValidator:
     - key: coldtab-release-needs-signoff
       name: Cold Tab release sign-off
-      description: Blocks the transition until the release decision has been signed
-        off in the Cold Tab panel.
-      expression: "issue.properties['coldtab']?.decision == 'released'"
-      errorMessage: "Cold Tab: this batch has no signed release decision. Open the
-        Cold Tab panel and sign off first."
+      description: Requires a human release decision signed against the current batch evidence.
+      function: release-validator
       projectTypes:
         - company-managed
         - team-managed
@@ -150,9 +147,8 @@ modules:
       function: tool-assess-excursion
       actionVerb: GET
       description: >
-        Get the stored Cold Tab assessment of one deviation ticket: the recommendation and the rule behind it,
-        the warm time the logger file added, the time left on the batch tab, each excursion, who had the goods,
-        and any recorded decision. Read-only.
+        Read the ticket's recommendation, rule, warm time, remaining batch budget, excursions and custody.
+        Check whether a human decision covers the current batch evidence. Read-only.
       inputs:
         issueKey:
           title: Ticket key
@@ -257,6 +253,7 @@ modules:
       prompt: resource:agent-prompts;excursion-analyst.txt
       conversationStarters:
         - Explain the excursion on this ticket
+        - Does the signed release still cover the current batch evidence?
         - Draft an impact assessment for COLD-2
         - How much warm time is left on batch SAMPLE-LOT-B?
         - Which routes have had repeat incidents?
@@ -304,6 +301,8 @@ modules:
         - explain-verdict
         - pre-ship-clearance
   function:
+    - key: release-validator
+      handler: index.releaseValidator
     - key: panel-resolver
       handler: index.panel
     - key: tool-assess-excursion

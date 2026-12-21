@@ -65,7 +65,7 @@
       "ruleName": "Little budget left",
       "wouldGive": "hold",
       "result": "matched: this rule decided",
-      "checked": "58 min left; review below 3 h"
+      "checked": "58 min left, review below 180 min"
     },
     {
       "step": 8,
@@ -135,6 +135,11 @@
       "message": "No decision is signed yet. A qualified person signs off."
     }
   ],
+  "releaseReview": {
+    "status": "unsigned",
+    "newFileCount": 0,
+    "batchBalanceMinutes": 58
+  },
   "repeatable": {
     "engineVersion": "1.1.0",
     "profileVersion": 1,

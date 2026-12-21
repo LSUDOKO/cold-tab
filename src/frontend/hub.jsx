@@ -110,9 +110,15 @@ const Impact = ({ impact }) => (
         { label: 'Closed by rule', value: String(impact.autoClosed) },
         { label: 'Overrides', value: String(impact.overrides), hint: 'Decision differs from the recommendation', tone: impact.overrides ? 'warn' : 'neutral' },
         { label: 'Waiting for sign-off', value: String(impact.open), tone: impact.open ? 'info' : 'neutral' },
+        { label: 'Releases to review again', value: String(impact.releaseReviewsOpen), tone: impact.releaseReviewsOpen ? 'warn' : 'neutral' },
         { label: 'Outcomes recorded', value: `${impact.outcomes.used} used, ${impact.outcomes.scrapped} scrapped` },
       ]}
     />
+    {impact.releaseReviewQueue.length ? (
+      <SectionMessage appearance="warning" title="Previously signed releases that need review">
+        {impact.releaseReviewQueue.map((item) => <Text key={item.issueKey}><Link href={`/browse/${item.issueKey}`}>{item.issueKey}</Link> · batch {item.batchId}</Text>)}
+      </SectionMessage>
+    ) : null}
     <Heading size="small">Caught by the tab</Heading>
     <Text size="small">Files where each incident would have passed on its own, as most sites judge today, but the batch's running tab said otherwise.</Text>
     <DynamicTable

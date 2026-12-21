@@ -21,6 +21,15 @@ export function fakeIo() {
     kv: {
       get: async (k) => clone(data.get(k)),
       set: async (k, v) => void data.set(k, clone(v)),
+      getMany: async (keys) => keys.map((k) => clone(data.get(k))),
+      commit: async (items) => {
+        for (const [k, v] of items) data.set(k, clone(v));
+      },
+      tryLock: async (k) => {
+        if (data.has(k)) return false;
+        data.set(k, true);
+        return true;
+      },
       delete: async (k) => void data.delete(k),
       list: async (prefix) => [...data].filter(([k]) => k.startsWith(prefix)).map(([key, value]) => ({ key, value: clone(value) })),
       getSecret: async (k) => secrets.get(k),
@@ -28,8 +37,9 @@ export function fakeIo() {
     },
     jira: {
       getIssue: async (key) => {
-        if (!issues.has(key)) throw new Error(`no issue ${key}`);
-        return clone(issues.get(key));
+        const issue = issues.get(key) ?? [...issues.values()].find((value) => value.id === key);
+        if (!issue) throw new Error(`no issue ${key}`);
+        return clone(issue);
       },
       visibleToUser: async (key) => issues.has(key) && !io.hidden?.includes(key),
       canEdit: async (key) => issues.has(key) && !io.hidden?.includes(key) && !io.readOnly?.includes(key),

@@ -1,11 +1,13 @@
 // Intake and ticket logic: turns a logger file into a tab entry and keeps the ticket in step.
-import { assess, checkQuality, classifyExcursions, EngineError, fmtMinutes, judgeAlone, normalizeReadings, parseLoggerCsv, parseTime, SHAPES, splitByLegs, traceRules } from '../engine/index.js';
+import { randomUUID } from 'node:crypto';
+import { assess, checkQuality, classifyExcursions, EngineError, fmtMinutes, judgeAlone, meanKineticTemperature, normalizeReadings, parseLoggerCsv, parseTime, SHAPES, splitByLegs, totalMs, traceRules, unionIntervals } from '../engine/index.js';
 import { answerCustomer, batchForRequest, decisionAnswer, firstAnswer, unreadableAnswer } from './portal.js';
 import { claimPackHtml, ensureReport, recalculate } from './report.js';
+import { hasUnassessedFiles, isLoggerFile, needsReview, releaseReview, reviewStatus, revisionOf } from './release-review.js';
 import { checkRouteSafely, correctiveFor, routeName, tabOf } from './routes.js';
 import { clearSavedConfirmation, confirmSaved, noteReject, noteRelease } from './savings.js';
 import { similarIncidents } from './similar.js';
-import { entriesOf, keys, listValues, NOTICE, packReadings, requireId, unpackReadings, UserError } from './store.js';
+import { entriesOf, evidenceOf, keys, listValues, NOTICE, packReadings, requireId, unpackReadings, UserError } from './store.js';
 
 export { NOTICE, tabOf };
 
@@ -29,8 +31,9 @@ const newTicket = (issue) => ({ issueId: issue.id, issueKey: issue.key, batchId:
 export const getTicket = async (io, issue) => (await io.kv.get(keys.ticket(issue.id))) ?? newTicket(issue);
 export const saveTicket = (io, ticket) => io.kv.set(keys.ticket(ticket.issueId), { ...ticket, updatedAt: io.now() });
 
-const stateOf = (ticket, latest) => {
+const stateOf = (ticket, latest, status) => {
   if (!latest) return 'quarantined';
+  if (needsReview(status)) return 'review-required';
   return ticket.signoff ? ticket.signoff.decision : 'under-assessment';
 };
 
@@ -43,29 +46,38 @@ export const insightOf = (assessment, readings, { profile, appliedAt, rawCount, 
 /**
  * Assesses one file for a linked ticket and stores the entry. Safe to call twice for the same file:
  * an entry is keyed by batch and file fingerprint, so a repeat changes nothing.
- * ponytail: two different files for one batch assessed in the same instant can each miss the other's
- * entry (Forge KVS has no conditional writes). The tab total stays right because it is recomputed from
- * entries; a verdict could be one step too lenient. Move assessment to a per-batch queue if that matters.
+ * A per-batch lock keeps intake in order. The readings, entry and evidence index commit together.
  */
 export async function assessFile(io, { issue, ticket, source, filename, attachmentId = null, bytes, readings, fileHash, observed }) {
+  const parsed = bytes ? parseLoggerCsv(bytes) : { fileHash, readings: normalizeReadings(readings) };
+  if (parsed.readings.length > MAX_READINGS) {
+    throw new EngineError('too-long', `The file has ${parsed.readings.length} readings; the limit is ${MAX_READINGS}. Split it into shorter files.`);
+  }
+  const lock = keys.evidenceLock(ticket.batchId);
+  if (!(await io.kv.tryLock(lock))) throw new UserError('Another file is being assessed for this batch. Try again shortly.');
+  try {
+    return await commitFile(io, { issue, ticket, source, filename, attachmentId, parsed, rawCount: parsed.rawCount ?? readings?.length ?? null, observed });
+  } finally {
+    await io.kv.delete(lock);
+  }
+}
+
+async function commitFile(io, { issue, ticket, source, filename, attachmentId, parsed, rawCount, observed }) {
   const batch = await io.kv.get(keys.batch(ticket.batchId));
   const profile = batch && (await io.kv.get(keys.profile(batch.productProfileId)));
   if (!batch || !profile) throw new UserError(`Batch ${ticket.batchId} or its product profile no longer exists.`);
   if (batch.splitAt) throw new EngineError('split', `Batch ${batch.id} was split into ${batch.children.join(', ')}. Link this ticket to the sub-lot the file belongs to.`);
 
-  const parsed = bytes ? parseLoggerCsv(bytes) : { fileHash, readings: normalizeReadings(readings) };
-  if (parsed.readings.length > MAX_READINGS) {
-    throw new EngineError('too-long', `The file has ${parsed.readings.length} readings; the limit is ${MAX_READINGS}. Split it into shorter files.`);
-  }
   const entryKey = keys.entry(batch.id, parsed.fileHash);
   const existing = await io.kv.get(entryKey);
   if (existing) return { duplicate: true, entry: existing };
 
   const shipment = ticket.shipmentId ? await io.kv.get(keys.shipment(ticket.shipmentId)) : null;
+  const { entries } = await evidenceOf(io.kv, batch.id);
   const result = assess({
     readings: parsed.readings, fileHash: parsed.fileHash, profile,
     batch: { budgetMinutes: batch.budgetMinutes, priorMinutes: batch.priorMinutes },
-    entries: await entriesOf(io.kv, batch.id), legs: legsToMs(shipment?.legs), observed,
+    entries, legs: legsToMs(shipment?.legs), observed,
   });
   if (result.duplicate) return { duplicate: true, entry: await io.kv.get(entryKey) };
 
@@ -75,20 +87,24 @@ export async function assessFile(io, { issue, ticket, source, filename, attachme
     ...assessment,
     // A suggestion for a person to confirm. Kept beside the engine result; it never changes the tab or the verdict.
     shapes: classifyExcursions(parsed.readings, assessment.excursions, profile.highC),
-    ...insightOf(assessment, parsed.readings, { profile, appliedAt, rawCount: parsed.rawCount ?? (readings?.length ?? null), legCount: shipment?.legs?.length ?? 0 }),
+    ...insightOf(assessment, parsed.readings, { profile, appliedAt, rawCount, legCount: shipment?.legs?.length ?? 0 }),
     batchId: batch.id, issueId: issue.id, ticketKey: issue.key, shipmentId: ticket.shipmentId,
     source, filename, attachmentId, appliedAt, profile, observed: observed ?? null,
   };
-  await io.kv.set(keys.readings(batch.id, entry.fileHash), packReadings(parsed.readings));
-  await io.kv.set(entryKey, entry);
-  return { duplicate: false, entry };
+  const index = { revision: randomUUID(), files: [...entries.map((e) => e.fileHash), entry.fileHash] };
+  await io.kv.commit([
+    [keys.readings(batch.id, entry.fileHash), packReadings(parsed.readings)],
+    [entryKey, entry],
+    [keys.evidence(batch.id), index],
+  ]);
+  return { duplicate: false, entry, revision: index.revision };
 }
 
 export const latestFor = (entries, issueId) => entries.filter((e) => e.issueId === issueId).at(-1) ?? null;
 
 /**
  * The batch tab file by file, with the file that first took it below the review threshold and the one that first
- * overdrew it (the last straw). Read from the stored per-file numbers; earlier warm time is its own first row.
+ * overdrew it (the last straw). Overlapping files spend each minute once.
  */
 export function tabTimeline(batch, entries) {
   if (!entries.length) return [];
@@ -105,24 +121,34 @@ export function tabTimeline(batch, entries) {
   const rows = prior > 0
     ? [{ ticketKey: null, filename: null, prior: true, addedMinutes: prior, balanceMinutes: batch.budgetMinutes - prior, milestone: mark(batch.budgetMinutes - prior, entries[0].profile) }]
     : [];
-  return rows.concat(entries.map((e) => ({
-    ticketKey: e.ticketKey, filename: e.filename, addedMinutes: e.tab.addedMinutes, balanceMinutes: e.tab.balanceMinutes, milestone: mark(e.tab.balanceMinutes, e.profile),
-  })));
+  let merged = [];
+  let used = prior;
+  for (const e of entries) {
+    merged = unionIntervals([...merged, ...e.warmIntervals]);
+    const nextUsed = prior + Math.round(totalMs(merged) / 60000);
+    const balanceMinutes = batch.budgetMinutes - nextUsed;
+    rows.push({ ticketKey: e.ticketKey, filename: e.filename, addedMinutes: nextUsed - used, balanceMinutes, milestone: mark(balanceMinutes, e.profile) });
+    used = nextUsed;
+  }
+  return rows;
 }
 
 /** Walks the rules again from the stored numbers of the latest file; true when the same rule decides. */
-export function reproduces(batch, entries, latest) {
+export function reproduces(batch, entries, latest, packed) {
   const before = entries.slice(0, entries.indexOf(latest));
   const earlierWarm = before.some((e) => e.warmIntervals.length > 0) || (batch?.priorMinutes ?? 0) > 0;
+  const mktC = latest.mktForRulesC ?? (packed && meanKineticTemperature(packed.c, latest.profile.activationEnergy));
   const rows = traceRules({
     profile: latest.profile, maxC: latest.stats.maxC, minC: latest.stats.minC, tab: latest.tab,
-    gaps: latest.gaps, excursions: latest.excursions, mktC: latest.mktC, earlierWarm,
+    gaps: latest.gaps, excursions: latest.excursions, mktC: mktC ?? latest.mktC, earlierWarm,
   });
-  return { rows, decided: rows.find((r) => r.decided), same: rows.find((r) => r.decided)?.rule === latest.verdict.rule };
+  const decided = rows.find((r) => r.decided);
+  const precisionUnknown = mktC == null && latest.mktC === latest.profile.highC && ['mkt-high', 'in-budget'].includes(decided?.rule);
+  return { rows, decided, same: precisionUnknown ? null : decided?.rule === latest.verdict.rule };
 }
 
 /** What the evidence behind a decision looks like. Missing evidence is unknown, never ok. It never blocks or changes a verdict. */
-export function reviewChecklist({ latest, ticket, reproduced }) {
+export function reviewChecklist({ latest, ticket, reproduced, status }) {
   const row = (code, status, message) => ({ code, status, message });
   const quality = latest?.quality;
   const custody = latest?.custody;
@@ -137,7 +163,8 @@ export function reviewChecklist({ latest, ticket, reproduced }) {
     reproduced == null || !latest ? row('rule-reproduced', 'unknown', 'The rules have not been walked again for this file.')
       : reproduced ? row('rule-reproduced', 'ok', 'Walking the rules again from the stored numbers gives the stored verdict.')
         : row('rule-reproduced', 'attention', 'Walking the rules again does not give the stored verdict. Tell a person.'),
-    signoff && !signoff.auto ? row('signed-decision', 'ok', `A person signed off: ${signoff.decision}.`)
+    needsReview(status) ? row('signed-decision', 'attention', 'Review the current batch evidence before relying on the earlier decision.')
+      : signoff && !signoff.auto ? row('signed-decision', 'ok', `A person signed off: ${signoff.decision}.`)
       : signoff ? row('signed-decision', 'attention', 'Closed by rule; no person signed the decision.')
         : row('signed-decision', 'attention', 'No decision is signed yet. A qualified person signs off.'),
   ];
@@ -163,6 +190,8 @@ export async function contextLozenge(io, issue) {
   if (!issue?.id) return { label: 'Cold Tab', type: 'default' };
   const ticket = await getTicket(io, { id: String(issue.id), key: issue.key });
   if (!ticket.batchId) return { label: 'Not linked', type: 'default' };
+  const [batch, index] = await Promise.all([io.kv.get(keys.batch(ticket.batchId)), io.kv.get(keys.evidence(ticket.batchId))]);
+  if (needsReview(reviewStatus(batch, ticket, index))) return { label: 'Review required', type: 'moved' };
   if (ticket.signoff) {
     const [label, type] = DECIDED[ticket.signoff.decision] ?? ['Decided', 'default'];
     return { label, type };
@@ -179,8 +208,9 @@ export const decisionMinutes = (ticket, latest) =>
 
 async function publish(io, ticket, latest) {
   const batch = ticket.batchId ? await io.kv.get(keys.batch(ticket.batchId)) : null;
+  const status = reviewStatus(batch, ticket, batch && await io.kv.get(keys.evidence(batch.id)));
   const property = {
-    batch: ticket.batchId, state: stateOf(ticket, latest), decision: ticket.signoff?.decision ?? null, approver: ticket.signoff?.by ?? null,
+    batch: ticket.batchId, state: stateOf(ticket, latest, status), decision: needsReview(status) ? null : ticket.signoff?.decision ?? null, approver: ticket.signoff?.by ?? null,
     override: ticket.signoff?.override ? 'yes' : 'no', outcome: ticket.outcome?.outcome ?? null, parent: batch?.parentId ?? null,
   };
   if (latest) {
@@ -202,9 +232,12 @@ const verdictComment = (entry) =>
   `${entry.profile?.source?.kind === 'real' ? '' : 'The product limits are sample data, not real product limits. '}${NOTICE}`;
 
 /** Records a new entry on its ticket: clears any earlier sign-off, auto-closes trivial releases, tells Jira. */
-async function record(io, ticket, entry) {
-  ticket.signoff = entry.verdict.autoClose
-    ? { decision: 'released', auto: true, by: null, at: io.now(), override: false, reason: `Released by rule: ${entry.verdict.reason}` }
+async function record(io, ticket, entry, revision) {
+  if (ticket.signoff && !ticket.signoff.auto) ticket.previousSignoff = ticket.signoff;
+  // Keep a previously made human decision visible as historical evidence, including when a new file auto-closes.
+  ticket.signoff = !ticket.previousSignoff && entry.verdict.autoClose
+    ? { decision: 'released', auto: true, by: null, at: io.now(), override: false, fileHash: entry.fileHash,
+        evidence: { revision }, reason: `Released by rule: ${entry.verdict.reason}` }
     : null;
   ticket.outcome = null;
   await clearSavedConfirmation(io, ticket.batchId, ticket.issueKey);
@@ -221,12 +254,10 @@ async function record(io, ticket, entry) {
 /** Assesses data that did not arrive as an attachment (a feed or sample data) and records it on the ticket. */
 export async function assessData(io, issue, file) {
   const ticket = await getTicket(io, issue);
-  const { duplicate, entry } = await assessFile(io, { issue, ticket, ...file });
-  if (!duplicate) await record(io, ticket, entry);
+  const { duplicate, entry, revision } = await assessFile(io, { issue, ticket, ...file });
+  if (!duplicate) await record(io, ticket, entry, revision);
   return { duplicate, entry };
 }
-
-const isLoggerFile = (attachment) => /\.(csv|txt)$/i.test(attachment.filename);
 
 const CLAIMED = 'pending';
 
@@ -255,7 +286,7 @@ export async function processIssue(io, issueKey, { retryClaimed = false } = {}) 
         throw new EngineError('too-big', `The file is larger than ${MAX_FILE_BYTES / 1024} KB. Split it into shorter files.`);
       }
       const bytes = await io.jira.download(attachment.id);
-      const { duplicate, entry } = await assessFile(io, { issue, ticket, source: 'attachment', filename: attachment.filename, attachmentId: attachment.id, bytes });
+      const { duplicate, entry, revision } = await assessFile(io, { issue, ticket, source: 'attachment', filename: attachment.filename, attachmentId: attachment.id, bytes });
       ticket.seen[attachment.id] = entry.fileHash;
       if (duplicate) {
         await saveTicket(io, ticket);
@@ -263,7 +294,7 @@ export async function processIssue(io, issueKey, { retryClaimed = false } = {}) 
           await io.jira.comment(issue.key, `Cold Tab: ${attachment.filename} was already counted for batch ${entry.batchId} on ${entry.ticketKey}. It was not counted again.`);
         }
       } else {
-        await record(io, ticket, entry);
+        await record(io, ticket, entry, revision);
         assessed += 1;
       }
     } catch (error) {
@@ -373,15 +404,19 @@ export async function saveTicketLegs(io, issue, legs, route = {}) {
 const TRANSITION = { released: /releas/i, rejected: /reject/i };
 
 /** A named person records the decision with a reason. Nothing is released by a hold without this. */
-export async function signOff(io, issue, accountId, { decision, reason }) {
+export async function signOff(io, issue, accountId, { decision, reason, evidenceRevision }) {
   if (!accountId) throw new UserError('You must be signed in to sign off.');
   await requireTicketEdit(io, issue);
   if (!TRANSITION[decision]) throw new UserError('Choose a decision: release or reject.');
   const text = String(reason ?? '').trim();
   if (text.length < MIN_REASON) throw new UserError(`Give a reason of at least ${MIN_REASON} characters. It is kept with the decision.`);
   const ticket = await getTicket(io, issue);
-  const latest = ticket.batchId ? latestFor(await entriesOf(io.kv, ticket.batchId), issue.id) : null;
+  const batch = ticket.batchId && await io.kv.get(keys.batch(ticket.batchId));
+  if (batch?.splitAt) throw new UserError('This batch was split. Review and sign off on the relevant sub-lot.');
+  const { index, entries } = batch ? await evidenceOf(io.kv, batch.id) : { index: null, entries: [] };
+  const latest = latestFor(entries, issue.id);
   if (!latest) throw new UserError('There is no assessed logger file on this ticket yet, so there is nothing to sign off.');
+  if (hasUnassessedFiles(await io.jira.getIssue(issue.key), ticket)) throw new UserError('Check the logger attachments before signing off. Every attached logger file needs a result.');
   const { approver } = ticket;
   if (approver?.accountId) {
     const { defaultApprover } = (await io.kv.get(keys.settings)) ?? {};
@@ -389,15 +424,24 @@ export async function signOff(io, issue, accountId, { decision, reason }) {
       throw new UserError(`Only the approver for this ticket${approver.name ? `, ${approver.name},` : ''} or the default approver can sign off.`);
     }
   }
-  const override = (decision === 'released' && latest.verdict.outcome === 'reject') || (decision === 'rejected' && latest.verdict.outcome === 'release');
+  const revision = revisionOf(index);
+  if ((evidenceRevision != null && evidenceRevision !== revision) || revisionOf(await io.kv.get(keys.evidence(batch.id))) !== revision) {
+    throw new UserError('The batch evidence changed while you were reviewing it. Reload the panel and review the new files before signing.');
+  }
+  const tab = tabOf(batch, entries);
+  const override = decision === 'released'
+    ? tab.balanceMinutes < 0 || entries.some((entry) => entry.verdict.outcome === 'reject')
+    : latest.verdict.outcome === 'release';
+  if (ticket.signoff && !ticket.signoff.auto) ticket.previousSignoff = ticket.signoff;
   ticket.signoff = { decision, reason: text.slice(0, 2000), by: accountId, at: io.now(), auto: false, override, verdict: latest.verdict.outcome, fileHash: latest.fileHash,
+    evidence: { revision, fileCount: entries.length, balanceMinutes: tab.balanceMinutes },
     approverSource: approver?.accountId ? (accountId === approver.accountId ? approver.source : 'default') : 'none' };
   ticket.outcome = null;
   await clearSavedConfirmation(io, ticket.batchId, ticket.issueKey);
   ticket.log.push({ type: 'signed', ...ticket.signoff });
   await saveTicket(io, ticket);
   await publish(io, ticket, latest);
-  await io.jira.comment(issue.key, `Cold Tab sign-off: ${decision.toUpperCase()}${override ? ` (overrides the ${latest.verdict.outcome} recommendation)` : ''}. Reason: ${ticket.signoff.reason}`);
+  await io.jira.comment(issue.key, `Cold Tab sign-off: ${decision.toUpperCase()}${override ? ' (overrides a recommendation on the batch evidence)' : ''}. Reviewed ${entries.length} logger file(s). Reason: ${ticket.signoff.reason}`);
   await answerCustomer(io, issue.key, decisionAnswer(ticket.batchId, decision));
   await io.jira.transitionTo(issue.key, TRANSITION[decision]);
   await ensureReport(io, ticket, latest);
@@ -417,6 +461,8 @@ export async function recordOutcome(io, issue, accountId, { outcome, note }) {
   if (!OUTCOMES[outcome]) throw new UserError('Choose what happened: used or scrapped.');
   const { ticket, latest } = await latestOf(io, issue);
   if (!ticket.signoff) throw new UserError('Sign off the decision first, then record what happened to the batch.');
+  const [batch, index] = await Promise.all([io.kv.get(keys.batch(ticket.batchId)), io.kv.get(keys.evidence(ticket.batchId))]);
+  if (needsReview(reviewStatus(batch, ticket, index))) throw new UserError('The batch evidence needs fresh sign-off before recording an outcome.');
   if (outcome === 'used' && ticket.signoff.decision !== 'released') throw new UserError('A rejected batch cannot be recorded as used.');
   const text = String(note ?? '').trim().slice(0, 500);
   ticket.outcome = { outcome, note: text, by: accountId, at: io.now(), fileHash: latest.fileHash };
@@ -506,11 +552,18 @@ export async function panelView(io, issue) {
     return { linked: false, batches, shipments: (await listValues(io.kv, 'shipment:')).map((s) => s.id), notice: NOTICE };
   }
   const batch = await io.kv.get(keys.batch(ticket.batchId));
-  const entries = await entriesOf(io.kv, ticket.batchId);
+  const evidence = await evidenceOf(io.kv, ticket.batchId);
+  const { entries } = evidence;
   const latest = latestFor(entries, issue.id);
+  const tab = tabOf(batch, entries);
+  const review = releaseReview(batch, ticket, evidence, tab);
+  review.newFiles = (await Promise.all(review.newFiles.map(async (file) =>
+    file.ticketKey === issue.key || await io.jira.visibleToUser(file.ticketKey) ? file : null))).filter(Boolean);
   const shipment = ticket.shipmentId ? await io.kv.get(keys.shipment(ticket.shipmentId)) : null;
   const packed = latest && (await io.kv.get(keys.readings(latest.batchId, latest.fileHash)));
   const profile = latest?.profile ?? (await io.kv.get(keys.profile(batch.productProfileId)));
+  const reportAt = (ticket.signoff ?? ticket.previousSignoff)?.at;
+  const report = reportAt == null ? null : await io.kv.get(keys.report(ticket.issueId, reportAt)) ?? (ticket.report?.decisionAt === reportAt ? ticket.report : null);
   // A file assessed before shapes, the single-incident comparison or the quality checks existed gets them the first time its ticket is opened.
   if (latest && packed && (!latest.shapes || !latest.alone || !latest.quality)) {
     const readings = unpackReadings(packed);
@@ -523,16 +576,16 @@ export async function panelView(io, issue) {
   const corrective = await correctiveFor(io, shipment);
   const similar = latest ? similarIncidents(latest, await listValues(io.kv, 'entry:'), await listValues(io.kv, 'shipment:')) : null;
   return {
-    linked: true, notice: NOTICE, state: stateOf(ticket, latest),
+    linked: true, notice: NOTICE, state: stateOf(ticket, latest, review.status), review,
     ticket: { issueKey: ticket.issueKey, batchId: ticket.batchId, shipmentId: ticket.shipmentId, signoff: ticket.signoff, errors: ticket.errors.slice(-5), approver: ticket.approver ?? null,
       outcome: ticket.outcome ?? null, decisionMinutes: decisionMinutes(ticket, latest) },
-    report: ticket.signoff && ticket.report?.decisionAt === ticket.signoff.at ? ticket.report : null,
+    report,
     recalc: latest && ticket.recalc?.fileHash === latest.fileHash ? ticket.recalc : null,
     batch: { id: batch.id, priorMinutes: batch.priorMinutes ?? 0, priorNote: batch.priorNote ?? '', parentId: batch.parentId ?? null, children: batch.children ?? [] },
     profile: { name: profile.name, lowC: profile.lowC, highC: profile.highC, version: profile.version, source: profile.source, allowance: profile.allowance ?? 'cumulative', notes: profile.notes ?? '' },
-    tab: tabOf(batch, entries),
+    tab,
     timeline: tabTimeline(batch, entries),
-    checklist: reviewChecklist({ latest, ticket, reproduced: latest ? reproduces(batch, entries, latest).same : undefined }),
+    checklist: reviewChecklist({ latest, ticket, status: review.status, reproduced: latest ? reproduces(batch, entries, latest, packed).same : undefined }),
     history: entries.map((e) => ({
       fileHash: e.fileHash, ticketKey: e.ticketKey, filename: e.filename, appliedAt: e.appliedAt, addedMinutes: e.tab.addedMinutes,
       balanceMinutes: e.tab.balanceMinutes, outcome: e.verdict.outcome, mine: e.issueId === issue.id,

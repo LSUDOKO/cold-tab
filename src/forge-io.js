@@ -75,6 +75,28 @@ export const io = {
   kv: {
     get: (key) => kvs.get(key),
     set: (key, value) => kvs.set(key, value),
+    async getMany(keys) {
+      const values = [];
+      for (let start = 0; start < keys.length; start += PAGE) {
+        values.push(...await Promise.all(keys.slice(start, start + PAGE).map((key) => kvs.get(key))));
+      }
+      return values;
+    },
+    async commit(items) {
+      const transaction = kvs.transact();
+      for (const [key, value] of items) transaction.set(key, value);
+      await transaction.execute();
+    },
+    async tryLock(key) {
+      try {
+        // Longer than a synchronous Forge invocation. Normal completion releases it immediately.
+        await kvs.set(key, true, { keyPolicy: 'FAIL_IF_EXISTS', ttl: { unit: 'MINUTES', value: 2 } });
+        return true;
+      } catch (error) {
+        if (await kvs.get(key)) return false;
+        throw error;
+      }
+    },
     delete: (key) => kvs.delete(key),
     getSecret: (key) => kvs.getSecret(key),
     setSecret: (key, value) => kvs.setSecret(key, value),

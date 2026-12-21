@@ -8,7 +8,7 @@ import { decide } from './verdict.js';
 export { EngineError, normalizeReadings, parseLoggerCsv, parseTime, sha256 } from './parse.js';
 export { findExcursions, findGaps } from './excursions.js';
 export { meanKineticTemperature } from './mkt.js';
-export { applyToTab, unionIntervals } from './tab.js';
+export { applyToTab, totalMs, unionIntervals } from './tab.js';
 export { splitByLegs } from './custody.js';
 export { decide, fmtMinutes, RULE_NAMES, traceRules, validateProfile } from './verdict.js';
 export { judgeAlone } from './alone.js';
@@ -66,6 +66,7 @@ export function assess({ readings, fileHash, profile, batch, entries = [], legs 
       medianIntervalMinutes: round2(medianIntervalMs(readings) / 60000),
     },
     mktC: round2(mktC),
+    mktForRulesC: mktC,
     gaps,
     excursions,
     warmIntervals,

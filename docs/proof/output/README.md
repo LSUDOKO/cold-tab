@@ -1,6 +1,6 @@
 # Executable sample-code proof
 
-Generated on 18 December 2026 with the real core/tool functions and the bundled sample fixtures using `npm run proof` (`scripts/proof-outputs.mjs`). IO is the in-memory `test/support.mjs` adapter. **These are not live Jira API responses, browser screenshots, external MCP transcripts or measured clinical/financial outcomes.**
+`npm run proof` runs the core and tool functions against bundled sample fixtures and the in-memory Jira and Forge adapters in `test/support.mjs`.
 
 The fake clock starts at 10 December 2026 UTC; timestamps in the JSON are fixture execution timestamps, not the capture date. Ticket IDs such as `CCD-103` and `acc-qp` are fake; live-site keys differ.
 
@@ -20,7 +20,8 @@ The fake clock starts at 10 December 2026 UTC; timestamps in the JSON are fixtur
 | [09-health-check.json](09-health-check.json) | Schema 2/storage/batches OK; sample sources and missing optional/configuration items warn |
 | [10-assess-excursion-tool.json](10-assess-excursion-tool.json) | Stored recommendation remains hold while signed decision is released and outcome is used; detailed evidence and provenance |
 | [11-labels-example.json](11-labels-example.json) | Label add/remove selection for recommendation, quality and override |
-| [test-run.txt](test-run.txt) | Actual final automated test output: 103 tests pass, none fail; not a live system test |
+| [12-late-evidence-release-review.json](12-late-evidence-release-review.json) | A second ticket adds 120 minutes, bringing the signed batch from +58 to −62 minutes. The validator changes from allow to refuse, Rovo/MCP return review required, and re-uploading the same file creates no new assessment |
+| [test-run.txt](test-run.txt) | Historical automated test capture, 103 passing cases |
 
 ## Execution order matters
 

@@ -76,7 +76,7 @@ The outside-client procedure and its pending status are in [mcp-outside-test.md]
 
 ## Decision-insight update (18–21 December 2026)
 
-The current `main` was deployed as Forge development **4.6.0** on 21 December 2026; lint, packaging and manifest validation succeeded and the Jira/Confluence installation is up to date. The new screens, both Rovo drafting flows and the workflow validator were then checked live ([proof 24–45](proof/README.md)). The working tree passes **103 tests**, including 15 decision-insight tests; engine version is 1.1.0 and schema is 2.
+The Jira and Confluence captures in [proof 24–45](proof/README.md) record Forge development **4.6.0** on 21 December 2026. For the evidence-aware release workflow, use the [judge walkthrough](../JUDGES.md) after deploying the current build.
 
 Added incident-alone comparison, data-quality checks, Impact, inherited batch split, outcome follow-up, explanation/draft tools and second skill, graph provenance/log, health/onboarding, issue-context lozenge, labels and expanded JQL. [Feature catalogue](features.md), [admin guide](admin-guide.md) and [user guide](user-guide.md) explain the details.
 
@@ -176,7 +176,9 @@ The first deploy found one fault, now fixed: text typed quickly into a form fiel
 
 ### Optional: block the Jira transition
 
-In a company-managed project, edit the workflow, select the transition into your "Released" status, and add the validator **Cold Tab release sign-off**. Jira then refuses that transition until the decision has been signed in the panel.
+In a company-managed project, edit the workflow, select the transition into your "Released" status, and add the validator **Cold Tab release sign-off**. Jira checks that a person signed the current logger evidence for the batch and that the ticket has no pending or unreadable logger attachments. A pre-upgrade signature without an evidence record requires fresh sign-off. Auto-closed assessments still need a human release signature for this transition.
+
+The validator reads Forge storage directly. Jira properties and JQL reflect the last write to each ticket. Use the Cold Tab panel, sidebar or Impact review queue to check whether an earlier release still covers the batch. Cold Tab evaluates the protected transition when Jira attempts it. A completed ticket stays in its existing Jira status when late evidence arrives.
 
 If the workflow has statuses whose names contain "Released" or "Rejected", Cold Tab moves the ticket there on sign-off.
 

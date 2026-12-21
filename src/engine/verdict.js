@@ -76,7 +76,7 @@ export function decide({ profile, maxC, minC, tab, gaps, excursions, mktC, earli
 export function traceRules({ profile, maxC, minC, tab, gaps, excursions, mktC, earlierWarm = false }) {
   const warm = excursions.filter((e) => e.direction === 'warm');
   const longest = warm.reduce((m, e) => Math.max(m, e.minutes), 0);
-  const holdBelow = Math.round((profile.holdBelowFraction ?? 0.25) * tab.budgetMinutes);
+  const holdBelow = (profile.holdBelowFraction ?? 0.25) * tab.budgetMinutes;
   const oneTime = profile.allowance === 'one-time';
   const row = (rule, outcome, applies, matched, checked) => ({ rule, ruleName: RULE_NAMES[rule], outcome, applies, matched: applies && matched, checked });
   const rows = [
@@ -90,7 +90,7 @@ export function traceRules({ profile, maxC, minC, tab, gaps, excursions, mktC, e
     row('data-gap', 'hold', true, gaps.length > 0, `${gaps.length} gap(s) in the record`),
     row('single-excursion', 'hold', profile.singleExcursionMaxMinutes != null, longest > profile.singleExcursionMaxMinutes,
       profile.singleExcursionMaxMinutes != null ? `Longest excursion ${fmtMinutes(longest)} against ${fmtMinutes(profile.singleExcursionMaxMinutes)}` : 'The profile has no single-excursion limit'),
-    row('low-balance', 'hold', true, tab.balanceMinutes < holdBelow, `${fmtMinutes(tab.balanceMinutes)} left; review below ${fmtMinutes(holdBelow)}`),
+    row('low-balance', 'hold', true, tab.balanceMinutes < holdBelow, `${fmtMinutes(tab.balanceMinutes)} left, review below ${Number(holdBelow.toFixed(3))} min`),
     row('mkt-high', 'hold', !oneTime, mktC > profile.highC, oneTime ? 'Not used for a one-time allowance' : `Mean kinetic temperature ${Number(mktC).toFixed(2)} °C against ${profile.highC} °C`),
     row('in-budget', 'release', true, true, 'No earlier rule matched'),
   ];

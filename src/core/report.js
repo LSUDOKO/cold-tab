@@ -5,7 +5,7 @@ import { entriesOf, keys, NOTICE, unpackReadings } from './store.js';
 const MAX_READING_ROWS = 500;
 
 const esc = (value) => String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const when = (ms) => `${new Date(ms).toISOString().slice(0, 16).replace('T', ' ')} UTC`;
+const when = (ms) => `${new Date(ms).toISOString().slice(0, 19).replace('T', ' ')} UTC`;
 const table = (head, rows) =>
   `<table><tbody><tr>${head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 const facts = (pairs) => table(['Item', 'Value'], pairs.map(([k, v]) => [esc(k), v]));
@@ -97,6 +97,11 @@ export function reportHtml({ ticket, entry, batch, history, legs, recalc, jiraUr
     ]),
     legs.length ? `<p>Handover times: ${legs.map((l) => `${esc(l.name)} (${esc(l.custodian)}) ${esc(when(Date.parse(l.start)))} to ${esc(when(Date.parse(l.end)))}`).join('; ')}.</p>` : '',
     '<h2>The batch tab at the time of the decision</h2>',
+    ...(signoff.evidence?.fileCount == null ? [] : [facts([
+      ['Logger files reviewed', esc(signoff.evidence.fileCount)],
+      ['Batch budget left at sign-off', esc(fmtMinutes(signoff.evidence.balanceMinutes))],
+      ['Evidence revision at sign-off', `<code>${esc(signoff.evidence.revision)}</code>`],
+    ]), '<p>This page records one point in time. Open the Jira work item to check the current release review status.</p>']),
     table(['Ticket', 'File', 'Assessed', 'Added', 'Left after', 'Recommendation'], history.map((h) => [esc(h.ticketKey), esc(h.filename), esc(when(h.appliedAt)), esc(fmtMinutes(h.tab.addedMinutes)), esc(fmtMinutes(h.tab.balanceMinutes)), esc(h.verdict.outcome)])),
     '<h2>How to repeat this result</h2>',
     facts([
@@ -181,7 +186,9 @@ const readingsHtml = (readings) => {
  */
 export async function ensureReport(io, ticket, entry, { force = false } = {}) {
   if (!ticket.signoff || !entry) return ticket.report ?? null;
-  if (!force && ticket.report?.decisionAt === ticket.signoff.at && ticket.report.published) return ticket.report;
+  const reportKey = keys.report(ticket.issueId, ticket.signoff.at);
+  const existing = await io.kv.get(reportKey) ?? ticket.report;
+  if (existing?.decisionAt === ticket.signoff.at && (existing.published || !force)) return existing;
   const recalc = await recalculate(io, entry);
   const report = { decisionAt: ticket.signoff.at, at: io.now(), recalc, published: false, pageId: null, url: null, title: null, note: null };
   try {
@@ -191,7 +198,7 @@ export async function ensureReport(io, ticket, entry, { force = false } = {}) {
     } else {
       const batch = await io.kv.get(keys.batch(entry.batchId));
       const all = await entriesOf(io.kv, entry.batchId);
-      const history = all.slice(0, all.findIndex((e) => e.fileHash === entry.fileHash) + 1);
+      const history = all.slice(0, ticket.signoff.evidence?.fileCount ?? (all.findIndex((e) => e.fileHash === entry.fileHash) + 1));
       const shipment = ticket.shipmentId ? await io.kv.get(keys.shipment(ticket.shipmentId)) : null;
       const packed = await io.kv.get(keys.readings(entry.batchId, entry.fileHash));
       const jiraUrl = await io.jira.baseUrl().catch(() => null);
@@ -206,7 +213,6 @@ export async function ensureReport(io, ticket, entry, { force = false } = {}) {
     console.warn(`Cold Tab: report for ${ticket.issueKey} was not published: ${error.message}`);
     report.note = 'The report could not be saved in Confluence. Check that Cold Tab is connected to Confluence, then publish it again from the ticket.';
   }
-  ticket.report = report;
-  await io.kv.set(keys.ticket(ticket.issueId), { ...ticket, updatedAt: io.now() });
+  await io.kv.set(reportKey, report);
   return report;
 }

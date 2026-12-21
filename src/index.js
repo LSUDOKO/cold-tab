@@ -5,6 +5,7 @@ import { handleFeed } from './core/feed.js';
 import { ensureApprover, goalsFor, linkProcedurePage, saveDefaultApprover, saveRouteTeam } from './core/graph.js';
 import { graphReads, healthCheck, migrate } from './core/health.js';
 import { contextLozenge, createClaimPack, linkTicket, panelView, processCreated, processIssue, publishReport, recalculateTicket, recordOutcome, requireTicketEdit, saveTicketLegs, signOff } from './core/intake.js';
+import { validateRelease } from './core/release-review.js';
 import { preShipCheck } from './core/routes.js';
 import { draftGoalUpdate, saveSavingsSettings } from './core/savings.js';
 import { UserError } from './core/store.js';
@@ -74,6 +75,7 @@ panelResolver.define('claimPack', safely(async ({ context }) => {
 }));
 panelResolver.define('signOff', safely(async ({ payload, context }) => {
   const issue = await editableIssueOf(context);
+  if (typeof payload.evidenceRevision !== 'string') throw new UserError('Reload the panel to review the current batch evidence before signing.');
   await ensureApprover(io, issue, { cloudId: context.cloudId });
   await signOff(io, issue, context.accountId, payload);
   return panelScreen(context);
@@ -96,6 +98,17 @@ panelResolver.define('publishReport', safely(async ({ context }) => {
   return panelScreen(context);
 }));
 export const panel = panelResolver.getDefinitions();
+
+export async function releaseValidator({ issue, modifiedFields } = {}) {
+  // Attachments submitted with the transition have not been assessed yet.
+  if (modifiedFields?.attachment?.length) return { result: false, errorMessage: 'Cold Tab: save and assess the attachments before releasing the batch.' };
+  try {
+    return await validateRelease(io, issue?.id);
+  } catch (error) {
+    console.error('Cold Tab release validation failure:', error);
+    return { result: false, errorMessage: 'Cold Tab could not verify the release. Try again after checking the Cold Tab panel.' };
+  }
+}
 
 const hubResolver = new Resolver();
 hubResolver.define('view', safely(async ({ context }) => (only('jira:globalPage', context), await migrate(io), hubView(io))));
