@@ -6,7 +6,7 @@ Interview quotes and an industry loss figure are deliberately absent. Only the t
 
 ## Short description
 
-Cold Tab keeps a running tab of warm time for every batch of cold-chain medicine and gives a release, hold or reject recommendation inside Jira, for a qualified person to sign off.
+Cold Tab gives quality teams one warm-time record for a batch of cold-chain medicine. When a late logger file changes the evidence, the protected Jira release transition requires the qualified person to review the current batch. The earlier sign-off and its evidence stay available for audit.
 
 ## Category and bonus prizes
 
@@ -19,11 +19,12 @@ Cold Tab keeps a running tab of warm time for every batch of cold-chain medicine
 | Best Teamwork Graph integration | Procedure-page owner becomes approver/assignee; route team supplies corrective-ticket assignees; linked goals support drafts. New provenance/read-log tests complement earlier live graph screenshots |
 | Best Marketplace app | MIT license and draft privacy/support assets exist. A listing or review-ticket link is still needed; no Marketplace approval is claimed |
 
-## Evidence status: 18 December 2026
+## Evidence status
 
-- The current `main` is deployed as Forge development **4.6.0** (21 December 2026). Forge lint clean; 103 tests pass; the Jira/Confluence installation is up to date.
-- Subsequent draft-wording, split-validation, permission-guard and saved-confirmation corrections are **local and need redeployment**.
-- **103 automated tests pass**, including 15 decision-insight tests. They run against an in-memory Forge/Jira adapter; they are not live system tests.
+- Existing live captures document Forge development **4.6.0** (21 December 2026) and earlier builds.
+- Forge development **4.8.0** deployed after a clean Forge lint. The live replay of the evidence-aware Jira transition is pending.
+- The [judge walkthrough](../JUDGES.md) reproduces a release that becomes stale after a late logger file on a second Jira ticket. The [adapter output](proof/output/12-late-evidence-release-review.json) records the exact expected transition and tool results.
+- **107 automated cases pass** against an in-memory Forge/Jira adapter.
 - [Executable sample outputs](proof/output/) are actual core/tool returns, generated with `npm run proof`. They are not external MCP transcripts or production outcomes.
 - [45 live screenshots](proof/) and nine GIFs: 01–23 show versions 4.1.0–4.4.0 (13 December); 24–45 and five new GIFs show 4.6.0 (21 December).
 - [Four Mermaid diagrams](diagrams/) have matching source, rendered SVG and PNG, visually checked locally. Diagrams explain the design, not a live application session.

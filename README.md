@@ -10,8 +10,8 @@
 </p>
 
 <p align="center">
-  <img alt="Atlassian Forge" src="https://img.shields.io/badge/Atlassian%20Forge-dev%204.6.0%20%C2%B7%20prod%20v2-0b3d2a?style=for-the-badge&labelColor=000000">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-103%20passing-17744f?style=for-the-badge&labelColor=000000">
+  <img alt="Atlassian Forge" src="https://img.shields.io/badge/Atlassian%20Forge-dev%204.8.0%20%C2%B7%20prod%20v2-0b3d2a?style=for-the-badge&labelColor=000000">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-107%20passing-17744f?style=for-the-badge&labelColor=000000">
   <img alt="Rovo agent and MCP" src="https://img.shields.io/badge/Rovo%20%2B%20MCP-6%20tools-3dbb82?style=for-the-badge&labelColor=000000">
   <img alt="Codegeist 2026" src="https://img.shields.io/badge/Codegeist-2026-b8e6cc?style=for-the-badge&labelColor=000000">
   <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-0b3d2a?style=for-the-badge&labelColor=000000">
@@ -59,6 +59,8 @@ Cold Tab adds the time across files and tickets, then recommends release, hold o
 
 ## For judges (start here)
 
+**Try the release review:** [Setup, sample file and expected results](JUDGES.md). Sign against one file, then upload a late file on a second Jira ticket. Cold Tab preserves the earlier decision, shows how the batch balance changed and blocks the configured Jira release transition until a person reviews the current evidence. [Reproducible test output](docs/proof/output/12-late-evidence-release-review.json)
+
 **Try it in five minutes on the development site** (sample data is badged):
 
 1. Open ticket **COLD-2**. The Cold Tab panel shows **Hold**, rule `low-balance`: both incidents pass alone, but only 58 min are left on the batch's 12 h tab. [What you will see](docs/proof/27-ticket-verdict-and-data-quality.jpg)
@@ -85,26 +87,26 @@ Codegeist weighs five criteria equally. Each row links to evidence a judge can o
 
 | Criterion | What Cold Tab does | Evidence |
 | --- | --- | --- |
-| **Potential impact** | Pharma quality teams judge each excursion alone, so a batch can pass four times and still be ruined. Cold Tab keeps one running budget per batch, catches the "last straw", and counts what it caught and what it saved | [Impact tab, live](docs/proof/25-hub-impact.jpg): 8 files, **3 caught by the tab**; [saved loss, live](docs/proof/41-hub-saved-loss.jpg): 1 batch kept, worth 48,000 |
-| **Innovation** | A release desk for medicine inside Jira. Each incident is shown "judged alone" beside the cumulative verdict, so the gap is visible on every ticket | [Judged alone vs on the tab, live](docs/proof/29-ticket-judged-alone-table.jpg) |
-| **Technological implementation** | Deterministic engine (9 ordered rules, engine 1.1.0, schema 2), 103 automated tests, 11 indexed JQL fields, a workflow validator, a Rovo agent, an MCP server, Teamwork Graph lookups, Confluence reports. No language model decides a verdict | [Test run](docs/proof/output/test-run.txt), [manifest](manifest.yml), [validator blocking Done, live](docs/proof/40-workflow-validator-blocks-done.jpg) |
-| **Design** | One ticket panel answers the whole question: verdict banner, four stat cards, data quality, chart, judged-alone table, custody, route warning, sign-off. Plain words, sample data always badged | [Panel, live](docs/proof/27-ticket-verdict-and-data-quality.jpg), [issue sidebar card, live](docs/proof/31-issue-context-card.jpg) |
+| **Potential impact** | A quality lead can find earlier releases that need review when new logger data arrives. The sample starts at 58 minutes left and ends 62 minutes over | [Sample replay](JUDGES.md), [live Impact tab on 4.6.0](docs/proof/25-hub-impact.jpg) |
+| **Innovation** | One batch spans several Jira tickets. A human sign-off covers a specific set of files, so later evidence prompts a fresh decision and preserves the earlier report | [Late-logger scenario](docs/proof/output/12-late-evidence-release-review.json) |
+| **Technological implementation** | Ordered rules and overlap accounting, atomic Forge intake, evidence-aware Jira validation, point-in-time reports, six read-only Rovo/MCP tools and 107 automated cases | [Regression tests](test/release-review.test.mjs), [manifest](manifest.yml) |
+| **Design** | A reviewer sees the signed balance alongside the current balance, the files that changed it and a single place to sign again. The Impact tab provides the review queue | [Judge walkthrough](JUDGES.md), [earlier live ticket view](docs/proof/27-ticket-verdict-and-data-quality.jpg) |
 | **Presentation** | Live GIFs of every new flow below, a feature catalogue, an admin guide, diagrams, and a proof index that separates live evidence from test output | [Proof index](docs/proof/), [features](docs/features.md) |
 
 **Bonus prizes:** Best Agents (Excursion Analyst drafting from six tools, [live](docs/proof/34-rovo-impact-assessment.jpg)), Best app with Atlassian MCP (`rovo:mcp` with the same six tools), Best Teamwork Graph integration (approver, route team and goal come from the graph and change what the app does, [live log](docs/proof/33-admin-health-check.jpg)).
 
 ## Current status and what the proof means
 
-**21 December 2026:** the current `main` was deployed as **Forge development version 4.6.0**. `forge lint`: no issues. `npm run check`: **103 tests pass**, manifest valid. The Jira/Confluence installation on the development site is up to date. Every 4.5.0/4.6.0 feature was then exercised by hand on that site and recorded as **22 new screenshots (24–45) and five GIFs**.
+The live screenshots and recordings document **Forge development version 4.6.0** and earlier versions. Version 4.6.0 was recorded on 21 December 2026. The evidence-aware release workflow deployed to development as **4.8.0** after Forge lint and **107 automated cases** passed. See the [judge walkthrough](JUDGES.md) for the pending live Jira checks.
 
 | Evidence | What it proves | What it does not prove |
 | --- | --- | --- |
 | [45 live screenshots](docs/proof/) and nine GIFs | 01–23: versions 4.1.0–4.4.0 (13 December). 24–45 and the five new GIFs: version 4.6.0 (21 December), real Forge storage, Jira, Confluence, Teamwork Graph and Rovo | A fresh install on a new site; production environment |
 | [Workflow validator test](docs/proof/40-workflow-validator-blocks-done.jpg) | On the live site, moving unsigned COLD-2 to Done is refused with Cold Tab's message; signed COLD-1 moves | Only tested on the COLD project's workflow |
 | [Rovo agent runs](docs/proof/34-rovo-impact-assessment.jpg) | The agent called assess, explain-verdict, lot budget and route history and quoted the panel's numbers exactly | An outside MCP client session (procedure in [mcp-outside-test](docs/mcp-outside-test.md)) |
-| [Test run](docs/proof/output/test-run.txt) and [executable outputs](docs/proof/output/) | 103 engine/app tests; actual tool returns from the sample data | Tests use in-memory storage, not production APIs |
+| [Regression tests](test/release-review.test.mjs) and [executable outputs](docs/proof/output/) | Late cross-ticket evidence makes an earlier release stale, and a duplicate upload leaves it unchanged | Tests use in-memory storage |
 
-**Production:** the same code is deployed to the Forge **production** environment (major version 2, deployed 20 December 2026 19:19 UTC) and installed in Jira on the development site. Production storage starts empty, so sample data and the feed secret are set separately from development. The Confluence half of the production install (claim packs, decision reports) is a separate `forge install -p Confluence` step.
+**Production:** the previously deployed Forge production build is major version 2 (20 December 2026 19:19 UTC). Sample data and the feed secret are set separately from development. Confluence reports require connecting the production app to Confluence.
 
 Still open, and not claimed: an accepted call to the transport feed (needs the owner's feed secret), an outside-client MCP session, a fresh-site install, and a public distribution link for judges.
 
@@ -366,14 +368,14 @@ coldTabDecision = released AND coldTabOutcome IS EMPTY ORDER BY updated DESC
 
 Labels: `coldtab-release`, `coldtab-hold`, `coldtab-reject`, `coldtab-data-quality`, `coldtab-override`, `coldtab-used`, `coldtab-scrapped`. Verdict labels remain recommendations even after a different signed decision. Non-Cold-Tab labels are preserved. The hub opens Jira search links; indexing may be asynchronous.
 
-The issue-context sidebar shows **Not linked**, **No file yet**, **Release/Hold/Reject advised**, or **Released/Held/Rejected** from stored state. The optional workflow validator checks that a released decision exists; an admin adds it to the relevant company-managed workflow transition. The app does not install a workflow automatically.
+The issue panel and sidebar show **Review required** when a signed decision no longer covers its batch. The workflow validator checks for a current human release signature and assessed logger attachments. Add it to the protected transition in your company-managed Jira project.
 
 ## Run and verify
 
 ```bash
 nvm use
 bun install --frozen-lockfile
-npm run check                 # 103 tests + manifest validation
+npm run check                 # Run tests and validate the manifest
 npx forge lint                # logged-in CLI
 node scripts/proof-outputs.mjs
 npx forge deploy -e development
