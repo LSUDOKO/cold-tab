@@ -1,7 +1,7 @@
 {
-  "files": 3,
+  "files": 4,
   "byOutcome": {
-    "release": 1,
+    "release": 2,
     "hold": 1,
     "reject": 1
   },
@@ -26,7 +26,7 @@
   "signed": 1,
   "autoClosed": 1,
   "overrides": 0,
-  "open": 1,
+  "open": 2,
   "releaseReviewsOpen": 0,
   "releaseReviewQueue": [],
   "outcomes": {
@@ -54,9 +54,9 @@
         "rule": {
           "scrapOverMinutes": 60
         },
-        "at": 1796860833000,
+        "at": 1796860852000,
         "confirmed": true,
-        "confirmedAt": 1796860836000
+        "confirmedAt": 1796860855000
       }
     ]
   }

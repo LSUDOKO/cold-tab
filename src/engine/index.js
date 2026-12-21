@@ -14,6 +14,7 @@ export { decide, fmtMinutes, RULE_NAMES, traceRules, validateProfile } from './v
 export { judgeAlone } from './alone.js';
 export { checkQuality, QUALITY_LIMITS } from './quality.js';
 export { MIN_TRIPS, percentile75, preShipVerdict } from './preship.js';
+export { LOGGER_TOLERANCE, STRESS_METHOD, stressTest, stressText } from './stress.js';
 export { classifyExcursions, SHAPE_RULES, SHAPES } from './fingerprint.js';
 
 // 1.1.0 added the one-time allowance rule. Profiles without `allowance: 'one-time'` give the same results as 1.0.0.

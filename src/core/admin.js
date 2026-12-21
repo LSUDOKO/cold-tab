@@ -4,9 +4,11 @@ import { validateProfile } from '../engine/index.js';
 import { MIN_TRIPS, percentile75 } from '../engine/index.js';
 import { myTeams, refreshRouteTeams } from './graph.js';
 import { assessData, getTicket, saveShipmentLegs, tabOf } from './intake.js';
-import { repeatFlag, REPEAT_DEFAULTS, routeStats } from './routes.js';
+import { everWarm, repeatFlag, REPEAT_DEFAULTS, routeStats } from './routes.js';
 import { BLANKET_DEFAULT, savedLoss } from './savings.js';
 import { impactView } from './impact.js';
+import { dispatchPlan } from './dispatch.js';
+import { worklist } from './worklist.js';
 import { REFERENCE_PROFILES } from './profiles.js';
 import { SAMPLE_BATCHES, SAMPLE_CASES, SAMPLE_PROFILES, SAMPLE_ROUTE_HISTORY, SAMPLE_SHIPMENT } from './sample.js';
 import { keys, listValues, requireId, UserError } from './store.js';
@@ -82,6 +84,8 @@ export async function splitBatch(io, { batchId, children, values = {} }) {
   for (const c of ids) if (await io.kv.get(keys.batch(c))) throw new UserError(`Batch ${c} already exists.`);
   const entries = (await listValues(io.kv, `entry:${parent.id}:`)).sort((a, b) => a.appliedAt - b.appliedAt);
   const tab = tabOf(parent, entries);
+  // An excursion that rounds to 0 minutes still counts as one, so a sub-lot starts with at least a minute.
+  const inheritedMinutes = everWarm(parent, entries) ? Math.max(1, tab.usedMinutes) : 0;
   const at = io.now();
   const made = [];
   for (const c of ids) {
@@ -89,14 +93,14 @@ export async function splitBatch(io, { batchId, children, values = {} }) {
     if (value !== null && !(Number.isFinite(value) && value >= 0)) throw new UserError(`The value of ${c} must be a number, zero or more.`);
     const child = {
       id: c, productProfileId: parent.productProfileId, profileVersion: parent.profileVersion, budgetMinutes: parent.budgetMinutes,
-      priorMinutes: tab.usedMinutes, priorNote: `Inherited from parent batch ${parent.id} when it was split (${entries.length} file${entries.length === 1 ? '' : 's'} on its tab).`,
+      priorMinutes: inheritedMinutes, priorNote: `Inherited from parent batch ${parent.id} when it was split (${entries.length} file${entries.length === 1 ? '' : 's'} on its tab).`,
       value, parentId: parent.id, createdAt: at,
     };
     made.push(child);
   }
   for (const child of made) await io.kv.set(keys.batch(child.id), child);
   await io.kv.set(keys.batch(parent.id), { ...parent, splitAt: at, children: ids });
-  return { parent: parent.id, inheritedMinutes: tab.usedMinutes, children: made };
+  return { parent: parent.id, inheritedMinutes, children: made };
 }
 
 /** What the overview page shows about each route: its incidents, its usual cost and its corrective-action ticket. */
@@ -150,6 +154,8 @@ export async function hubView(io) {
     routeRule: { ...REPEAT_DEFAULTS, ...settings.routeMemory },
     savedLoss: await savedLoss(io),
     impact: await impactView(io),
+    dispatch: await dispatchPlan(io),
+    worklist: await worklist(io),
     jql: JQL_LINKS.map((l) => ({ ...l, href: jqlHref(l.jql) })),
     onboarding: await onboarding(io, settings, { profiles: profiles.length, batches: batches.length, files: entries.length, procedurePages: profiles.filter((p) => p.procedurePage).length }),
     profiles: profiles.sort((a, b) => a.name.localeCompare(b.name)),
@@ -240,11 +246,11 @@ export async function saveFeedProject(io, projectKey) {
   return settings;
 }
 
-/** Loads the three sample profiles, three batches and three ready-made tickets. Running it again adds nothing. */
+/** Loads the sample profiles, batches, route history and ready-made tickets. Running it again adds only what an upgrade brought. */
 export async function loadSamples(io, projectKey) {
   const settings = (await io.kv.get(keys.settings)) ?? {};
   // Profiles, batches and route history are topped up on every run, so an install that loaded samples
-  // before an upgrade still gets what the upgrade added. Tickets are only ever created once.
+  // before an upgrade still gets what the upgrade added. Each ticket is only ever created once.
   for (const profile of [...SAMPLE_PROFILES, ...REFERENCE_PROFILES]) {
     if (!(await io.kv.get(keys.profile(profile.id)))) await io.kv.set(keys.profile(profile.id), { ...profile, version: 1, updatedAt: io.now() });
   }
@@ -255,25 +261,36 @@ export async function loadSamples(io, projectKey) {
     if (!(await io.kv.get(keys.shipment(trip.id)))) await io.kv.set(keys.shipment(trip.id), { ...trip, updatedAt: io.now() });
   }
   await saveShipmentLegs(io, SAMPLE_SHIPMENT.id, SAMPLE_SHIPMENT.legs, { origin: SAMPLE_SHIPMENT.origin, destination: SAMPLE_SHIPMENT.destination, source: 'sample' });
-  if (settings.sample?.issueKeys) return settings.sample;
+  const issueKeys = [...(settings.sample?.issueKeys ?? [])];
+  if (issueKeys.length >= SAMPLE_CASES.length) return settings.sample;
   const type = await issueTypeFor(io, requireId(projectKey, 'The project key'));
 
-  const issueKeys = [];
-  for (const sample of SAMPLE_CASES) {
-    const issue = await io.jira.createIssue({ projectKey, issueTypeId: type.id, summary: sample.summary, description: `${sample.description} This ticket and its data are sample data.` });
+  // Progress is saved after each step, so a run that dies resumes on the ticket it had made instead of making another.
+  const progress = async (extra = {}) => {
+    const sample = { issueKeys: [...issueKeys], projectKey, loadedAt: io.now(), ...extra };
+    await io.kv.set(keys.settings, { ...(await io.kv.get(keys.settings)), sample });
+    return sample;
+  };
+  let { pending } = settings.sample ?? {};
+  let done;
+  for (const sample of SAMPLE_CASES.slice(issueKeys.length)) {
+    const issue = pending ?? await io.jira.createIssue({ projectKey, issueTypeId: type.id, summary: sample.summary, description: `${sample.description} This ticket and its data are sample data.` });
+    await progress({ pending: { id: issue.id, key: issue.key } });
+    pending = null;
     const ticket = await getTicket(io, issue);
-    let attachmentId = null;
-    try {
-      attachmentId = await io.jira.attach(issue.key, sample.filename, sample.csv);
-    } catch (error) {
-      // The sample is still assessed from the same bytes; only the downloadable copy is missing.
-      console.warn(`Cold Tab: could not attach ${sample.filename} to ${issue.key}: ${error.message}`);
+    let [attachmentId = null] = Object.keys(ticket.seen);
+    if (!ticket.batchId) {
+      try {
+        attachmentId = await io.jira.attach(issue.key, sample.filename, sample.csv);
+      } catch (error) {
+        // The sample is still assessed from the same bytes; only the downloadable copy is missing.
+        console.warn(`Cold Tab: could not attach ${sample.filename} to ${issue.key}: ${error.message}`);
+      }
     }
     await io.kv.set(keys.ticket(issue.id), { ...ticket, batchId: sample.batchId, shipmentId: sample.shipmentId ?? null, seen: attachmentId ? { [attachmentId]: 'sample' } : {} });
     await assessData(io, issue, { source: 'sample', filename: sample.filename, attachmentId, bytes: Buffer.from(sample.csv) });
     issueKeys.push(issue.key);
+    done = await progress();
   }
-  const sample = { issueKeys, projectKey, loadedAt: io.now() };
-  await io.kv.set(keys.settings, { ...settings, sample });
-  return sample;
+  return done;
 }

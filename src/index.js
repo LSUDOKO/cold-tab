@@ -9,7 +9,7 @@ import { validateRelease } from './core/release-review.js';
 import { preShipCheck } from './core/routes.js';
 import { draftGoalUpdate, saveSavingsSettings } from './core/savings.js';
 import { UserError } from './core/store.js';
-import { assessExcursion, explainVerdict, getLotBudget, laneRisk, preShip, preShipClearance } from './core/tools.js';
+import { assessExcursion, dispatchPlanTool as planDispatch, explainVerdict, getLotBudget, laneRisk, preShip, preShipClearance } from './core/tools.js';
 import { EngineError } from './engine/index.js';
 import { io } from './forge-io.js';
 
@@ -185,6 +185,7 @@ export const lotBudgetTool = tool((p) => getLotBudget(io, { batchId: p.batchId }
 export const laneRiskTool = tool((p) => laneRisk(io, { origin: p.origin, destination: p.destination }));
 export const preShipTool = tool((p) => preShip(io, { batchId: p.batchId, origin: p.origin, destination: p.destination }));
 export const explainVerdictTool = tool((p) => explainVerdict(io, { issueKey: p.issueKey || p.context?.jira?.issueKey }));
+export const dispatchPlanTool = tool((p) => planDispatch(io, { destination: p.destination }));
 export const preShipClearanceTool = tool((p) => preShipClearance(io, { batchId: p.batchId, origin: p.origin, destination: p.destination }));
 
 /** The feed. Responses are fixed in the manifest, so no stored data can leave through this door. */

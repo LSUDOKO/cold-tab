@@ -107,7 +107,7 @@ test('pre-ship: the sample batches on the sample route are safe, and do not ship
 
   const hub = await hubView(io);
   assert.deepEqual(hub.routes.map((r) => [r.route, r.trips, r.incidents, r.incidentsInWindow, r.usualMinutes, Boolean(r.corrective)]),
-    [['Distribution centre to Regional clinic', 7, 4, 3, 90, true]]);
+    [['Distribution centre to Regional clinic', 7, 4, 3, 90, true], ['Distribution centre to City hospital', 6, 3, 3, 15, false]]);
 });
 
 test('pre-ship: a route with fewer than five trips has not enough history', async () => {

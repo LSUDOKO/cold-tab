@@ -1,7 +1,7 @@
 ---
 name: pre-ship-clearance
 description: Prepare a draft pre-ship clearance note for a batch of cold-chain medicine on a planned route, from the warm time left on its Cold Tab tab and what the route has cost on past trips. Use it when someone asks whether a batch can ship, wants a clearance note, or plans a shipment.
-allowed-tools: pre-ship-check get-lot-budget lane-risk pre-ship-clearance
+allowed-tools: pre-ship-check get-lot-budget lane-risk pre-ship-clearance dispatch-plan
 ---
 # Prepare a pre-ship clearance
 
@@ -11,6 +11,9 @@ to fetch them in order and draft a note for that person. You never decide that a
 
 ## Steps, in this order
 
+0. **Choosing between batches or routes?** If the user has not picked a batch, call `dispatch-plan` (with the
+   `destination` when they gave one). Report its `suggestions`, and for a batch with `notPlannable` set, its reason.
+   It suggests only; nothing is reserved. Once a batch and a route are chosen, go on with step 1.
 1. **Find the route.** If the user did not give a destination, ask for it. If the destination is ambiguous, call
    `lane-risk` with that destination and list the routes it returns, then ask which one.
 2. **Check the batch.** Call `get-lot-budget` with the `batchId`. If it returns `found: false`, stop and pass on its

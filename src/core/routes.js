@@ -10,13 +10,16 @@ export function tabOf(batch, entries) {
   return { budgetMinutes: batch.budgetMinutes, priorMinutes: batch.priorMinutes ?? 0, usedMinutes, balanceMinutes: batch.budgetMinutes - usedMinutes };
 }
 
+/** Has the batch ever been warm? Asked of the intervals, because a short excursion can round to 0 minutes. */
+export const everWarm = (batch, entries) => (batch.priorMinutes ?? 0) > 0 || entries.some((e) => e.warmIntervals.length > 0);
+
 export const routeName = (shipment) => `${shipment.origin} to ${shipment.destination}`;
 export const routeKey = (shipment) => routeName(shipment).toLowerCase().replace(/\s+/g, ' ').trim();
 
 export const REPEAT_DEFAULTS = { count: 3, days: 60 };
 const MAX_ASSIGN_TRIES = 10;
 /** How many recent trips the pre-ship check reads. */
-const RECENT_TRIPS = 20;
+export const RECENT_TRIPS = 20;
 const DAY = 86400000;
 
 /**
@@ -175,10 +178,12 @@ export async function preShipCheck(io, { batchId, origin, destination, routeKey:
     throw new UserError(routes.length ? `More than one route matches: ${routes.map((r) => r.route).join('; ')}. Name the origin and the destination.` : 'No route with that origin and destination has shipments in Cold Tab.');
   }
   const [route] = routes;
-  const { balanceMinutes } = tabOf(batch, await entriesOf(io.kv, batch.id));
+  const entries = await entriesOf(io.kv, batch.id);
+  const { balanceMinutes } = tabOf(batch, entries);
   const profile = (await io.kv.get(keys.profile(batch.productProfileId))) ?? {};
   const verdict = preShipVerdict({
     balanceMinutes, budgetMinutes: batch.budgetMinutes, holdBelowFraction: profile.holdBelowFraction ?? 0.25, tripMinutes: route.recentTripMinutes,
+    oneTimeUsed: profile.allowance === 'one-time' && everWarm(batch, entries),
   });
   return {
     batchId: batch.id, route: route.route, routeKey: route.key, balanceMinutes, budgetMinutes: batch.budgetMinutes,

@@ -20,9 +20,9 @@ const AUTOMATIC = 'This is an automatic first answer.';
 const SAMPLE_LIMITS = 'Note: the product limits used here are sample data, set up for a demonstration, not real product limits.';
 const sampleNote = (entry) => (entry.profile?.source?.kind === 'real' ? '' : ` ${SAMPLE_LIMITS}`);
 
-/** "Use" is said only when the rules closed the release themselves. Anything else waits for a person. */
-export function firstAnswer(entry) {
-  if (entry.verdict.outcome === 'release' && entry.verdict.autoClose) {
+/** "Use" is said only when the ticket was in fact closed by rule (`closed`). Anything else waits for a person. */
+export function firstAnswer(entry, closed) {
+  if (entry.verdict.outcome === 'release' && closed) {
     return `Thank you for the temperature record. We checked it for batch ${entry.batchId}: the delivery stayed within the limits set for this product, so you can use it. ${AUTOMATIC}${sampleNote(entry)}`;
   }
   if (entry.verdict.outcome === 'reject') {

@@ -11,8 +11,8 @@
 
 <p align="center">
   <img alt="Atlassian Forge" src="https://img.shields.io/badge/Atlassian%20Forge-dev%204.8.0%20%C2%B7%20prod%202.1.0-0b3d2a?style=for-the-badge&labelColor=000000">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-107%20passing-17744f?style=for-the-badge&labelColor=000000">
-  <img alt="Rovo agent and MCP" src="https://img.shields.io/badge/Rovo%20%2B%20MCP-6%20tools-3dbb82?style=for-the-badge&labelColor=000000">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-127%20passing-17744f?style=for-the-badge&labelColor=000000">
+  <img alt="Rovo agent and MCP" src="https://img.shields.io/badge/Rovo%20%2B%20MCP-7%20tools-3dbb82?style=for-the-badge&labelColor=000000">
   <img alt="Codegeist 2026" src="https://img.shields.io/badge/Codegeist-2026-b8e6cc?style=for-the-badge&labelColor=000000">
   <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-0b3d2a?style=for-the-badge&labelColor=000000">
 </p>
@@ -57,6 +57,21 @@ Vaccines and biologics may spend a limited number of hours outside 2–8 °C ove
 
 Cold Tab adds the time across files and tickets, then recommends release, hold or reject with the rule that fired. A qualified person signs off.
 
+## What only a running tab makes possible
+
+**1. A verdict that knows how sure it is.** Every logger has an error. WHO asks for [±0.5 °C or better](https://extranet.who.int/prequal/sites/default/files/document_files/PQS_E006_TR05.1.pdf). Cold Tab re-runs its nine rules with every reading moved in steps as small as 0.01 °C and reports the smallest error that would change the recommendation. In the sample near miss, the box sat at 7.8 °C for five hours. No reading left 2–8 °C, so an alarm stays silent. If the logger read 0.21 °C low, the answer is Hold. Cold Tab marks it **Sensitive** and refuses to close it by rule. [Output](docs/proof/output/13-stress-test-near-miss.json)
+
+**2. A release that expires when the facts change.** A signature covers a named set of files. A late logger file on another ticket makes the release stale, and Jira refuses the transition until a person signs again. [Output](docs/proof/output/12-late-evidence-release-review.json)
+
+**3. Warm time spent on purpose.** The dispatch plan compares every batch with every route and gives the hardest route the batch with the *least* time left that still arrives safely. Batches with plenty left stay free for harder trips. [Output](docs/proof/output/14-dispatch-plan.json)
+
+## Why it matters
+
+- A [review of 45 studies](https://pubmed.ncbi.nlm.nih.gov/28364920/) looked at vaccines colder than recommended. It found this in [38% of shipments in wealthier countries and 19.3% in lower-income ones](https://www.healio.com/news/infectious-disease/20170403/vaccines-slowed-possibly-degraded-by-obsolete-delivery-systems), and in about a third of storage units in both.
+- [USP <1079>](https://www.usp.org/sites/default/files/usp/document/supply-chain/apec-toolkit/USP%20GC1079.pdf) says each excursion should be documented and handled through a deviation or risk assessment, using the temperature, the duration and the stability data. That is a ticket, and Jira is where many teams keep theirs.
+
+These figures describe the problem. They are not a claim about what Cold Tab saves; the **Impact** tab counts that from a site's own records.
+
 ## For judges (start here)
 
 **Try the release review:** [Setup, sample file and expected results](JUDGES.md). Sign against one file, then upload a late file on a second Jira ticket. Cold Tab preserves the earlier decision, shows how the batch balance changed and blocks the configured Jira release transition until a person reviews the current evidence. [Reproducible test output](docs/proof/output/12-late-evidence-release-review.json)
@@ -88,16 +103,16 @@ Codegeist weighs five criteria equally. Each row links to evidence a judge can o
 | Criterion | What Cold Tab does | Evidence |
 | --- | --- | --- |
 | **Potential impact** | A quality lead can find earlier releases that need review when new logger data arrives. The sample starts at 58 minutes left and ends 62 minutes over | [Sample replay](JUDGES.md), [live Impact tab on 4.6.0](docs/proof/25-hub-impact.jpg) |
-| **Innovation** | One batch spans several Jira tickets. A human sign-off covers a specific set of files, so later evidence prompts a fresh decision and preserves the earlier report | [Late-logger scenario](docs/proof/output/12-late-evidence-release-review.json) |
-| **Technological implementation** | Ordered rules and overlap accounting, atomic Forge intake, evidence-aware Jira validation, point-in-time reports, six read-only Rovo/MCP tools and 107 automated cases | [Regression tests](test/release-review.test.mjs), [manifest](manifest.yml) |
-| **Design** | A reviewer sees the signed balance alongside the current balance, the files that changed it and a single place to sign again. The Impact tab provides the review queue | [Judge walkthrough](JUDGES.md), [earlier live ticket view](docs/proof/27-ticket-verdict-and-data-quality.jpg) |
+| **Innovation** | The verdict reports how much logger error it can take before it changes. A human sign-off covers a specific set of files, so later evidence prompts a fresh decision. Remaining warm time decides which batch goes on which route | [Stress test](docs/proof/output/13-stress-test-near-miss.json), [late logger](docs/proof/output/12-late-evidence-release-review.json), [dispatch plan](docs/proof/output/14-dispatch-plan.json) |
+| **Technological implementation** | Ordered rules and overlap accounting, atomic Forge intake, evidence-aware Jira validation, point-in-time reports, seven read-only Rovo/MCP tools and 127 automated cases | [Regression tests](test/release-review.test.mjs), [manifest](manifest.yml) |
+| **Design** | The overview opens on the decisions that wait for a person. A reviewer sees the signed balance alongside the current balance, the files that changed it and a single place to sign again. The Impact tab provides the review queue | [Judge walkthrough](JUDGES.md), [earlier live ticket view](docs/proof/27-ticket-verdict-and-data-quality.jpg) |
 | **Presentation** | Live GIFs of every new flow below, a feature catalogue, an admin guide, diagrams, and a proof index that separates live evidence from test output | [Proof index](docs/proof/), [features](docs/features.md) |
 
-**Bonus prizes:** Best Agents (Excursion Analyst drafting from six tools, [live](docs/proof/34-rovo-impact-assessment.jpg)), Best app with Atlassian MCP (`rovo:mcp` with the same six tools), Best Teamwork Graph integration (approver, route team and goal come from the graph and change what the app does, [live log](docs/proof/33-admin-health-check.jpg)).
+**Bonus prizes:** Best Agents (Excursion Analyst drafting from seven tools, [live](docs/proof/34-rovo-impact-assessment.jpg)), Best app with Atlassian MCP (`rovo:mcp` with the same seven tools), Best Teamwork Graph integration (approver, route team and goal come from the graph and change what the app does, [live log](docs/proof/33-admin-health-check.jpg)).
 
 ## Current status and what the proof means
 
-The live screenshots and recordings document **Forge development version 4.6.0** and earlier versions. Version 4.6.0 was recorded on 21 December 2026. The evidence-aware release workflow deployed to development as **4.8.0** after Forge lint and **107 automated cases** passed. See the [judge walkthrough](JUDGES.md) for the pending live Jira checks.
+The live screenshots and recordings document **Forge development version 4.6.0** and earlier versions. Version 4.6.0 was recorded on 21 December 2026. The evidence-aware release workflow deployed to development as **4.8.0** after Forge lint and **107 automated cases** passed. The stress test, dispatch plan and decision list were added after 4.8.0 and pass **127 automated cases**; they still need a deployment and a live check. See the [judge walkthrough](JUDGES.md) for the pending live Jira checks.
 
 | Evidence | What it proves | What it does not prove |
 | --- | --- | --- |
@@ -160,6 +175,9 @@ Full contracts, source paths and checks are in [the feature catalogue](docs/feat
 | **Running batch tab** | Interpolated excursions; overlap union; prior exposure; file fingerprints prevent double counting across tickets | [Engine tests](test/engine.test.mjs), [core tests](test/core.test.mjs), [live tab](docs/proof/10-ticket-hold-verdict-and-batch-tab.jpg) |
 | **Nine ordered verdict rules** | Absolute maximum, freeze, overdraw, one-time repeat, gaps, single excursion, low balance, MKT, in budget | [Engine](src/engine/verdict.js), [explanation output](docs/proof/output/02-explain-verdict.json) |
 | **Single-incident comparison** | Each warm incident judged alone beside the actual cumulative verdict; does not alter that verdict | [Actual comparison](docs/proof/output/01-judged-alone-and-quality.json), [tests](test/insight.test.mjs), [live](docs/proof/29-ticket-judged-alone-table.jpg) |
+| **Decision stress test** | Re-runs the rules on shifted readings, up to 2 °C each way; flags a recommendation that the logger's own ±0.5 °C could change and keeps it open for a person | [Engine](src/engine/stress.js), [output](docs/proof/output/13-stress-test-near-miss.json), [tests](test/stress-dispatch.test.mjs); live check pending |
+| **Dispatch plan** | Every batch against every route; tight batches go on gentle routes; overdrawn, rejected or undecided batches are left out with the reason | [Code](src/core/dispatch.js), [output](docs/proof/output/14-dispatch-plan.json), [tests](test/stress-dispatch.test.mjs); live check pending |
+| **Needs a decision** | The overview opens on open decisions, most urgent first; a stale release is always on top | [Code](src/core/worklist.js), [tests](test/stress-dispatch.test.mjs); live check pending |
 | **Data quality** | Clock, duplicates, irregular cadence, impossible temperatures, flatline, gaps and handover coverage; clean/review/suspect | [Checks](src/engine/quality.js), [tests](test/insight.test.mjs), [live](docs/proof/27-ticket-verdict-and-data-quality.jpg) |
 | **Impact** | File outcomes, caught-by-tab count, open decisions, manual/automatic decisions, overrides, follow-up, median manual decision time | [Actual metrics](docs/proof/output/07-impact.json), [live](docs/proof/25-hub-impact.jpg) |
 | **Batch split** | 2–20 children inherit the parent's used time and profile version; split parent refuses new files | [Actual split](docs/proof/output/06-split.json), [tests](test/insight.test.mjs), [live](docs/proof/24-hub-batches-after-split.jpg) |
@@ -168,7 +186,7 @@ Full contracts, source paths and checks are in [the feature catalogue](docs/feat
 | **Custody and feed** | Handover editor, warm minutes per custodian, secret-authenticated static web trigger, EPCIS mapping, 512 KiB body limit and best-effort 60 calls/minute | [Feed contract](docs/feed.md), [tests](test/custody-feed.test.mjs), [live custody](docs/proof/12-ticket-custody-route-flag-approver.jpg) |
 | **Route memory** | Default 3 incidents/60 days opens one corrective ticket; route team assignment; shapes and similar incidents | [Tests](test/lookahead.test.mjs), [live route](docs/proof/06-overview-routes-corrective-ticket.jpg) |
 | **Pre-ship check/draft** | Remaining tab versus recent route P75, minimum five trips; printable draft for a person's review, not clearance | [Actual draft](docs/proof/output/03-pre-ship-clearance-note.txt), [live check](docs/proof/44-hub-pre-ship-check-result.jpg) |
-| **Rovo and MCP** | Six read-only tools, two skills, impact-assessment and pre-ship drafting flows, visibility checks and structured missing results | [Tool output](docs/proof/output/10-assess-excursion-tool.json), [agent cases](docs/agent-tests.md), [outside-client procedure](docs/mcp-outside-test.md), [live agent](docs/proof/34-rovo-impact-assessment.jpg), [live pre-ship draft](docs/proof/37-rovo-pre-ship-draft-note.jpg) |
+| **Rovo and MCP** | Seven read-only tools, two skills, impact-assessment and pre-ship drafting flows, visibility checks and structured missing results | [Tool output](docs/proof/output/10-assess-excursion-tool.json), [agent cases](docs/agent-tests.md), [outside-client procedure](docs/mcp-outside-test.md), [live agent](docs/proof/34-rovo-impact-assessment.jpg), [live pre-ship draft](docs/proof/37-rovo-pre-ship-draft-note.jpg) |
 | **Teamwork Graph** | Procedure owner → approver/assignee; route team → corrective owner; linked goals; provenance and bounded 50-read log, admin view | [Graph tests](test/graph.test.mjs), [live owner](docs/proof/09-ticket-assigned-to-page-owner.jpg), [health](docs/proof/output/09-health-check.json) |
 | **Confluence/JSM** | Reproducible decision report, custodian claim pack; customer request linking and public plain-language answer | [Report tests](test/report.test.mjs), [portal tests](test/portal.test.mjs), [live report](docs/proof/17-confluence-decision-report.jpg) |
 | **Profiles** | Versioned profiles, fixed batch budget, sample badges; Gardasil 9/MenFive sourced one-time allowances with stated omissions | [Sourced tests](test/sourced-profiles.test.mjs), [live first/second excursion](docs/proof/15-sourced-profile-second-excursion-hold.jpg) |
@@ -182,7 +200,7 @@ Generated from the sample fixtures, not a forecast or an invented metric:
 - Two incidents: **140 minutes at peak 13 °C**, and **42 minutes at peak 10 °C**. Both pass alone.
 - Stored verdict: **hold**, `low-balance`; less than 180 minutes remains.
 - `explain-verdict`: **9 rules**, `reproduced: true`; rules after low-balance are not reached.
-- Proof run: **3 files**, outcomes 1 release/1 hold/1 reject, **2 caught by the tab**. After one manual release and used follow-up: 1 confirmed saved batch, **no recorded monetary value**. The fake clock yields 0 minutes decision time; this is not a measured real-world speed claim.
+- Proof run: **4 files**, outcomes 2 release/1 hold/1 reject, **2 caught by the tab**. After one manual release and used follow-up: 1 confirmed saved batch, **no recorded monetary value**. The fake clock yields 0 minutes decision time; this is not a measured real-world speed claim.
 
 [Read the full outputs](docs/proof/output/). They can be reproduced with `node scripts/proof-outputs.mjs`.
 
@@ -223,7 +241,7 @@ flowchart LR
   A --> JR
   UI --> S[Person signs with reason]
   S --> R[Confluence report / claim pack]
-  K --> RO[Six read-only tools]
+  K --> RO[Seven read-only tools]
   RO --> RV[Rovo agent + two skills]
   RO --> MC[Atlassian MCP client]
 ```

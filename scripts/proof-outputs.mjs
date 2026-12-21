@@ -4,7 +4,7 @@ import { hubView, loadSamples, splitBatch } from '../src/core/admin.js';
 import { healthCheck, migrate } from '../src/core/health.js';
 import { contextLozenge, labelsFor, linkTicket, panelView, processIssue, recordOutcome, signOff } from '../src/core/intake.js';
 import { validateRelease } from '../src/core/release-review.js';
-import { assessExcursion, explainVerdict, preShipClearance } from '../src/core/tools.js';
+import { assessExcursion, dispatchPlanTool, explainVerdict, preShipClearance } from '../src/core/tools.js';
 import { JQL_LINKS } from '../src/core/admin.js';
 import { setup } from '../test/support.mjs';
 
@@ -13,7 +13,7 @@ const save = (name, value) => writeFile(new URL(name, out), `${typeof value === 
 
 const io = await setup();
 await migrate(io);
-const { issueKeys: [release, hold, reject] } = await loadSamples(io, 'CCD');
+const { issueKeys: [release, hold, reject, nearMiss] } = await loadSamples(io, 'CCD');
 const issue = (key) => io.jira.getIssue(key);
 
 const holdView = await panelView(io, await issue(hold));
@@ -27,6 +27,13 @@ await save('04-lozenges.json', {
   [hold]: await contextLozenge(io, await issue(hold)),
   [reject]: await contextLozenge(io, await issue(reject)),
 });
+
+const nearView = await panelView(io, await issue(nearMiss));
+await save('13-stress-test-near-miss.json', {
+  ticket: nearMiss, verdict: nearView.latest.verdict, closedByRule: Boolean(nearView.ticket.signoff), stressTest: nearView.latest.stress,
+  checklist: nearView.checklist.find((c) => c.code === 'stress-test'),
+});
+await save('14-dispatch-plan.json', await dispatchPlanTool(io));
 
 await signOff(io, await issue(hold), 'acc-qp', { decision: 'released', reason: 'Stability data covers the extra warm time.' });
 await recordOutcome(io, await issue(hold), 'acc-qp', { outcome: 'used', note: 'Administered at the regional clinic.' });

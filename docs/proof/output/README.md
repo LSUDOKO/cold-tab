@@ -15,12 +15,14 @@ The fake clock starts at 10 December 2026 UTC; timestamps in the JSON are fixtur
 | [04-lozenges.json](04-lozenges.json) | Stored-state sidebar labels: Released / Hold advised / Reject advised |
 | [05-outcome-property-and-labels.json](05-outcome-property-and-labels.json) | After a manual release and used follow-up: property, coldtab-hold/coldtab-used labels and adapter comment |
 | [06-split.json](06-split.json) | Two children inherit 20 used minutes, same budget/profile version and parent ID |
-| [07-impact.json](07-impact.json) | 3 files; 1 release/1 hold/1 reject, 2 caught by tab, 1 manual/1 automatic decision, 1 open, 1 used, 1 confirmed qualifying saving with no value |
+| [07-impact.json](07-impact.json) | 4 files; 2 release/1 hold/1 reject, 2 caught by tab, 1 manual/1 automatic decision, 2 open, 1 used, 1 confirmed qualifying saving with no value |
 | [08-onboarding-and-jql.json](08-onboarding-and-jql.json) | Actual setup-state checklist and seven native Jira searches |
 | [09-health-check.json](09-health-check.json) | Schema 2/storage/batches OK; sample sources and missing optional/configuration items warn |
 | [10-assess-excursion-tool.json](10-assess-excursion-tool.json) | Stored recommendation remains hold while signed decision is released and outcome is used; detailed evidence and provenance |
 | [11-labels-example.json](11-labels-example.json) | Label add/remove selection for recommendation, quality and override |
 | [12-late-evidence-release-review.json](12-late-evidence-release-review.json) | A second ticket adds 120 minutes, bringing the signed batch from +58 to −62 minutes. The validator changes from allow to refuse, Rovo/MCP return review required, and re-uploading the same file creates no new assessment |
+| [13-stress-test-near-miss.json](13-stress-test-near-miss.json) | A file that never left the range still gets Release, but 0.21 °C of logger error would make it Hold. Status `sensitive`, not closed by rule |
+| [14-dispatch-plan.json](14-dispatch-plan.json) | Seven batches (six samples and one test batch) against two routes. The batch with 3 h 40 min left goes on the gentle route, one with 11 h left on the hard one; overdrawn and undecided batches are not plannable |
 | [test-run.txt](test-run.txt) | Historical automated test capture, 103 passing cases |
 
 ## Execution order matters

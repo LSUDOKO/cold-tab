@@ -1,0 +1,226 @@
+{
+  "found": true,
+  "method": "The hardest route gets the batch with the least warm time that still arrives above its review line, so batches with plenty left stay free. Each batch is suggested once.",
+  "suggestions": [
+    {
+      "batchId": "SAMPLE-LOT-F",
+      "product": "Example vaccine (2–8 °C)",
+      "route": "Distribution centre to Regional clinic",
+      "leftNow": {
+        "minutes": 660,
+        "text": "11 h (660 minutes)"
+      },
+      "usualRouteCost": {
+        "minutes": 90,
+        "text": "1 h 30 min (90 minutes)"
+      },
+      "leftAfterUsualTrip": {
+        "minutes": 570,
+        "text": "9 h 30 min (570 minutes)"
+      }
+    },
+    {
+      "batchId": "SAMPLE-LOT-E",
+      "product": "Example vaccine (2–8 °C)",
+      "route": "Distribution centre to City hospital",
+      "leftNow": {
+        "minutes": 220,
+        "text": "3 h 40 min (220 minutes)"
+      },
+      "usualRouteCost": {
+        "minutes": 15,
+        "text": "15 min"
+      },
+      "leftAfterUsualTrip": {
+        "minutes": 205,
+        "text": "3 h 25 min (205 minutes)"
+      }
+    }
+  ],
+  "routes": [
+    {
+      "route": "Distribution centre to Regional clinic",
+      "tripsOnRecord": 7,
+      "usualCost": {
+        "minutes": 90,
+        "text": "1 h 30 min (90 minutes)"
+      },
+      "historyIsSample": true
+    },
+    {
+      "route": "Distribution centre to City hospital",
+      "tripsOnRecord": 6,
+      "usualCost": {
+        "minutes": 15,
+        "text": "15 min"
+      },
+      "historyIsSample": true
+    }
+  ],
+  "batches": [
+    {
+      "batchId": "SAMPLE-LOT-C",
+      "product": "Example vaccine (2–8 °C)",
+      "limitsAreSample": true,
+      "leftNow": {
+        "minutes": -60,
+        "text": "1 h (60 minutes)"
+      },
+      "overdrawn": true,
+      "notPlannable": "Its warm-time budget is overdrawn.",
+      "byRoute": [
+        {
+          "route": "Distribution centre to Regional clinic",
+          "result": "do not ship this way",
+          "reason": "This route usually costs 1 h 30 min of warm time (75th percentile of 7 trips). The batch has -1 h left, so a usual trip would overdraw it by 2 h 30 min."
+        },
+        {
+          "route": "Distribution centre to City hospital",
+          "result": "do not ship this way",
+          "reason": "This route usually costs 15 min of warm time (75th percentile of 6 trips). The batch has -1 h left, so a usual trip would overdraw it by 1 h 15 min."
+        }
+      ]
+    },
+    {
+      "batchId": "SAMPLE-LOT-B",
+      "product": "Example vaccine (2–8 °C)",
+      "limitsAreSample": true,
+      "leftNow": {
+        "minutes": 58,
+        "text": "58 min"
+      },
+      "overdrawn": false,
+      "notPlannable": "A decision on the evidence for it is still open.",
+      "byRoute": [
+        {
+          "route": "Distribution centre to Regional clinic",
+          "result": "do not ship this way",
+          "reason": "This route usually costs 1 h 30 min of warm time (75th percentile of 7 trips). The batch has 58 min left, so a usual trip would overdraw it by 32 min."
+        },
+        {
+          "route": "Distribution centre to City hospital",
+          "result": "risky",
+          "reason": "This route usually costs 15 min of warm time (75th percentile of 6 trips). After a usual trip 43 min would be left, less than the 3 h needed for release without review."
+        }
+      ]
+    },
+    {
+      "batchId": "SAMPLE-LOT-E",
+      "product": "Example vaccine (2–8 °C)",
+      "limitsAreSample": true,
+      "leftNow": {
+        "minutes": 220,
+        "text": "3 h 40 min (220 minutes)"
+      },
+      "overdrawn": false,
+      "notPlannable": null,
+      "byRoute": [
+        {
+          "route": "Distribution centre to Regional clinic",
+          "result": "risky",
+          "reason": "This route usually costs 1 h 30 min of warm time (75th percentile of 7 trips). After a usual trip 2 h 10 min would be left, less than the 3 h needed for release without review."
+        },
+        {
+          "route": "Distribution centre to City hospital",
+          "result": "safe",
+          "reason": "This route usually costs 15 min of warm time (75th percentile of 6 trips). After a usual trip 3 h 25 min would still be left."
+        }
+      ]
+    },
+    {
+      "batchId": "SAMPLE-LOT-F",
+      "product": "Example vaccine (2–8 °C)",
+      "limitsAreSample": true,
+      "leftNow": {
+        "minutes": 660,
+        "text": "11 h (660 minutes)"
+      },
+      "overdrawn": false,
+      "notPlannable": null,
+      "byRoute": [
+        {
+          "route": "Distribution centre to Regional clinic",
+          "result": "safe",
+          "reason": "This route usually costs 1 h 30 min of warm time (75th percentile of 7 trips). After a usual trip 9 h 30 min would still be left."
+        },
+        {
+          "route": "Distribution centre to City hospital",
+          "result": "safe",
+          "reason": "This route usually costs 15 min of warm time (75th percentile of 6 trips). After a usual trip 10 h 45 min would still be left."
+        }
+      ]
+    },
+    {
+      "batchId": "SAMPLE-LOT-A",
+      "product": "Example vaccine (2–8 °C)",
+      "limitsAreSample": true,
+      "leftNow": {
+        "minutes": 700,
+        "text": "11 h 40 min (700 minutes)"
+      },
+      "overdrawn": false,
+      "notPlannable": null,
+      "byRoute": [
+        {
+          "route": "Distribution centre to Regional clinic",
+          "result": "safe",
+          "reason": "This route usually costs 1 h 30 min of warm time (75th percentile of 7 trips). After a usual trip 10 h 10 min would still be left."
+        },
+        {
+          "route": "Distribution centre to City hospital",
+          "result": "safe",
+          "reason": "This route usually costs 15 min of warm time (75th percentile of 6 trips). After a usual trip 11 h 25 min would still be left."
+        }
+      ]
+    },
+    {
+      "batchId": "LOT-1",
+      "product": "Example vaccine (2–8 °C)",
+      "limitsAreSample": true,
+      "leftNow": {
+        "minutes": 720,
+        "text": "12 h (720 minutes)"
+      },
+      "overdrawn": false,
+      "notPlannable": null,
+      "byRoute": [
+        {
+          "route": "Distribution centre to Regional clinic",
+          "result": "safe",
+          "reason": "This route usually costs 1 h 30 min of warm time (75th percentile of 7 trips). After a usual trip 10 h 30 min would still be left."
+        },
+        {
+          "route": "Distribution centre to City hospital",
+          "result": "safe",
+          "reason": "This route usually costs 15 min of warm time (75th percentile of 6 trips). After a usual trip 11 h 45 min would still be left."
+        }
+      ]
+    },
+    {
+      "batchId": "SAMPLE-LOT-D",
+      "product": "Example vaccine (2–8 °C)",
+      "limitsAreSample": true,
+      "leftNow": {
+        "minutes": 720,
+        "text": "12 h (720 minutes)"
+      },
+      "overdrawn": false,
+      "notPlannable": "A decision on the evidence for it is still open.",
+      "byRoute": [
+        {
+          "route": "Distribution centre to Regional clinic",
+          "result": "safe",
+          "reason": "This route usually costs 1 h 30 min of warm time (75th percentile of 7 trips). After a usual trip 10 h 30 min would still be left."
+        },
+        {
+          "route": "Distribution centre to City hospital",
+          "result": "safe",
+          "reason": "This route usually costs 15 min of warm time (75th percentile of 6 trips). After a usual trip 11 h 45 min would still be left."
+        }
+      ]
+    }
+  ],
+  "batchesNotShown": 0,
+  "basis": "The usual cost is the 75th percentile of warm time over the route's recent recorded trips. A record of what happened, not a forecast.",
+  "notice": "Decision support only. A qualified person makes the release decision."
+}

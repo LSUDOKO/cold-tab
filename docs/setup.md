@@ -57,7 +57,7 @@ To check it live: link a sample profile to a page you own, open a new ticket for
 
 ### Rovo agent, skill and MCP tools
 
-The app adds an agent called **Excursion Analyst** to Rovo chat, two skills other agents can use, and six read-only tools:
+The app adds an agent called **Excursion Analyst** to Rovo chat, two skills other agents can use, and seven read-only tools:
 
 | Tool | What it returns |
 | --- | --- |
@@ -66,6 +66,7 @@ The app adds an agent called **Excursion Analyst** to Rovo chat, two skills othe
 | `lane-risk` | Incidents per route, counted from recorded trips. A record, not a forecast. |
 | `pre-ship-check` | Historical route/budget check recommendation: safe, risky, do not ship this way, or not enough history; never release authorization. |
 | `explain-verdict` | Nine ordered rules, first match and whether they reproduce the stored recommendation. |
+| `dispatch-plan` | Every batch against every route, with one suggested batch per route and the reason a batch cannot be planned. Reserves nothing. |
 | `pre-ship-clearance` | Plain-text unsigned draft with the tab, historical route cost and sample notices. |
 
 The tools read stored results. No language model takes part in a verdict, and no tool can change one.

@@ -1,6 +1,6 @@
 {
   "originalTicket": "CCD-103",
-  "lateTicket": "CCD-108",
+  "lateTicket": "CCD-110",
   "transitionBefore": {
     "result": true
   },
@@ -27,7 +27,7 @@
     "newFileCount": 1,
     "visibleNewFiles": [
       {
-        "ticketKey": "CCD-108",
+        "ticketKey": "CCD-110",
         "filename": "sample-late-logger.csv",
         "recommendation": "reject"
       }

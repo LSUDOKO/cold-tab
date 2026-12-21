@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import {
   DynamicTable, Heading, Inline, Label, Link, LoadingButton, Lozenge, SectionMessage, Select, Spinner, Stack, Tab, TabList, TabPanel, Tabs, Text, Textfield,
 } from '@forge/react';
-import { cells, ErrorNote, field, fmtMinutes, head, Outcome, Stats, useScreen } from './shared';
+import { cells, ErrorNote, field, fmtMinutes, head, Outcome, Stats, useScreen, when } from './shared';
 
 const Source = ({ source }) =>
   source?.kind === 'real' ? <Link href={source.url} openNewTab>{source.title}</Link> : <Lozenge appearance="new">Sample data</Lozenge>;
@@ -91,6 +91,56 @@ const PreShip = ({ view, busy, act }) => {
     </Stack>
   );
 };
+
+const PLAN = { safe: ['success', 'Safe'], risky: ['moved', 'Risky'], 'do-not-ship': ['removed', 'Do not ship'], 'not-enough-history': ['default', 'No history'] };
+
+/** Every batch against every route. The suggestion saves batches with plenty of time left for the hard routes. */
+const Dispatch = ({ plan }) => (
+  <Stack space="space.200">
+    <Text>Warm time is a stock that runs out. The plan gives each route the batch with the least time left that still arrives safely, so batches with plenty left stay free for harder trips.</Text>
+    {plan.suggestions.length ? (
+      <SectionMessage appearance="success" title="Suggested loads">
+        {plan.suggestions.map((s) => (
+          <Text key={`${s.batchId}-${s.routeKey}`}>{s.batchId} on {s.route}: {fmtMinutes(s.balanceMinutes)} left now, {fmtMinutes(s.afterMinutes)} after a usual trip.</Text>
+        ))}
+      </SectionMessage>
+    ) : <Text>No batch can be suggested for a route yet. A route needs at least five recorded trips.</Text>}
+    <DynamicTable
+      head={head('Batch', 'Left now', ...plan.routes.map((r) => `${r.route} (${r.usualMinutes == null ? 'no usual cost yet' : `usually ${fmtMinutes(r.usualMinutes)}`})`), 'Can be planned')}
+      rows={plan.rows.map((r) => ({
+        key: r.batchId,
+        cells: cells(
+          <Inline space="space.050" alignBlock="center"><Text>{r.batchId}</Text>{r.limitsAreSample ? <Lozenge appearance="new">Sample data</Lozenge> : null}</Inline>,
+          r.balanceMinutes < 0 ? `Over by ${fmtMinutes(-r.balanceMinutes)}` : fmtMinutes(r.balanceMinutes),
+          ...plan.routes.map((route) => {
+            const [appearance, label] = PLAN[r.cells[route.key].outcome];
+            return <Lozenge appearance={appearance}>{label}</Lozenge>;
+          }),
+          r.blocked ?? 'Yes',
+        ),
+      }))}
+      emptyView={<Text>No batches yet.</Text>}
+    />
+    <Text size="small">The usual cost is the 75th percentile of warm time over the route's recorded trips: a record, not a forecast. The plan suggests; it moves and reserves nothing.</Text>
+  </Stack>
+);
+
+const KINDS = { recheck: ['moved', 'Review again'], reject: ['removed', 'Reject advised'], hold: ['moved', 'Hold advised'], release: ['success', 'Release advised'] };
+
+/** The first thing on the page: which tickets wait for a person, most urgent first. */
+const Worklist = ({ items }) => (
+  <Stack space="space.100">
+    <Heading size="medium">Needs a decision</Heading>
+    <DynamicTable
+      head={head('Work item', 'Batch', 'Status', 'Why', 'Since')}
+      rows={items.map((w) => {
+        const [appearance, label] = KINDS[w.kind];
+        return { key: w.issueKey, cells: cells(<Link href={`/browse/${w.issueKey}`}>{w.issueKey}</Link>, w.batchId, <Inline space="space.050"><Lozenge appearance={appearance}>{label}</Lozenge>{w.sensitive ? <Lozenge appearance="new">Sensitive</Lozenge> : null}</Inline>, w.why, when(w.since)) };
+      })}
+      emptyView={<Text>Nothing is waiting for a decision.</Text>}
+    />
+  </Stack>
+);
 
 /** Every number is counted from stored files and tickets. */
 const Impact = ({ impact }) => (
@@ -244,11 +294,13 @@ export const Hub = () => {
       <ErrorNote error={error} />
       <Onboarding onboarding={view.onboarding} />
       <Stats stats={summary(view)} />
+      <Worklist items={view.worklist} />
       <Tabs id="coldtab-hub">
         <TabList>
           <Tab>Batches</Tab>
           <Tab>Incidents</Tab>
           <Tab>Routes</Tab>
+          <Tab>Dispatch plan</Tab>
           <Tab>Pre-ship check</Tab>
           <Tab>Impact</Tab>
           <Tab>Saved loss</Tab>
@@ -288,6 +340,9 @@ export const Hub = () => {
         </TabPanel>
         <TabPanel>
           <Routes view={view} />
+        </TabPanel>
+        <TabPanel>
+          <Dispatch plan={view.dispatch} />
         </TabPanel>
         <TabPanel>
           <PreShip view={view} busy={busy} act={act} />

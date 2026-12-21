@@ -52,13 +52,14 @@ test('timeline: overlaps spend only the new minutes even if per-file stored bala
 const clean = {
   verdict: { rule: 'in-budget' }, quality: { status: 'clean', checks: [] },
   custody: { totalMinutes: 30, perLeg: [{ name: 'Truck', custodian: 'Carrier', minutes: 30 }], notAttributedMinutes: 0 },
+  stress: { status: 'firm', toleranceC: 0.5 },
 };
 const signed = { signoff: { decision: 'released', by: 'acc-1', at: 1, reason: 'Within budget.', auto: false } };
 const statusOf = (rows) => Object.fromEntries(rows.map((r) => [r.code, r.status]));
 
 test('checklist: a clean, reproduced, signed assessment is all ok', () => {
   const rows = reviewChecklist({ latest: clean, ticket: signed, reproduced: true });
-  assert.deepEqual(statusOf(rows), { 'data-quality': 'ok', custody: 'ok', 'rule-reproduced': 'ok', 'signed-decision': 'ok' });
+  assert.deepEqual(statusOf(rows), { 'data-quality': 'ok', custody: 'ok', 'rule-reproduced': 'ok', 'stress-test': 'ok', 'signed-decision': 'ok' });
   for (const r of rows) assert.ok(r.message.length > 10);
 });
 
@@ -78,7 +79,7 @@ test('checklist: a rule walk that does not match the stored verdict needs attent
 
 test('checklist: with no assessment every evidence row is unknown, never ok', () => {
   const rows = statusOf(reviewChecklist({ latest: null, ticket: { signoff: null }, reproduced: undefined }));
-  assert.deepEqual(rows, { 'data-quality': 'unknown', custody: 'unknown', 'rule-reproduced': 'unknown', 'signed-decision': 'attention' });
+  assert.deepEqual(rows, { 'data-quality': 'unknown', custody: 'unknown', 'rule-reproduced': 'unknown', 'stress-test': 'unknown', 'signed-decision': 'attention' });
 });
 
 test('checklist: only a person\'s signature counts as a signed decision', () => {

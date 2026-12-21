@@ -2,7 +2,7 @@
 
 ## Status and setup
 
-The six core tools and two skill definitions are implemented. Automated tests run the tool functions directly against sample in-memory data. [Executable outputs](proof/output/) are real function returns, **not transcripts of an LLM choosing/calling tools**.
+The seven core tools and two skill definitions are implemented. Automated tests run the tool functions directly against sample in-memory data. [Executable outputs](proof/output/) are real function returns, **not transcripts of an LLM choosing/calling tools**.
 
 The older pre-ship Rovo interaction was captured live in [screenshot 18](proof/18-rovo-agent-pre-ship-check.jpg), versions 4.1.0–4.4.0. The eight cases below are a ready-to-run live acceptance suite; their new agent orchestration has **not yet been live verified**. Do not mark them passed merely because the core outputs pass.
 

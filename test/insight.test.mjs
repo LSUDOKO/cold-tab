@@ -224,17 +224,17 @@ test('batch split: sub-lots inherit the warm time used, and the parent takes no 
 test('impact counts what the tab caught, decisions and overrides, from stored records only', async () => {
   const { io, hold } = await samples();
   let impact = await impactView(io);
-  assert.equal(impact.files, 3);
-  assert.deepEqual(impact.byOutcome, { release: 1, hold: 1, reject: 1 });
+  assert.equal(impact.files, 4);
+  assert.deepEqual(impact.byOutcome, { release: 2, hold: 1, reject: 1 });
   assert.ok(impact.caughtByTab >= 1);
   assert.ok(impact.caught.some((c) => c.ticketKey === hold));
-  assert.deepEqual([impact.autoClosed, impact.signed, impact.open, impact.medianDecisionMinutes], [1, 0, 2, null]);
+  assert.deepEqual([impact.autoClosed, impact.signed, impact.open, impact.medianDecisionMinutes], [1, 0, 3, null]);
 
   await signOff(io, await io.jira.getIssue(hold), 'acc-1', { decision: 'released', reason: 'Stability data covers the extra time.' });
   impact = await impactView(io);
-  assert.deepEqual([impact.signed, impact.open, impact.decisions], [1, 1, 1]);
+  assert.deepEqual([impact.signed, impact.open, impact.decisions], [1, 2, 1]);
   assert.equal(typeof impact.medianDecisionMinutes, 'number');
-  assert.equal((await hubView(io)).impact.files, 3);
+  assert.equal((await hubView(io)).impact.files, 4);
 });
 
 test('every Teamwork Graph read is logged, failures included', async () => {
