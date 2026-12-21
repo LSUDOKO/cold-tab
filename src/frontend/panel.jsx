@@ -76,6 +76,33 @@ const Verdict = ({ latest }) => {
   );
 };
 
+const offset = (flip) => (flip ? `${flip.offsetC > 0 ? '+' : '−'}${Math.abs(flip.offsetC).toFixed(1)} °C` : null);
+
+/** Would the recommendation survive the logger's own error? The same rules, re-run on shifted readings. */
+const StressTest = ({ stress }) => {
+  if (!stress) return null;
+  const sensitive = stress.status === 'sensitive';
+  const flips = (flip) => (flip ? { value: offset(flip), hint: `Becomes ${flip.outcome}`, tone: flip.withinTolerance ? 'warn' : 'neutral' } : { value: 'No change', hint: `Tested to ${stress.testedToC} °C`, tone: 'good' });
+  return (
+    <Stack space="space.100">
+      <Heading size="small">Decision stress test</Heading>
+      <SectionMessage appearance={sensitive ? 'warning' : 'success'} title={stress.headline}>
+        {stress.lines.map((line) => <Text key={line}>{line}</Text>)}
+        {stress.gapsWarm ? <Text>If all {fmtMinutes(stress.gapsWarm.missingMinutes)} with no readings had been warm, the batch would {stress.gapsWarm.overdrawn ? `be over budget by ${fmtMinutes(-stress.gapsWarm.balanceMinutes)}` : `have ${fmtMinutes(stress.gapsWarm.balanceMinutes)} left`}.</Text> : null}
+        {sensitive ? <Text>A person must decide this one. Cold Tab does not close it by rule.</Text> : null}
+      </SectionMessage>
+      <Stats
+        stats={[
+          { label: 'If really warmer', ...flips(stress.warmer) },
+          { label: 'If really colder', ...flips(stress.colder) },
+          { label: 'Logger tolerance', value: `±${stress.toleranceC} °C`, hint: 'WHO PQS E006/TR05.1' },
+          { label: 'Warm time before review', value: fmtMinutes(stress.minutesToReview), hint: 'On this batch, after this file' },
+        ]}
+      />
+    </Stack>
+  );
+};
+
 const Tab = ({ view }) => {
   const { tab, history, batch } = view;
   const share = Math.min(1, Math.max(0, tab.balanceMinutes / tab.budgetMinutes));
@@ -468,6 +495,7 @@ export const ContextView = () => {
       </Inline>
       {latest ? <Text>{latest.verdict.ruleName}. {latest.verdict.reason}</Text> : <Text>No logger file assessed yet.</Text>}
       <Text>Batch {view.batch.id}: {tab.balanceMinutes < 0 ? `over by ${fmtMinutes(-tab.balanceMinutes)}` : `${fmtMinutes(tab.balanceMinutes)} left`} of {fmtMinutes(tab.budgetMinutes)}.</Text>
+      {latest?.stress?.status === 'sensitive' ? <Text size="small">{latest.stress.headline}.</Text> : null}
       {latest?.alone?.tabStricter ? <Text size="small">Every incident passed on its own; the tab is why this is not a release.</Text> : null}
       {view.ticket.approver?.accountId ? <Inline space="space.050" alignBlock="center"><Text size="small">Approver:</Text><User accountId={view.ticket.approver.accountId} /></Inline> : null}
       <Text size="small">{view.notice}</Text>
@@ -509,6 +537,7 @@ export const Panel = () => {
         <>
           <EvidenceReview review={view.review} />
           <Verdict latest={latest} />
+          <StressTest stress={latest.stress} />
           <Quality quality={latest.quality} />
           <Tab view={view} />
           <LineChart data={view.chart} xAccessor={0} yAccessor={1} colorAccessor={2} title="Temperature (°C)" height={280} />

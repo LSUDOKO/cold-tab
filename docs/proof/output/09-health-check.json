@@ -1,5 +1,5 @@
 {
-  "at": 1796860839000,
+  "at": 1796860851000,
   "status": "warn",
   "checks": [
     {
@@ -53,7 +53,7 @@
     {
       "name": "Batches",
       "status": "ok",
-      "detail": "6 batch(es), each with a profile.",
+      "detail": "9 batch(es), each with a profile.",
       "fix": null
     }
   ]

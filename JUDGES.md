@@ -8,6 +8,12 @@ Cold Tab gives a quality lead one warm-time record for a batch across Jira ticke
 2. In Jira, open **Apps → Cold Tab settings** and choose **Load sample data** for the test project. Use the ticket links that the app returns. If you want reports, choose a Confluence test space before signing.
 3. Add **Cold Tab release sign-off** to a transition into **Done** or **Released** on the test workflow and publish the workflow. Use a transition you can attempt on an open work item. On upgrade, check that this rule still appears on the transition. [Atlassian workflow validator documentation](https://developer.atlassian.com/platform/forge/manifest-reference/modules/jira-workflow-validator/)
 
+## Two-minute look
+
+1. **Apps → Cold Tab** opens on **Needs a decision**: the reject, the hold and the near miss, most urgent first.
+2. Open the near miss, *In range on paper, but only just* (`SAMPLE-LOT-D`). No reading left 2–8 °C and the rules say **Release**. The **Decision stress test** says **Sensitive**: 0.3 °C of logger error would make it **Hold**, so Cold Tab left it for a person.
+3. Back in the overview, open **Dispatch plan**. `SAMPLE-LOT-E` has 3 h 40 min left and goes on the gentle City hospital route. The Regional clinic route usually costs 1 h 30 min and gets `SAMPLE-LOT-F`. The overdrawn and undecided batches are left out, each with its reason.
+
 ## Replay a late logger file
 
 1. Open the sample **Warm at the airport handover** work item for `SAMPLE-LOT-B`. The batch has **58 minutes left**, and the file recommends **Hold**. The two excursions pass individually. Try the protected transition. Jira should refuse it without a human signature.

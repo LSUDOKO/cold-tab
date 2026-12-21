@@ -246,6 +246,19 @@ modules:
           type: string
           required: false
           description: "Part of the origin name. Needed only when more than one route goes to the destination"
+    - key: dispatch-plan
+      name: Plan dispatch
+      function: tool-dispatch-plan
+      actionVerb: GET
+      description: >
+        Compare every batch with every route and suggest which batch to send where, so batches with little warm
+        time left go on gentle routes. Says which batches cannot be planned and why. Suggests only. Read-only.
+      inputs:
+        destination:
+          title: Destination
+          type: string
+          required: false
+          description: "Part of the destination name. Leave empty for every route"
   rovo:agent:
     - key: excursion-analyst
       name: Excursion Analyst
@@ -259,6 +272,8 @@ modules:
         - Which routes have had repeat incidents?
         - Can SAMPLE-LOT-B ship to the Regional clinic?
         - Why did COLD-2 get a hold?
+        - Could a logger error change the recommendation on this ticket?
+        - Which batch should go to which route today?
         - Draft a pre-ship clearance for SAMPLE-LOT-B to the Regional clinic
       actions:
         - assess-excursion
@@ -267,6 +282,7 @@ modules:
         - pre-ship-check
         - explain-verdict
         - pre-ship-clearance
+        - dispatch-plan
       skills:
         - assess-cold-chain-excursion
         - pre-ship-clearance-skill
@@ -290,6 +306,7 @@ modules:
           - get-lot-budget
           - lane-risk
           - pre-ship-clearance
+          - dispatch-plan
   rovo:mcp:
     - key: coldtab-mcp
       name: Cold Tab
@@ -300,6 +317,7 @@ modules:
         - pre-ship-check
         - explain-verdict
         - pre-ship-clearance
+        - dispatch-plan
   function:
     - key: release-validator
       handler: index.releaseValidator
@@ -317,6 +335,8 @@ modules:
       handler: index.explainVerdictTool
     - key: tool-pre-ship-clearance
       handler: index.preShipClearanceTool
+    - key: tool-dispatch-plan
+      handler: index.dispatchPlanTool
     - key: context-status
       handler: index.contextStatus
     - key: hub-resolver

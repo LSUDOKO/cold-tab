@@ -61,7 +61,7 @@ test('fingerprint: spike, step, drift and sawtooth curves are each labelled', ()
 
 test('fingerprint: the sample cases are a spike, a drift then a spike, and a step; cold excursions get no label', () => {
   const labels = SAMPLE_CASES.map((c) => shapes(parseLoggerCsv(Buffer.from(c.csv)).readings));
-  assert.deepEqual(labels, [['spike'], ['drift', 'spike'], ['step']]);
+  assert.deepEqual(labels, [['spike'], ['drift', 'spike'], ['step'], []]);
   const cold = curve([[0, 5], [600, 5], [620, 0], [700, 0], [720, 5], [1440, 5]]);
   assert.deepEqual(shapes(cold), [null]);
 });

@@ -1,6 +1,7 @@
 // What a Rovo agent or an MCP client can ask. Every answer is read from stored results: nothing here is
 // calculated by a language model, and nothing here changes a verdict, a tab or a sign-off.
-import { fmtMinutes } from '../engine/index.js';
+import { fmtMinutes, LOGGER_TOLERANCE, stressText } from '../engine/index.js';
+import { dispatchPlan } from './dispatch.js';
 import { latestFor, panelView, reproduces, reviewChecklist, tabOf, tabTimeline } from './intake.js';
 import { preShipCheck, routeStats } from './routes.js';
 import { entriesOf, keys, listValues, NOTICE, UserError } from './store.js';
@@ -86,6 +87,15 @@ const qualityOf = (quality) => (quality
   ? { status: quality.status, checks: quality.checks.map((c) => ({ check: c.code, severity: c.severity, message: c.message })) }
   : null);
 
+const stressView = (s) => (s
+  ? {
+    status: s.status, headline: stressText(s).headline, findings: stressText(s).lines, toleranceC: s.toleranceC, toleranceSource: LOGGER_TOLERANCE.url,
+    changesIfWarmerByC: s.warmer?.offsetC ?? null, changesIfColderByC: s.colder ? -s.colder.offsetC : null,
+    ifMissingTimeWasWarm: s.gapsWarm ? { missing: span(s.gapsWarm.missingMinutes), left: span(s.gapsWarm.balanceMinutes), overdrawn: s.gapsWarm.overdrawn } : null,
+    method: 'The same rules re-run with every reading moved by a constant offset, in steps of 0.1 °C up to 2 °C each way.',
+  }
+  : null);
+
 /**
  * Walks the nine verdict rules in order for the ticket's latest file, from stored numbers, and shows which
  * matched first. The walk is checked against the stored verdict, so a mismatch is reported, never hidden.
@@ -117,6 +127,7 @@ export async function explainVerdict(io, { issueKey }) {
       : `Walking the rules again gives ${decided?.rule}, not the stored ${latest.verdict.rule}. Quote the stored verdict and tell a person.`,
     judgedAlone: aloneOf(latest.alone),
     dataQuality: qualityOf(latest.quality),
+    stressTest: stressView(view.latest.stress),
     checklist: reviewChecklist({ latest, ticket: view.ticket, status: view.review.status, reproduced: same }),
     releaseReview: { status: view.review.status, newFileCount: view.review.newFileCount, batchBalanceMinutes: view.review.balanceMinutes },
     repeatable: { engineVersion: latest.engineVersion, profileVersion: latest.profileVersion, fileFingerprint: latest.fileHash },
@@ -199,6 +210,29 @@ export async function preShip(io, { batchId, origin, destination }) {
     basis: 'The usual cost is the 75th percentile of warm time over the route\'s recent recorded trips, incidents or not. A record of what happened, not a forecast.',
     historyIsSample: check.sampleHistory ? 'Part of this route\'s history is sample data.' : null,
     limitsAreSample: check.limitsAreSample ? 'The batch\'s product limits are sample data, not real product limits.' : null,
+    notice: NOTICE,
+  };
+}
+
+/** Every plannable batch against every route, with a suggested load per route. Suggests only; reserves nothing. */
+export async function dispatchPlanTool(io, { destination } = {}) {
+  const plan = await dispatchPlan(io);
+  const part = String(destination ?? '').trim().toLowerCase();
+  const routes = plan.routes.filter((r) => !part || r.route.toLowerCase().includes(part));
+  if (!routes.length) return missing(part ? 'No route to that destination has shipments in Cold Tab. Call dispatch-plan with no destination to list every route.' : 'No shipment in Cold Tab has an origin and a destination yet.');
+  const shown = new Set(routes.map((r) => r.key));
+  const label = { 'not-enough-history': 'not enough history', safe: 'safe', risky: 'risky', 'do-not-ship': 'do not ship this way' };
+  return {
+    found: true,
+    method: 'The hardest route gets the batch with the least warm time that still arrives above its review line, so batches with plenty left stay free. Each batch is suggested once.',
+    suggestions: plan.suggestions.filter((s) => shown.has(s.routeKey)).map((s) => ({ batchId: s.batchId, product: s.product, route: s.route, leftNow: span(s.balanceMinutes), usualRouteCost: span(s.usualMinutes), leftAfterUsualTrip: span(s.afterMinutes) })),
+    routes: routes.map((r) => ({ route: r.route, tripsOnRecord: r.trips, usualCost: r.usualMinutes == null ? null : span(r.usualMinutes), historyIsSample: r.sampleHistory })),
+    batches: plan.rows.slice(0, MAX_ROWS).map((r) => ({
+      batchId: r.batchId, product: r.product, limitsAreSample: r.limitsAreSample, leftNow: span(r.balanceMinutes), overdrawn: r.balanceMinutes < 0, notPlannable: r.blocked,
+      byRoute: routes.map((x) => ({ route: x.route, result: label[r.cells[x.key].outcome], reason: r.cells[x.key].reason })),
+    })),
+    batchesNotShown: Math.max(0, plan.rows.length - MAX_ROWS),
+    basis: 'The usual cost is the 75th percentile of warm time over the route\'s recent recorded trips. A record of what happened, not a forecast.',
     notice: NOTICE,
   };
 }

@@ -29,6 +29,9 @@ export const SAMPLE_BATCHES = [
   { id: 'SAMPLE-LOT-A', productProfileId: 'sample-vaccine', priorMinutes: 0, priorNote: '' },
   { id: 'SAMPLE-LOT-B', productProfileId: 'sample-vaccine', priorMinutes: 480, priorNote: PRIOR_NOTE },
   { id: 'SAMPLE-LOT-C', productProfileId: 'sample-vaccine', priorMinutes: 660, priorNote: PRIOR_NOTE },
+  { id: 'SAMPLE-LOT-D', productProfileId: 'sample-vaccine', priorMinutes: 0, priorNote: '' },
+  { id: 'SAMPLE-LOT-E', productProfileId: 'sample-vaccine', priorMinutes: 500, priorNote: PRIOR_NOTE },
+  { id: 'SAMPLE-LOT-F', productProfileId: 'sample-vaccine', priorMinutes: 60, priorNote: PRIOR_NOTE },
 ];
 
 export const SAMPLE_SHIPMENT = {
@@ -43,8 +46,8 @@ export const SAMPLE_SHIPMENT = {
 };
 
 const DAY = 1440;
-const pastTrip = (n, daysBefore, perLeg) => ({
-  id: `SAMPLE-SHP-H${n}`, origin: SAMPLE_SHIPMENT.origin, destination: SAMPLE_SHIPMENT.destination, legs: [], source: 'sample',
+const pastTrip = (n, daysBefore, perLeg, destination = SAMPLE_SHIPMENT.destination) => ({
+  id: `SAMPLE-SHP-H${n}`, origin: SAMPLE_SHIPMENT.origin, destination, legs: [], source: 'sample',
   recorded: { at: SAMPLE_DAY - daysBefore * DAY * MIN, warmMinutes: perLeg.reduce((s, l) => s + l.minutes, 0), perLeg },
 });
 /**
@@ -58,6 +61,8 @@ export const SAMPLE_ROUTE_HISTORY = [
   pastTrip(4, 40, [{ name: 'Airport handover', custodian: 'Airport handler', minutes: 90 }]),
   pastTrip(5, 25, []),
   pastTrip(6, 10, [{ name: 'Flight and last mile', custodian: 'Carrier B', minutes: 45 }]),
+  // A second, gentler route, so the dispatch plan has a choice to make.
+  ...[0, 10, 0, 15, 20, 0].map((minutes, i) => pastTrip(7 + i, 80 - 12 * i, minutes ? [{ name: 'City van', custodian: 'Carrier C', minutes }] : [], 'City hospital')),
 ];
 
 /** Builds a 24-hour CSV at one reading every 10 minutes from (minute, °C) keyframes, joined by straight lines. */
@@ -100,5 +105,13 @@ export const SAMPLE_CASES = [
     filename: 'sample-last-straw.csv',
     // 120 minutes above 8 °C (10:05 to 12:05), peak 10 °C.
     csv: csv([[0, 5], [590, 5.4], [600, 6], [610, 10], [720, 10], [730, 6], [740, 5.2], [1440, 5]]),
+  },
+  {
+    batchId: 'SAMPLE-LOT-D',
+    summary: 'Sample: in range on paper, but only just (batch SAMPLE-LOT-D)',
+    description: 'Sample case 4, the near miss. No reading left the safe range, so an alarm stays silent. The box sat at 7.8 °C for five hours, closer to the limit than a logger is accurate.',
+    filename: 'sample-near-miss.csv',
+    // Never above 8 °C: five hours at 7.8 °C (09:00 to 14:00). A logger reading 0.3 °C low would hide a long excursion.
+    csv: csv([[0, 5], [480, 5.2], [540, 7.8], [840, 7.8], [900, 5.4], [1440, 5]]),
   },
 ];

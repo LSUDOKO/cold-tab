@@ -1,6 +1,6 @@
 # Feature catalogue
 
-All features below are deployed to Forge development as version 4.6.0 (21 December 2026) and were checked by hand on the development site; see [proof 24–45](proof/README.md#version-460-live-checks-21-december-2026). Engine version remains **1.1.0**; storage schema is **2**.
+Unless marked *Tests only*, all features below are deployed to Forge development as version 4.6.0 (21 December 2026) and were checked by hand on the development site; see [proof 24–45](proof/README.md#version-460-live-checks-21-december-2026). Engine version remains **1.1.0**; storage schema is **2**.
 
 ## Evidence levels
 
@@ -29,6 +29,14 @@ All features below are deployed to Forge development as version 4.6.0 (21 Decemb
 `judgeAlone` considers warm excursions against the absolute maximum, single-excursion limit and whole profile budget. It intentionally ignores prior warm exposure, freeze events and other full-assessment rules: it is a narrow comparison, not a second clearance engine. `allPassedAlone` requires at least one warm incident. `tabStricter` means all such incidents pass but the actual verdict is not release; it does not by itself establish that cumulative exposure caused the difference.
 
 The sample hold has two passing incidents (140 and 42 minutes), yet 58 minutes remains on the cumulative tab. The **Judged alone, and on the tab** table shows both. Source: `src/engine/alone.js`, `src/frontend/panel.jsx`. [Actual output](proof/output/01-judged-alone-and-quality.json); `test/insight.test.mjs`.
+
+### Decision stress test
+
+*Tests only; not yet verified on the live site.* `stressTest` re-runs `assess` with every reading moved by a constant offset, in 0.1 °C steps up to 2 °C each way, against the tab as it was before the file. It returns the smallest warmer and colder offset at which the outcome changes. A change at or inside ±0.5 °C makes the result **sensitive**; otherwise it is **firm**. The tolerance is WHO's accuracy requirement for programmable loggers from -20 °C to +20 °C ([PQS E06/TR05.1, 4.2.2](https://extranet.who.int/prequal/sites/default/files/document_files/PQS_E006_TR05.1.pdf)). When the file has gaps, it also gives the balance if all the missing time had been warm.
+
+It never changes the verdict or the tab. It has one effect: a sensitive release is not closed by rule, so a person decides. Shown in the panel, the sidebar card, the ticket comment, the checklist and the Confluence report, and returned by `explain-verdict` as `stressTest`.
+
+Limits: a constant offset models a miscalibrated logger, not random noise or a badly placed sensor. The tolerance is WHO's requirement, not the certificate of the logger that was used. Source: `src/engine/stress.js`; [output](proof/output/13-stress-test-near-miss.json); `test/stress-dispatch.test.mjs`.
 
 ### Last-straw timeline
 
@@ -60,7 +68,7 @@ Worst severity: error → **suspect**, warning → **review**, only info/no chec
 
 `impactView` reads persisted entries/tickets. It counts files and recommendation outcomes, caught-by-tab entries, non-clean quality entries, open assessments, manual/automatic sign-offs, overrides and recorded used/scrapped outcomes. Median decision time includes manual decisions only, rounded to whole minutes. Counts are not unique patients or clinical benefit. The caught list shows up to ten entries.
 
-[Executable metrics](proof/output/07-impact.json): 3 files, 2 caught by tab, 1 manual sign-off, 1 auto-close, 1 open assessment, 1 used outcome. A zero-minute median is from the fake test clock. Source: `src/core/impact.js`, `src/frontend/hub.jsx`; insight tests.
+[Executable metrics](proof/output/07-impact.json): 4 files, 2 caught by tab, 1 manual sign-off, 1 auto-close, 2 open assessments, 1 used outcome. A zero-minute median is from the fake test clock. Source: `src/core/impact.js`, `src/frontend/hub.jsx`; insight tests.
 
 ## Batch lifecycle
 
@@ -97,6 +105,9 @@ Source: `manifest.yml`, `src/index.js`, `src/core/intake.js`, `src/forge-io.js`,
 
 - **Custody:** handover intervals attribute minutes to the custodian; editing them does not change warm time. Live proof 12/21, custody tests.
 - **Route memory:** origin/destination grouping, configurable repeat incident window/count, one corrective ticket, team assignment, recent trip P75 including incident-free trips. `src/core/routes.js`, lookahead tests.
+- **Dispatch plan** (*tests only; not yet verified on the live site*): compares every unsplit batch with every route using the pre-ship rule. For each product, the route with the highest usual cost picks first and takes the batch with the least warm time that is still `safe` there. Each batch is suggested once. Overdrawn, rejected and undecided batches are left out with the reason, and so are sub-lots split from a rejected or undecided batch. It is a greedy suggestion, not an optimiser: it knows nothing about stock, demand or expiry dates, and reserves nothing. `src/core/dispatch.js`; [output](proof/output/14-dispatch-plan.json).
+- **Needs a decision** (*tests only; not yet verified on the live site*): the overview's first table. Stale releases, then rejects, holds and releases that wait for a person; at most ten, and only tickets the viewer may see. `src/core/worklist.js`.
+- **One-time allowance in the pre-ship check:** a batch that has already used its single excursion gets *do not ship this way* on a route that usually adds warm time. `src/engine/preship.js`.
 - **Shapes/similar incidents:** fixed spike/step/drift/sawtooth heuristics and same-product history. Suggestions, not diagnoses. `src/engine/fingerprint.js`, `src/core/similar.js`, lookahead tests; live proof 11/21.
 - **Confluence:** decision report and custodian claim pack in configured space; reproducibility and immutable input details. `src/core/report.js`, report tests; live proof 16/17.
 - **JSM portal:** recognizes exactly one batch in the chosen customer project; public plain-language answer and internal assessment comments. `src/core/portal.js`, portal tests; live checklist in setup.
@@ -104,7 +115,7 @@ Source: `manifest.yml`, `src/index.js`, `src/core/intake.js`, `src/forge-io.js`,
 
 ## Agents and MCP
 
-Six tools: `assess-excursion`, `get-lot-budget`, `lane-risk`, `pre-ship-check`, `explain-verdict`, `pre-ship-clearance`. All read/draft from stored results; no budget, verdict or release mutation. Ticket tools check viewer visibility and give the same not-found/not-allowed answer.
+Seven tools: `assess-excursion`, `get-lot-budget`, `lane-risk`, `pre-ship-check`, `explain-verdict`, `pre-ship-clearance`, `dispatch-plan`. All read/draft from stored results; no budget, verdict or release mutation. Ticket tools check viewer visibility and give the same not-found/not-allowed answer.
 
 Two skills: assessment with a rule walk and impact draft; ordered pre-ship draft flow. An explanation walks nine rules and reports if it fails to reproduce the stored rule. A clearance tool returns draft text, historical basis, sample notices and an unsigned line. Negative after-trip balance is described as overdrawn. Minimum five historical trips; do not invent missing history.
 

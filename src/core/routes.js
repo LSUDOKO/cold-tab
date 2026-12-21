@@ -175,10 +175,11 @@ export async function preShipCheck(io, { batchId, origin, destination, routeKey:
     throw new UserError(routes.length ? `More than one route matches: ${routes.map((r) => r.route).join('; ')}. Name the origin and the destination.` : 'No route with that origin and destination has shipments in Cold Tab.');
   }
   const [route] = routes;
-  const { balanceMinutes } = tabOf(batch, await entriesOf(io.kv, batch.id));
+  const { balanceMinutes, usedMinutes } = tabOf(batch, await entriesOf(io.kv, batch.id));
   const profile = (await io.kv.get(keys.profile(batch.productProfileId))) ?? {};
   const verdict = preShipVerdict({
     balanceMinutes, budgetMinutes: batch.budgetMinutes, holdBelowFraction: profile.holdBelowFraction ?? 0.25, tripMinutes: route.recentTripMinutes,
+    oneTimeUsed: profile.allowance === 'one-time' && usedMinutes > 0,
   });
   return {
     batchId: batch.id, route: route.route, routeKey: route.key, balanceMinutes, budgetMinutes: batch.budgetMinutes,

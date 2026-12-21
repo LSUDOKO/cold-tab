@@ -5,15 +5,15 @@ import { createBatch, hubView, loadSamples, saveProfile } from '../src/core/admi
 import { linkTicket, panelView, processIssue, signOff } from '../src/core/intake.js';
 import { fakeIo, setup, warmCsv } from './support.mjs';
 
-test('sample data: a fresh install shows release, hold and reject', async () => {
+test('sample data: a fresh install shows release, hold, reject and a near miss that waits for a person', async () => {
   const io = fakeIo();
   const sample = await loadSamples(io, 'CCD');
-  assert.equal(sample.issueKeys.length, 3);
+  assert.equal(sample.issueKeys.length, 4);
   const views = [];
   for (const key of sample.issueKeys) views.push(await panelView(io, await io.jira.getIssue(key)));
   assert.deepEqual(views.map((v) => [v.latest.verdict.outcome, v.latest.verdict.rule, v.tab.balanceMinutes]),
-    [['release', 'in-budget', 700], ['hold', 'low-balance', 58], ['reject', 'overdrawn', -60]]);
-  assert.deepEqual(views.map((v) => v.state), ['released', 'under-assessment', 'under-assessment']);
+    [['release', 'in-budget', 700], ['hold', 'low-balance', 58], ['reject', 'overdrawn', -60], ['release', 'in-budget', 720]]);
+  assert.deepEqual(views.map((v) => v.state), ['released', 'under-assessment', 'under-assessment', 'under-assessment']);
   assert.equal(views[0].ticket.signoff.auto, true);
   assert.deepEqual(views[1].latest.custody.perLeg.map((l) => [l.custodian, l.minutes]),
     [['Carrier A', 0], ['Airport handler', 140], ['Carrier B', 42]]);
@@ -33,13 +33,13 @@ test('sample data: a fresh install shows release, hold and reject', async () => 
   const before = io.data.size;
   assert.deepEqual(await loadSamples(io, 'CCD'), sample);
   assert.equal(io.data.size, before);
-  // Three sample tickets, plus the corrective-action ticket the bad handover opens: it is the third incident on its route within 60 days.
-  assert.equal(io.issues.size, 4);
+  // Four sample tickets, plus the corrective-action ticket the bad handover opens: it is the third incident on its route within 60 days.
+  assert.equal(io.issues.size, 5);
   assert.equal([...io.issues.values()].filter((i) => i.summary === 'Repeat temperature incidents on Distribution centre to Regional clinic').length, 1);
   // The attached copy is the same file, so the trigger does not count it again.
   assert.deepEqual(await processIssue(io, sample.issueKeys[1]), { linked: true, assessed: 0 });
   const hub = await hubView(io);
-  assert.deepEqual(hub.batches.map((b) => b.tab.balanceMinutes), [700, 58, -60]);
+  assert.deepEqual(hub.batches.map((b) => b.tab.balanceMinutes), [700, 58, -60, 720, 220, 660]);
   assert.equal(hub.profiles.length, 5, 'three sample profiles and two sourced ones');
 });
 
@@ -144,6 +144,17 @@ test('loading samples again after an upgrade adds new profiles and route history
   const again = await loadSamples(io, 'CCD');
   assert.deepEqual(again, first);
   assert.ok(await io.kv.get(keys.shipment(SAMPLE_ROUTE_HISTORY[0].id)));
+});
+
+test('an install that loaded the first three samples gets only the new sample ticket after an upgrade', async () => {
+  const io = fakeIo();
+  const first = await loadSamples(io, 'CCD');
+  await io.kv.set('settings', { ...(await io.kv.get('settings')), sample: { ...first, issueKeys: first.issueKeys.slice(0, 3) } });
+  const count = io.issues.size;
+  const again = await loadSamples(io, 'CCD');
+  assert.equal(io.issues.size, count + 1);
+  assert.deepEqual(again.issueKeys.slice(0, 3), first.issueKeys.slice(0, 3));
+  assert.equal(again.issueKeys.length, 4);
 });
 
 test('two overlapping runs of the trigger handle a file once: one comment, and a dead run can be retried', async () => {

@@ -1,6 +1,6 @@
 // Intake and ticket logic: turns a logger file into a tab entry and keeps the ticket in step.
 import { randomUUID } from 'node:crypto';
-import { assess, checkQuality, classifyExcursions, EngineError, fmtMinutes, judgeAlone, meanKineticTemperature, normalizeReadings, parseLoggerCsv, parseTime, SHAPES, splitByLegs, totalMs, traceRules, unionIntervals } from '../engine/index.js';
+import { assess, checkQuality, classifyExcursions, EngineError, fmtMinutes, judgeAlone, meanKineticTemperature, normalizeReadings, parseLoggerCsv, parseTime, SHAPES, splitByLegs, stressTest, stressText, totalMs, traceRules, unionIntervals } from '../engine/index.js';
 import { answerCustomer, batchForRequest, decisionAnswer, firstAnswer, unreadableAnswer } from './portal.js';
 import { claimPackHtml, ensureReport, recalculate } from './report.js';
 import { hasUnassessedFiles, isLoggerFile, needsReview, releaseReview, reviewStatus, revisionOf } from './release-review.js';
@@ -41,6 +41,12 @@ const stateOf = (ticket, latest, status) => {
 export const insightOf = (assessment, readings, { profile, appliedAt, rawCount, legCount }) => ({
   alone: judgeAlone({ profile, excursions: assessment.excursions, tabOutcome: assessment.verdict.outcome }),
   quality: checkQuality({ readings, rawCount, appliedAt, gaps: assessment.gaps, excursions: assessment.excursions, custody: assessment.custody, legCount }),
+});
+
+/** The decision stress test for a stored entry, against the tab as it was before that file. */
+export const stressOf = (entry, readings, batch, before) => stressTest({
+  readings, fileHash: entry.fileHash, profile: entry.profile, observed: entry.observed,
+  batch: { budgetMinutes: batch.budgetMinutes, priorMinutes: batch.priorMinutes }, entries: before,
 });
 
 /**
@@ -91,6 +97,7 @@ async function commitFile(io, { issue, ticket, source, filename, attachmentId, p
     batchId: batch.id, issueId: issue.id, ticketKey: issue.key, shipmentId: ticket.shipmentId,
     source, filename, attachmentId, appliedAt, profile, observed: observed ?? null,
   };
+  entry.stress = stressOf(entry, parsed.readings, batch, entries);
   const index = { revision: randomUUID(), files: [...entries.map((e) => e.fileHash), entry.fileHash] };
   await io.kv.commit([
     [keys.readings(batch.id, entry.fileHash), packReadings(parsed.readings)],
@@ -151,6 +158,7 @@ export function reproduces(batch, entries, latest, packed) {
 export function reviewChecklist({ latest, ticket, reproduced, status }) {
   const row = (code, status, message) => ({ code, status, message });
   const quality = latest?.quality;
+  const stress = latest?.stress;
   const custody = latest?.custody;
   const signoff = ticket?.signoff;
   return [
@@ -163,6 +171,9 @@ export function reviewChecklist({ latest, ticket, reproduced, status }) {
     reproduced == null || !latest ? row('rule-reproduced', 'unknown', 'The rules have not been walked again for this file.')
       : reproduced ? row('rule-reproduced', 'ok', 'Walking the rules again from the stored numbers gives the stored verdict.')
         : row('rule-reproduced', 'attention', 'Walking the rules again does not give the stored verdict. Tell a person.'),
+    !stress ? row('stress-test', 'unknown', 'The decision has not been stress-tested.')
+      : stress.status === 'firm' ? row('stress-test', 'ok', `The recommendation stands across the ±${stress.toleranceC} °C a logger may be off.`)
+        : row('stress-test', 'attention', `An error inside the logger's ±${stress.toleranceC} °C tolerance changes the recommendation.`),
     needsReview(status) ? row('signed-decision', 'attention', 'Review the current batch evidence before relying on the earlier decision.')
       : signoff && !signoff.auto ? row('signed-decision', 'ok', `A person signed off: ${signoff.decision}.`)
       : signoff ? row('signed-decision', 'attention', 'Closed by rule; no person signed the decision.')
@@ -228,6 +239,7 @@ const verdictComment = (entry) =>
   `Cold Tab assessed ${entry.filename}: ${entry.verdict.outcome.toUpperCase()} (${entry.verdict.ruleName}). ${entry.verdict.reason} ` +
   `This file added ${fmtMinutes(entry.tab.addedMinutes)} of warm time to batch ${entry.batchId}, which now has ${fmtMinutes(entry.tab.balanceMinutes)} left of ${fmtMinutes(entry.tab.budgetMinutes)}. ` +
   `${entry.alone?.tabStricter ? `${entry.alone.summary} ` : ''}` +
+  `${entry.stress?.status === 'sensitive' ? `${stressText(entry.stress).headline}. ${stressText(entry.stress).lines.join(' ')} ` : ''}` +
   `${entry.quality && entry.quality.status !== 'clean' ? `Data quality: ${entry.quality.checks.filter((c) => c.severity !== 'info').map((c) => c.message).join(' ')} ` : ''}` +
   `${entry.profile?.source?.kind === 'real' ? '' : 'The product limits are sample data, not real product limits. '}${NOTICE}`;
 
@@ -235,7 +247,8 @@ const verdictComment = (entry) =>
 async function record(io, ticket, entry, revision) {
   if (ticket.signoff && !ticket.signoff.auto) ticket.previousSignoff = ticket.signoff;
   // Keep a previously made human decision visible as historical evidence, including when a new file auto-closes.
-  ticket.signoff = !ticket.previousSignoff && entry.verdict.autoClose
+  // A release the logger's own error could overturn is never closed by rule: a person looks at it.
+  ticket.signoff = !ticket.previousSignoff && entry.verdict.autoClose && entry.stress?.status !== 'sensitive'
     ? { decision: 'released', auto: true, by: null, at: io.now(), override: false, fileHash: entry.fileHash,
         evidence: { revision }, reason: `Released by rule: ${entry.verdict.reason}` }
     : null;
@@ -565,8 +578,9 @@ export async function panelView(io, issue) {
   const reportAt = (ticket.signoff ?? ticket.previousSignoff)?.at;
   const report = reportAt == null ? null : await io.kv.get(keys.report(ticket.issueId, reportAt)) ?? (ticket.report?.decisionAt === reportAt ? ticket.report : null);
   // A file assessed before shapes, the single-incident comparison or the quality checks existed gets them the first time its ticket is opened.
-  if (latest && packed && (!latest.shapes || !latest.alone || !latest.quality)) {
+  if (latest && packed && (!latest.shapes || !latest.alone || !latest.quality || !latest.stress)) {
     const readings = unpackReadings(packed);
+    latest.stress ??= stressOf(latest, readings, batch, entries.slice(0, entries.indexOf(latest)));
     latest.shapes ??= classifyExcursions(readings, latest.excursions, latest.profile.highC);
     if (!latest.alone || !latest.quality) {
       Object.assign(latest, insightOf(latest, readings, { profile: latest.profile, appliedAt: latest.appliedAt, rawCount: null, legCount: shipment?.legs?.length ?? 0 }));
@@ -598,7 +612,7 @@ export async function panelView(io, issue) {
         return { direction, start, end, minutes, peakC, open: openStart || openEnd, shape, shapeLabel: shape && SHAPES[shape].label, cause: shape && SHAPES[shape].cause };
       }),
       engineVersion: latest.engineVersion, profileVersion: latest.profileVersion,
-      alone: latest.alone, quality: latest.quality,
+      alone: latest.alone, quality: latest.quality, stress: latest.stress ? { ...latest.stress, ...stressText(latest.stress) } : null,
     },
     legs: shipment?.legs ?? [],
     route: shipment?.origin && shipment?.destination ? { origin: shipment.origin, destination: shipment.destination, name: routeName(shipment) } : null,

@@ -75,7 +75,7 @@ test('get-lot-budget returns the tab and its history, and finds a batch whatever
 test('lane-risk counts incidents per route and who held the goods', async () => {
   const { io, hold } = await samples();
   const all = await laneRisk(io);
-  assert.equal(all.routes.length, 1);
+  assert.equal(all.routes.length, 2);
   const [route] = all.routes;
   assert.equal(route.route, 'Distribution centre to Regional clinic');
   // The sample trip plus six earlier sample trips (three of them incidents: 30, 90 and 45 minutes).

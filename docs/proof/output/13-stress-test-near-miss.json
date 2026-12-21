@@ -1,0 +1,39 @@
+{
+  "ticket": "CCD-108",
+  "verdict": {
+    "outcome": "release",
+    "rule": "in-budget",
+    "ruleName": "Within budget and limits",
+    "reason": "12 h of the 12 h budget is left and no hard limit was crossed.",
+    "autoClose": true
+  },
+  "closedByRule": false,
+  "stressTest": {
+    "outcome": "release",
+    "status": "sensitive",
+    "toleranceC": 0.5,
+    "testedToC": 2,
+    "warmer": {
+      "offsetC": 0.3,
+      "outcome": "hold",
+      "rule": "single-excursion",
+      "ruleName": "One excursion longer than allowed",
+      "balanceMinutes": 415,
+      "withinTolerance": true
+    },
+    "colder": null,
+    "gapsWarm": null,
+    "minutesToReview": 540,
+    "minutesToOverdrawn": 720,
+    "headline": "Sensitive: an error inside the ±0.5 °C a WHO-specified logger may be off changes Release",
+    "lines": [
+      "If the goods were really 0.3 °C warmer than logged, the recommendation becomes Hold (one excursion longer than allowed).",
+      "Up to 2 °C colder than logged, the recommendation stays Release."
+    ]
+  },
+  "checklist": {
+    "code": "stress-test",
+    "status": "attention",
+    "message": "An error inside the logger's ±0.5 °C tolerance changes the recommendation."
+  }
+}

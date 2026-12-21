@@ -113,6 +113,20 @@
     "status": "clean",
     "checks": []
   },
+  "stressTest": {
+    "status": "firm",
+    "headline": "Firm: Hold stands across the ±0.5 °C a WHO-specified logger may be off",
+    "findings": [
+      "If the goods were really 1.5 °C warmer than logged, the recommendation becomes Reject (warm-time budget overdrawn).",
+      "Up to 2 °C colder than logged, the recommendation stays Hold."
+    ],
+    "toleranceC": 0.5,
+    "toleranceSource": "https://extranet.who.int/prequal/sites/default/files/document_files/PQS_E006_TR05.1.pdf",
+    "changesIfWarmerByC": 1.5,
+    "changesIfColderByC": null,
+    "ifMissingTimeWasWarm": null,
+    "method": "The same rules re-run with every reading moved by a constant offset, in steps of 0.1 °C up to 2 °C each way."
+  },
   "checklist": [
     {
       "code": "data-quality",
@@ -128,6 +142,11 @@
       "code": "rule-reproduced",
       "status": "ok",
       "message": "Walking the rules again from the stored numbers gives the stored verdict."
+    },
+    {
+      "code": "stress-test",
+      "status": "ok",
+      "message": "The recommendation stands across the ±0.5 °C a logger may be off."
     },
     {
       "code": "signed-decision",
