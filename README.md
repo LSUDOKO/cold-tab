@@ -11,7 +11,7 @@
 
 <p align="center">
   <img alt="Atlassian Forge" src="https://img.shields.io/badge/Atlassian%20Forge-dev%204.8.0%20%C2%B7%20prod%202.1.0-0b3d2a?style=for-the-badge&labelColor=000000">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-120%20passing-17744f?style=for-the-badge&labelColor=000000">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-127%20passing-17744f?style=for-the-badge&labelColor=000000">
   <img alt="Rovo agent and MCP" src="https://img.shields.io/badge/Rovo%20%2B%20MCP-7%20tools-3dbb82?style=for-the-badge&labelColor=000000">
   <img alt="Codegeist 2026" src="https://img.shields.io/badge/Codegeist-2026-b8e6cc?style=for-the-badge&labelColor=000000">
   <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-0b3d2a?style=for-the-badge&labelColor=000000">
@@ -59,7 +59,7 @@ Cold Tab adds the time across files and tickets, then recommends release, hold o
 
 ## What only a running tab makes possible
 
-**1. A verdict that knows how sure it is.** Every logger has an error. WHO asks for [±0.5 °C or better](https://extranet.who.int/prequal/sites/default/files/document_files/PQS_E006_TR05.1.pdf). Cold Tab re-runs its nine rules with every reading moved in 0.1 °C steps and reports the smallest error that would change the recommendation. In the sample near miss, the box sat at 7.8 °C for five hours. No reading left 2–8 °C, so an alarm stays silent. If the logger read 0.3 °C low, the answer is Hold. Cold Tab marks it **Sensitive** and refuses to close it by rule. [Output](docs/proof/output/13-stress-test-near-miss.json)
+**1. A verdict that knows how sure it is.** Every logger has an error. WHO asks for [±0.5 °C or better](https://extranet.who.int/prequal/sites/default/files/document_files/PQS_E006_TR05.1.pdf). Cold Tab re-runs its nine rules with every reading moved in steps as small as 0.01 °C and reports the smallest error that would change the recommendation. In the sample near miss, the box sat at 7.8 °C for five hours. No reading left 2–8 °C, so an alarm stays silent. If the logger read 0.21 °C low, the answer is Hold. Cold Tab marks it **Sensitive** and refuses to close it by rule. [Output](docs/proof/output/13-stress-test-near-miss.json)
 
 **2. A release that expires when the facts change.** A signature covers a named set of files. A late logger file on another ticket makes the release stale, and Jira refuses the transition until a person signs again. [Output](docs/proof/output/12-late-evidence-release-review.json)
 
@@ -104,7 +104,7 @@ Codegeist weighs five criteria equally. Each row links to evidence a judge can o
 | --- | --- | --- |
 | **Potential impact** | A quality lead can find earlier releases that need review when new logger data arrives. The sample starts at 58 minutes left and ends 62 minutes over | [Sample replay](JUDGES.md), [live Impact tab on 4.6.0](docs/proof/25-hub-impact.jpg) |
 | **Innovation** | The verdict reports how much logger error it can take before it changes. A human sign-off covers a specific set of files, so later evidence prompts a fresh decision. Remaining warm time decides which batch goes on which route | [Stress test](docs/proof/output/13-stress-test-near-miss.json), [late logger](docs/proof/output/12-late-evidence-release-review.json), [dispatch plan](docs/proof/output/14-dispatch-plan.json) |
-| **Technological implementation** | Ordered rules and overlap accounting, atomic Forge intake, evidence-aware Jira validation, point-in-time reports, seven read-only Rovo/MCP tools and 120 automated cases | [Regression tests](test/release-review.test.mjs), [manifest](manifest.yml) |
+| **Technological implementation** | Ordered rules and overlap accounting, atomic Forge intake, evidence-aware Jira validation, point-in-time reports, seven read-only Rovo/MCP tools and 127 automated cases | [Regression tests](test/release-review.test.mjs), [manifest](manifest.yml) |
 | **Design** | The overview opens on the decisions that wait for a person. A reviewer sees the signed balance alongside the current balance, the files that changed it and a single place to sign again. The Impact tab provides the review queue | [Judge walkthrough](JUDGES.md), [earlier live ticket view](docs/proof/27-ticket-verdict-and-data-quality.jpg) |
 | **Presentation** | Live GIFs of every new flow below, a feature catalogue, an admin guide, diagrams, and a proof index that separates live evidence from test output | [Proof index](docs/proof/), [features](docs/features.md) |
 
@@ -112,7 +112,7 @@ Codegeist weighs five criteria equally. Each row links to evidence a judge can o
 
 ## Current status and what the proof means
 
-The live screenshots and recordings document **Forge development version 4.6.0** and earlier versions. Version 4.6.0 was recorded on 21 December 2026. The evidence-aware release workflow deployed to development as **4.8.0** after Forge lint and **107 automated cases** passed. The stress test, dispatch plan and decision list were added after 4.8.0 and pass **120 automated cases**; they still need a deployment and a live check. See the [judge walkthrough](JUDGES.md) for the pending live Jira checks.
+The live screenshots and recordings document **Forge development version 4.6.0** and earlier versions. Version 4.6.0 was recorded on 21 December 2026. The evidence-aware release workflow deployed to development as **4.8.0** after Forge lint and **107 automated cases** passed. The stress test, dispatch plan and decision list were added after 4.8.0 and pass **127 automated cases**; they still need a deployment and a live check. See the [judge walkthrough](JUDGES.md) for the pending live Jira checks.
 
 | Evidence | What it proves | What it does not prove |
 | --- | --- | --- |

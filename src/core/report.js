@@ -1,5 +1,5 @@
 // The decision report: a lasting record of one sign-off, and a re-run that shows the verdict can be repeated.
-import { assess, fmtMinutes, LOGGER_TOLERANCE, stressText } from '../engine/index.js';
+import { assess, fmtMinutes, LOGGER_TOLERANCE, STRESS_METHOD, stressText } from '../engine/index.js';
 import { entriesOf, keys, NOTICE, unpackReadings } from './store.js';
 
 const MAX_READING_ROWS = 500;
@@ -70,7 +70,7 @@ export function reportHtml({ ticket, entry, batch, history, legs, recalc, jiraUr
       ['Why', esc(entry.verdict.reason)],
     ]),
     ...(entry.stress ? ['<h2>Decision stress test</h2>', `<p><strong>${esc(stressText(entry.stress).headline)}.</strong> ${esc(stressText(entry.stress).lines.join(' '))}</p>`,
-      `<p>The same rules re-run with every reading moved by a constant offset, in steps of 0.1 °C. Tolerance from <a href="${esc(LOGGER_TOLERANCE.url)}">${esc(LOGGER_TOLERANCE.title)}</a>.</p>`] : []),
+      `<p>${esc(STRESS_METHOD)} Tolerance from <a href="${esc(LOGGER_TOLERANCE.url)}">${esc(LOGGER_TOLERANCE.title)}</a>.</p>`] : []),
     '<h2>Numbers</h2>',
     facts([
       ['Batch', esc(batch.id)],

@@ -21,7 +21,7 @@ The fake clock starts at 10 December 2026 UTC; timestamps in the JSON are fixtur
 | [10-assess-excursion-tool.json](10-assess-excursion-tool.json) | Stored recommendation remains hold while signed decision is released and outcome is used; detailed evidence and provenance |
 | [11-labels-example.json](11-labels-example.json) | Label add/remove selection for recommendation, quality and override |
 | [12-late-evidence-release-review.json](12-late-evidence-release-review.json) | A second ticket adds 120 minutes, bringing the signed batch from +58 to −62 minutes. The validator changes from allow to refuse, Rovo/MCP return review required, and re-uploading the same file creates no new assessment |
-| [13-stress-test-near-miss.json](13-stress-test-near-miss.json) | A file that never left the range still gets Release, but 0.3 °C of logger error would make it Hold. Status `sensitive`, not closed by rule |
+| [13-stress-test-near-miss.json](13-stress-test-near-miss.json) | A file that never left the range still gets Release, but 0.21 °C of logger error would make it Hold. Status `sensitive`, not closed by rule |
 | [14-dispatch-plan.json](14-dispatch-plan.json) | Seven batches (six samples and one test batch) against two routes. The batch with 3 h 40 min left goes on the gentle route, one with 11 h left on the hard one; overdrawn and undecided batches are not plannable |
 | [test-run.txt](test-run.txt) | Historical automated test capture, 103 passing cases |
 

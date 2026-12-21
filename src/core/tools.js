@@ -1,6 +1,6 @@
 // What a Rovo agent or an MCP client can ask. Every answer is read from stored results: nothing here is
 // calculated by a language model, and nothing here changes a verdict, a tab or a sign-off.
-import { fmtMinutes, LOGGER_TOLERANCE, stressText } from '../engine/index.js';
+import { fmtMinutes, LOGGER_TOLERANCE, STRESS_METHOD, stressText } from '../engine/index.js';
 import { dispatchPlan } from './dispatch.js';
 import { latestFor, panelView, reproduces, reviewChecklist, tabOf, tabTimeline } from './intake.js';
 import { preShipCheck, routeStats } from './routes.js';
@@ -92,7 +92,7 @@ const stressView = (s) => (s
     status: s.status, headline: stressText(s).headline, findings: stressText(s).lines, toleranceC: s.toleranceC, toleranceSource: LOGGER_TOLERANCE.url,
     changesIfWarmerByC: s.warmer?.offsetC ?? null, changesIfColderByC: s.colder ? -s.colder.offsetC : null,
     ifMissingTimeWasWarm: s.gapsWarm ? { missing: span(s.gapsWarm.missingMinutes), left: span(s.gapsWarm.balanceMinutes), overdrawn: s.gapsWarm.overdrawn } : null,
-    method: 'The same rules re-run with every reading moved by a constant offset, in steps of 0.1 °C up to 2 °C each way.',
+    method: STRESS_METHOD,
   }
   : null);
 
@@ -216,16 +216,15 @@ export async function preShip(io, { batchId, origin, destination }) {
 
 /** Every plannable batch against every route, with a suggested load per route. Suggests only; reserves nothing. */
 export async function dispatchPlanTool(io, { destination } = {}) {
-  const plan = await dispatchPlan(io);
-  const part = String(destination ?? '').trim().toLowerCase();
-  const routes = plan.routes.filter((r) => !part || r.route.toLowerCase().includes(part));
+  const part = String(destination ?? '').trim();
+  const plan = await dispatchPlan(io, { destination: part });
+  const { routes } = plan;
   if (!routes.length) return missing(part ? 'No route to that destination has shipments in Cold Tab. Call dispatch-plan with no destination to list every route.' : 'No shipment in Cold Tab has an origin and a destination yet.');
-  const shown = new Set(routes.map((r) => r.key));
   const label = { 'not-enough-history': 'not enough history', safe: 'safe', risky: 'risky', 'do-not-ship': 'do not ship this way' };
   return {
     found: true,
     method: 'The hardest route gets the batch with the least warm time that still arrives above its review line, so batches with plenty left stay free. Each batch is suggested once.',
-    suggestions: plan.suggestions.filter((s) => shown.has(s.routeKey)).map((s) => ({ batchId: s.batchId, product: s.product, route: s.route, leftNow: span(s.balanceMinutes), usualRouteCost: span(s.usualMinutes), leftAfterUsualTrip: span(s.afterMinutes) })),
+    suggestions: plan.suggestions.map((s) => ({ batchId: s.batchId, product: s.product, route: s.route, leftNow: span(s.balanceMinutes), usualRouteCost: span(s.usualMinutes), leftAfterUsualTrip: span(s.afterMinutes) })),
     routes: routes.map((r) => ({ route: r.route, tripsOnRecord: r.trips, usualCost: r.usualMinutes == null ? null : span(r.usualMinutes), historyIsSample: r.sampleHistory })),
     batches: plan.rows.slice(0, MAX_ROWS).map((r) => ({
       batchId: r.batchId, product: r.product, limitsAreSample: r.limitsAreSample, leftNow: span(r.balanceMinutes), overdrawn: r.balanceMinutes < 0, notPlannable: r.blocked,

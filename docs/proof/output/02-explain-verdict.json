@@ -125,7 +125,7 @@
     "changesIfWarmerByC": 1.5,
     "changesIfColderByC": null,
     "ifMissingTimeWasWarm": null,
-    "method": "The same rules re-run with every reading moved by a constant offset, in steps of 0.1 °C up to 2 °C each way."
+    "method": "The same rules re-run with every reading moved by a constant offset: in steps of 0.01 °C up to ±0.5 °C, then 0.1 °C up to ±2 °C."
   },
   "checklist": [
     {

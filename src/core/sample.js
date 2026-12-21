@@ -111,7 +111,7 @@ export const SAMPLE_CASES = [
     summary: 'Sample: in range on paper, but only just (batch SAMPLE-LOT-D)',
     description: 'Sample case 4, the near miss. No reading left the safe range, so an alarm stays silent. The box sat at 7.8 °C for five hours, closer to the limit than a logger is accurate.',
     filename: 'sample-near-miss.csv',
-    // Never above 8 °C: five hours at 7.8 °C (09:00 to 14:00). A logger reading 0.3 °C low would hide a long excursion.
+    // Never above 8 °C: five hours at 7.8 °C (09:00 to 14:00). A logger reading a little over 0.2 °C low would hide a long excursion.
     csv: csv([[0, 5], [480, 5.2], [540, 7.8], [840, 7.8], [900, 5.4], [1440, 5]]),
   },
 ];

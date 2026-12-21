@@ -24,7 +24,7 @@ Cold Tab gives quality teams one warm-time record for a batch of cold-chain medi
 - Existing live captures document Forge development **4.6.0** (21 December 2026) and earlier builds.
 - Forge development **4.8.0** deployed after a clean Forge lint. The live replay of the evidence-aware Jira transition is pending.
 - The [judge walkthrough](../JUDGES.md) reproduces a release that becomes stale after a late logger file on a second Jira ticket. The [adapter output](proof/output/12-late-evidence-release-review.json) records the exact expected transition and tool results.
-- **120 automated cases pass** against an in-memory Forge/Jira adapter.
+- **127 automated cases pass** against an in-memory Forge/Jira adapter.
 - [Executable sample outputs](proof/output/) are actual core/tool returns, generated with `npm run proof`. They are not external MCP transcripts or production outcomes.
 - [45 live screenshots](proof/) and nine GIFs: 01–23 show versions 4.1.0–4.4.0 (13 December); 24–45 and five new GIFs show 4.6.0 (21 December).
 - [Four Mermaid diagrams](diagrams/) have matching source, rendered SVG and PNG, visually checked locally. Diagrams explain the design, not a live application session.
@@ -55,7 +55,7 @@ The broader workflow includes:
 
 | Capability | What to show |
 | --- | --- |
-| Decision stress test | A file that never left the range is still flagged: 0.3 °C of logger error would turn Release into Hold, so a person decides |
+| Decision stress test | A file that never left the range is still flagged: 0.21 °C of logger error would turn Release into Hold, so a person decides |
 | Dispatch plan | Batches with little warm time left go on gentle routes; undecided and overdrawn batches are left out with the reason |
 | Needs a decision | The overview opens on open decisions, with stale releases on top |
 | Incident-alone comparison | Two sample incidents of 140 and 42 minutes pass alone while the full recommendation is hold; the stored rule explains why |
@@ -80,7 +80,7 @@ Two profiles carry sourced limits from WHO-prequalified package inserts, Gardasi
 - **Confluence** holds decision reports, claim packs and procedure pages, with independent page access controls.
 - **Rovo and MCP** expose seven read-only tools and two skills. They read stored evidence and cannot sign off or change recommendations.
 - **Teamwork Graph** supplies procedure owners, route teams and goals. Read provenance is visible; failures do not manufacture relationships.
-- The **plain JavaScript engine** has no Forge imports, I/O or AI. The **120-test** suite exercises engine and core behavior using the in-memory adapter.
+- The **plain JavaScript engine** has no Forge imports, I/O or AI. The **127-test** suite exercises engine and core behavior using the in-memory adapter.
 - **CI** runs tests and manifest validation and checks committed proof outputs for drift on Node 22/24. The updated workflow has not yet run remotely.
 
 The manifest has no app egress permissions. This does **not** mean information can never leave Atlassian: a user can share reports or enable an external MCP client, and the client may send results to its own model provider. Batch/route views are installation-wide rather than individually filtered by source-ticket permissions. See [privacy](privacy.md) before making data-residency or compliance claims. No Runs on Atlassian badge or certification is asserted here.

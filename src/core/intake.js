@@ -258,7 +258,7 @@ async function record(io, ticket, entry, revision) {
   await saveTicket(io, ticket);
   await publish(io, ticket, entry);
   await io.jira.comment(ticket.issueKey, verdictComment(entry));
-  await answerCustomer(io, ticket.issueKey, firstAnswer(entry));
+  await answerCustomer(io, ticket.issueKey, firstAnswer(entry, Boolean(ticket.signoff?.auto)));
   await ensureReport(io, ticket, entry); // only a release closed by rule has a decision to report here
   if (ticket.signoff?.decision === 'released') await noteRelease(io, ticket, entry);
   await checkRouteSafely(io, entry.shipmentId);

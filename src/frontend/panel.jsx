@@ -76,7 +76,7 @@ const Verdict = ({ latest }) => {
   );
 };
 
-const offset = (flip) => (flip ? `${flip.offsetC > 0 ? '+' : '−'}${Math.abs(flip.offsetC).toFixed(1)} °C` : null);
+const offset = (flip) => (flip ? `${flip.offsetC > 0 ? '+' : '−'}${Math.abs(flip.offsetC)} °C` : null);
 
 /** Would the recommendation survive the logger's own error? The same rules, re-run on shifted readings. */
 const StressTest = ({ stress }) => {
