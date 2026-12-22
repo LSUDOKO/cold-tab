@@ -49,6 +49,26 @@ Paste from here to "Built with".
 - **Rovo** explains the result from stored numbers. It cannot decide, and it cannot sign.
 - **Proof.** It works on a live Jira site, 193 tests pass, and we ran it on 526 real temperature recordings.
 
+## Impact: who it helps, and the proof
+
+One US vaccine programme alone has about [38,000 provider sites](https://www.cdc.gov/vaccines-for-children/media/pdfs/2025/07/vfc-ops-guide-508.pdf). When [federal inspectors](https://oig.hhs.gov/reports/all/2012/vaccines-for-children-program-vulnerabilities-in-vaccine-management/) measured 45 of its providers for two weeks, 76% had kept vaccines at wrong temperatures for at least 5 hours in total. Each time, somebody has to decide whether the medicine can still be used.
+
+**Who it helps**
+
+- **The quality lead who signs** sees one balance per batch across every Jira ticket, the rule that decided, and how small a logger error would change the answer.
+- **The clinic that is waiting** attaches its logger file to a request and gets a first answer in plain words, such as "keep it in quarantine" or "do not use it".
+- **The team that owns the route** gets one corrective ticket when a route keeps failing, not a pile of separate incidents.
+- **The auditor** gets a Confluence report with the readings, the rule, the person and the reason, and can calculate it again.
+
+**The problem, what Cold Tab does, and the proof**
+
+- **Small incidents pass one by one.** Cold Tab adds them up. On real recordings from vaccine carriers, with the 12-hour total on the US label of Comirnaty syringes, **37 of 236 batches were stopped only by their earlier trips.** Each trip alone was allowed. We assumed one batch per carrier, and the carriers did not hold this product. Longer label limits stopped fewer: 1 and 0 in the same test. [See the study](https://github.com/LSUDOKO/cold-tab/blob/main/docs/real-data.md)
+- **A pass can hang on a tiny logger error.** Cold Tab tests every answer. On the same recordings, **14 of 239 releases** under our sample limits change within ±0.5 °C, the error WHO allows a logger. [See the study](https://github.com/LSUDOKO/cold-tab/blob/main/docs/real-data.md)
+- **A signature outlives its evidence.** Cold Tab stops counting it, and **Jira refuses the release** once our workflow check is added. Shown on live Jira with sample data. [See the refusal](https://github.com/LSUDOKO/cold-tab/blob/main/docs/proof/49-stale-release-blocked-in-jira.jpg)
+- **A logger turns out to be faulty after the decision.** Cold Tab replays every batch that relied on it. On live Jira with sample data, **one past release became a hold and was reopened**, while three other decisions stood. [See the recheck](https://github.com/LSUDOKO/cold-tab/blob/main/docs/proof/55-logger-recheck-release-at-risk.jpg)
+
+No customer has used Cold Tab yet, so we do not claim doses or money saved. What we can show is that these failures are possible in real recordings, and that the working app catches them.
+
 ## Inspiration
 
 Medicine that got warm leaves someone with a decision: use it, or throw it away. In [one health region of Brazil](https://doi.org/10.1590/0034-7167-2019-0762), 341 reports covered 398,336 vaccine doses with a temperature change. 58.6% were given to patients and 41.4% were lost.
@@ -251,7 +271,7 @@ We took 526 public logger files from vaccine carriers in Nepal ([PATH and BP Koi
 
 ![Live overview: Needs a decision, with the most urgent ticket first and a reason for each](https://cold-tab.adoranto737.workers.dev/devpost/overview.jpg)
 
-The overview opens on **Needs a decision**: the most urgent ticket first, each with its reason in plain words. On the ticket, one screen answers the questions a signer asks, in order: what do the rules say, what is left, how sure are they, can I sign.
+The overview opens on **Needs a decision**: the most urgent ticket first, each with its reason in plain words. On the ticket, the panel answers the questions a signer asks, in order, before any tab is opened: what do the rules say, what is left, how sure are they, can I sign.
 
 - **A warning is never hidden in a tab.** New evidence, a failed logger or a fragile answer always stays above the sign-off.
 - **Quiet when all is well.** Checks that found nothing take one line.
@@ -302,7 +322,7 @@ The engine is plain JavaScript with no Forge imports, so the same files run in t
 
 ### What each part of Jira does
 
-- **Issue panel:** the decision, on one screen, with four tabs of evidence below it
+- **Issue panel:** the decision first, with four tabs of evidence below it
 - **Sidebar card:** the result and the time left, without opening the panel
 - **Attachment trigger:** a logger file is assessed when it is attached, with no button to press
 - **Workflow validator:** an admin adds it to the release step. It checks for a current signature by a person and for unread logger files
@@ -324,7 +344,7 @@ The engine is plain JavaScript with no Forge imports, so the same files run in t
 - Forge hosts the code, the storage and the screens. The app sends nothing to an outside server.
 - Tickets a person may not open stay hidden on every screen and in every Rovo answer. A hidden ticket and one that does not exist get the same reply.
 - Transport systems can send files in through a web trigger that needs a secret and has limits on size and rate. Our tests show that a wrong secret is refused. A live accepted call is still to be done.
-- Every signature needs a written reason. A release against the recommendation is recorded as an override.
+- Every signature needs a written reason. Releasing a batch that is over budget or has a rejected file is recorded as an override.
 
 ### Tested
 
@@ -368,7 +388,7 @@ We also learned that:
 
 Cold Tab has no customers. An install on a site outside our own, an accepted call to the transport feed and a session from an outside MCP client are still to be tested. The logger recheck assumes a constant error, so a logger that drifted needs its own assessment. Very large sites have not been load tested.
 
-*Decision support only. A qualified person makes the release decision. All Jira data shown is sample data; the 3D objects are illustrations.*
+*Decision support only. If a product profile allows it, a very short, clean excursion can be closed by rule; every other release needs a person's signature. All Jira data shown is sample data; the 3D objects are illustrations.*
 
 ## Built with
 
