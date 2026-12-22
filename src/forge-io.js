@@ -1,6 +1,7 @@
 // The only file that talks to Forge storage and the Jira and Confluence REST APIs. Everything else receives `io`.
 import { asApp, asUser, route, webTrigger } from '@forge/api';
 import { kvs, WhereConditions } from '@forge/kvs';
+import { askJira } from './core/permission.js';
 
 const PROPERTY_KEY = 'coldtab';
 const PAGE = 20; // values read side by side
@@ -128,30 +129,16 @@ export const io = {
         attachments: (issue.fields.attachment ?? []).map((a) => ({ id: a.id, filename: a.filename, size: a.size })),
       };
     },
-    /** Whether the person who made this call may see the ticket. Any failure counts as no. */
-    async visibleToUser(key) {
-      try {
-        return (await asUser().requestJira(route`/rest/api/3/issue/${key}?fields=summary`, { headers: { Accept: 'application/json' } })).ok;
-      } catch {
-        return false;
-      }
-    },
-    async canEdit(key) {
-      try {
-        const response = await asUser().requestJira(route`/rest/api/3/mypermissions?issueKey=${key}&permissions=EDIT_ISSUES`, { headers: { Accept: 'application/json' } });
-        return response.ok && (await response.json()).permissions?.EDIT_ISSUES?.havePermission === true;
-      } catch {
-        return false;
-      }
-    },
-    async isAdmin() {
-      try {
-        const response = await asUser().requestJira(route`/rest/api/3/mypermissions?permissions=ADMINISTER`, { headers: { Accept: 'application/json' } });
-        return response.ok && (await response.json()).permissions?.ADMINISTER?.havePermission === true;
-      } catch {
-        return false;
-      }
-    },
+    /** Whether the person who made this call may see the ticket. Two failures in a row count as no. */
+    visibleToUser: (key) => askJira(() => asUser().requestJira(route`/rest/api/3/issue/${key}?fields=summary`, { headers: { Accept: 'application/json' } })),
+    canEdit: (key) => askJira(
+      () => asUser().requestJira(route`/rest/api/3/mypermissions?issueKey=${key}&permissions=EDIT_ISSUES`, { headers: { Accept: 'application/json' } }),
+      async (response) => (await response.json()).permissions?.EDIT_ISSUES?.havePermission === true,
+    ),
+    isAdmin: () => askJira(
+      () => asUser().requestJira(route`/rest/api/3/mypermissions?permissions=ADMINISTER`, { headers: { Accept: 'application/json' } }),
+      async (response) => (await response.json()).permissions?.ADMINISTER?.havePermission === true,
+    ),
     async download(attachmentId) {
       // redirect=false makes Jira return the bytes directly instead of a redirect to the media service.
       const response = await jira(route`/rest/api/3/attachment/content/${attachmentId}?redirect=false`, { headers: { Accept: '*/*' } });
