@@ -11,7 +11,7 @@
 
 <p align="center">
   <img alt="Atlassian Forge" src="https://img.shields.io/badge/Atlassian%20Forge-live%20on%20Jira%20%2B%20Confluence-0b3d2a?style=for-the-badge&labelColor=000000">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-188%20passing-17744f?style=for-the-badge&labelColor=000000">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-189%20passing-17744f?style=for-the-badge&labelColor=000000">
   <img alt="Rovo agent and MCP" src="https://img.shields.io/badge/Rovo%20%2B%20MCP-8%20tools-3dbb82?style=for-the-badge&labelColor=000000">
   <img alt="Codegeist 2026" src="https://img.shields.io/badge/Codegeist-2026-b8e6cc?style=for-the-badge&labelColor=000000">
   <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-0b3d2a?style=for-the-badge&labelColor=000000">
@@ -35,9 +35,9 @@ Built for [Atlassian Codegeist 2026](https://codegeist2026.devpost.com/), Apps f
 
 ## In one minute
 
-**The problem.** Some vaccines may spend only a limited total time out of the refrigerator, added up over every trip. Teams usually judge one temperature incident per ticket, so nobody sees the total. Later, a late logger file or a failed calibration can undo a release that was already signed, and the signature still looks valid.
+**The problem.** Some vaccines may spend only a limited total time out of the refrigerator, added up over every trip. When each temperature incident has its own ticket, no ticket shows the total. Later, a late logger file or a failed calibration can undo a release that was already signed, and the signature still looks valid.
 
-**What Cold Tab does.** It keeps one running tab of warm time per batch across all Jira tickets, recommends release, hold or reject by nine fixed rules, says how much logger error that answer can take, and lets a person sign. When the evidence changes, the signature expires.
+**What Cold Tab does.** It keeps one running tab of warm time per batch across all Jira tickets, recommends release, hold or reject by nine fixed rules, says how much logger error that answer can take, and lets a person sign. When the evidence changes, the signature expires and the signed ticket says so.
 
 | Claim | Measured result | Check it |
 | --- | --- | --- |
@@ -46,7 +46,7 @@ Built for [Atlassian Codegeist 2026](https://codegeist2026.devpost.com/), Apps f
 | Logger error changes decisions too | Of 239 real eight-hour trips that our sample limits would release, 14 change with an error inside ±0.5 °C | [Study](docs/real-data.md) |
 | A signed release expires when evidence arrives | Done on the live Jira site: signed, overtaken by a late file, then rejected on both files | [Step by step](#what-happened-on-the-live-site) |
 | A failed logger is traced to past decisions | Done on the live site: one release at risk, three that stand | [Step by step](#what-happened-on-the-live-site) |
-| The code is tested | 188 of 188 automated tests pass; CI refuses proof files that no longer match the code | [Tests](test/), [CI](.github/workflows/ci.yml) |
+| The code is tested | 189 of 189 automated tests pass; CI also refuses sample outputs that no longer match the code | [Tests](test/), [CI](.github/workflows/ci.yml) |
 | You can try it now | The same engine files run in your browser, on sample cases or on your own logger file | [Try page](https://cold-tab.adoranto737.workers.dev/try) |
 
 ## The proof, in words
@@ -69,7 +69,7 @@ All three are in the app as [sourced profiles](src/core/profiles.js), next to tw
 
 One session on 22 December 2026, on a real Jira Cloud site with the Forge development build. The tickets and limits are sample data. The pictures are [51 to 56](docs/proof/README.md#late-file-and-logger-recheck-22-december-2026).
 
-1. **A release is signed.** Ticket COLD-2 has two warm incidents, and each passes alone. The batch has 58 minutes left of 12 hours. A person signs a release. The signature covers one logger file.
+1. **A release is signed.** Ticket COLD-2 has two warm incidents, and each passes alone. The sample batch starts with 8 hours recorded as already used, so 58 minutes of 12 hours are left. A person signs a release. The signature covers one logger file.
 2. **A late file arrives.** One press sends a second logger file on another ticket, COLD-14. The batch is now 1 hour 2 minutes over its budget.
 3. **The signature expires.** COLD-2 moves to the top of the list as "Review required". The panel names the new file, shows the old and new balance, and keeps the earlier signature as history.
 4. **The person decides again.** They reject the batch, this time signing against both files. The count of batches kept from scrap drops from 2 to 1.
@@ -97,13 +97,13 @@ We ran the app's own parser and rules on public logger files from vaccine carrie
 
 **Read this with care.** The temperatures and their order are real. That one batch went on every trip is our assumption, because the files do not say what was inside, and the carriers did not hold these products. The label rows were added after we saw the last row; their method was committed before they were run, and all nine results are here. [Method, limits and how to repeat it](docs/real-data.md).
 
-### What the 188 tests cover
+### What the 189 tests cover
 
 | Area | Tests | Examples of what must hold |
 | --- | --- | --- |
 | Engine, parser, unit confirmation, real file formats | 45 | A °F file is refused; overlapping loggers spend each minute once; a file with no unit is never closed by rule |
 | Stress test and dispatch plan | 20 | The smallest error that changes the answer is found; an overdrawn batch is never offered for shipping |
-| Failed logger, late files, stale signatures | 35 | A late file on another ticket ends a release; a duplicate upload does not; sub-lots inherit warm time |
+| Failed logger, late files, stale signatures | 36 | A late file on another ticket ends a release and the signed ticket is told once; a duplicate upload does not; sub-lots inherit warm time |
 | Jira app, samples, insights, timeline, tools | 50 | Two sample incidents pass alone and the tab holds; tools return stored numbers only |
 | Teamwork Graph, reports, portal, feed, custody | 26 | A report can be recalculated from stored readings; a wrong feed secret is refused |
 | Sourced labels and the try page | 9 | Four 20-hour trips each pass a 72-hour label alone; the fourth is rejected on the tab |
@@ -143,7 +143,7 @@ Cold Tab adds the time across files and tickets, then recommends release, hold o
 
 **2. A verdict that knows how sure it is.** Every logger has an error. WHO asks for [±0.5 °C or better](https://extranet.who.int/prequal/sites/default/files/document_files/PQS_E006_TR05.1.pdf). Cold Tab re-runs its nine rules with every reading moved in steps as small as 0.01 °C and reports the smallest error that would change the recommendation. In the sample near miss, the box sat at 7.8 °C for five hours. No reading left 2–8 °C, so an alarm stays silent. If the logger read 0.21 °C low, the answer is Hold. Cold Tab marks it **Sensitive** and refuses to close it by rule. [Output](docs/proof/output/13-stress-test-near-miss.json)
 
-**3. A release that expires when the facts change.** A signature covers a named set of files. A late logger file on another ticket makes the release stale, and Jira refuses the transition until a person signs again. [Output](docs/proof/output/12-late-evidence-release-review.json)
+**3. A release that expires when the facts change.** A signature covers a named set of files. A late logger file on another ticket makes the release stale and leaves a comment on the signed ticket. With the workflow validator added by a Jira admin, Jira refuses the transition until a person signs again. A ticket that already moved is not moved back. [Output](docs/proof/output/12-late-evidence-release-review.json)
 
 **4. Warm time spent on purpose.** The dispatch plan compares every batch with every route and gives the hardest route the batch with the *least* time left that still arrives safely. Batches with plenty left stay free for harder trips. [Output](docs/proof/output/14-dispatch-plan.json)
 
@@ -179,7 +179,7 @@ Codegeist weighs five criteria equally. Each row links to evidence a judge can o
 
 | Criterion | What Cold Tab does | Evidence |
 | --- | --- | --- |
-| **Technological implementation** | A deterministic engine with nine ordered rules, replayed three ways: across files, across logger error and across a failed calibration. A batch has one evidence record with a lock and a revision; signatures, the Jira workflow validator, reports and agents all check that same revision. Eight read-only Rovo/MCP tools. 188 automated cases, and CI refuses proof files that no longer match the code | [Recheck](src/core/replay.js), [release review](src/core/release-review.js), [tests](test/), [manifest](manifest.yml) |
+| **Technological implementation** | A deterministic engine with nine ordered rules, replayed three ways: across files, across logger error and across a failed calibration. A batch has one evidence record with a lock and a revision; signatures, the Jira workflow validator, reports and agents all check that same revision. Eight read-only Rovo/MCP tools. 189 automated cases, and CI refuses sample outputs that no longer match the code | [Recheck](src/core/replay.js), [release review](src/core/release-review.js), [tests](test/), [manifest](manifest.yml) |
 | **Design** | The overview opens on the decisions that wait for a person, most urgent first. A ticket shows the recommendation, the rule, what is left on the batch and one place to sign. Native UI Kit, so it looks and behaves like Jira | [Walkthrough](JUDGES.md), [live ticket](docs/proof/27-ticket-verdict-and-data-quality.jpg), [live overview](docs/proof/46-hub-needs-a-decision.jpg) |
 | **Potential impact** | The person who signs sees exposure that single tickets hide, and finds the earlier releases that new evidence puts in doubt. Three US vaccine labels limit the total time out of the refrigerator. Tested on real vaccine carrier recordings, with the limits stated | [Labels](#real-labels-count-the-total), [real data](docs/real-data.md), [why it matters](#why-it-matters) |
 | **Innovation** | The verdict says how much logger error it can take. A signature covers a named set of evidence and expires when that changes. A failed calibration is traced back through past decisions | [Stress test](docs/proof/output/13-stress-test-near-miss.json), [late file](docs/proof/output/12-late-evidence-release-review.json), [recheck](docs/proof/output/16-logger-recheck.json) |
@@ -195,11 +195,15 @@ Codegeist weighs five criteria equally. Each row links to evidence a judge can o
 | Logger fails calibration later | Someone searches old files by hand | Every affected batch replayed and listed |
 | Who decides | Often a threshold alarm | A named person, with a reason, on the record |
 
+### What already exists
+
+Tracking a stability budget is not our invention. [Controlant](https://www.controlant.com/zerotouch), [ExcurSure](https://www.getexcursure.co.uk/), [ELPRO](https://www.elpro.com/en/learn/stability-budget-explained) and [Sensitech](https://www.sensitech.com/en/products/software/lynx-factor/) work on it, on platforms of their own. Cold Tab brings the decision to the Jira ticket where the deviation is already handled. From their public pages we did not find a signature that expires with its evidence, a stated logger error that would change the answer, or a failed logger traced back through signed decisions. They may have them; we have not used the products.
+
 **Bonus prizes:** Best Agents (Excursion Analyst drafting from eight tools, [live](docs/proof/34-rovo-impact-assessment.jpg)), Best app with Atlassian MCP (`rovo:mcp` with the same eight tools), Best Teamwork Graph integration (approver, route team and goal come from the graph and change what the app does, [live log](docs/proof/33-admin-health-check.jpg)).
 
 ## Current status and what the proof means
 
-**Deployed on 22 December 2026 to development and production.** The development build of commit `44878ce` was used by hand that day: a signed release, the one-press late file, the fresh review it forced, the rejection that followed, and a logger recheck that found a release at risk ([pictures 51–56](docs/proof/README.md#late-file-and-logger-recheck-22-december-2026)). Production was at 2.3.0 at that point, without those screens. Merged later that day and not yet seen on a live site: the °C question for files with no header, the three US label profiles, and two small screen fixes.
+**Deployed on 22 December 2026 to development and production.** The development build of commit `44878ce` was used by hand that day: a signed release, the one-press late file, the fresh review it forced, the rejection that followed, and a logger recheck that found a release at risk ([pictures 51–56](docs/proof/README.md#late-file-and-logger-recheck-22-december-2026)). Production was at 2.3.0 at that point, without those screens. Merged later that day and not yet seen on a live site: the °C question for files with no header, the three US label profiles, the comment on the signed ticket when a late file arrives, and two small screen fixes.
 
 | Evidence | What it proves | What it does not prove |
 | --- | --- | --- |
@@ -508,7 +512,7 @@ The public landing page in `site/` is a separate static Cloudflare Workers proje
 
 - Not a regulatory certification, medical recommendation or automatic release system. Sample limits must be replaced and validated by qualified people.
 - No Custom UI rewrite, dashboard gadget, real CargoFlow connector or Goals write. Goal updates are drafts for a person to post.
-- Files for one batch are assessed one at a time under a stored lock, and a file's readings, result and evidence record are saved together. Ticket claims and rate limits are still **best effort**.
+- Files for one batch are assessed one at a time under a stored lock, and a file's readings, result and evidence record are saved together. Ticket claims and rate limits are still **best effort**. The release check looks for unread logger files on the ticket being moved, not on other tickets of the batch; those count once they are assessed.
 - The logger recheck assumes a constant error over the whole period. A logger that drifted needs its own assessment.
 - Hub and migration list stored records. No load/performance qualification has been completed for large sites.
 - No in-app bulk data deletion/retention scheduler. Follow-up does not retroactively rewrite an already published report.
@@ -516,7 +520,7 @@ The public landing page in `site/` is a separate static Cloudflare Workers proje
 
 ## About the visuals
 
-- **Screenshots and recordings** in `docs/proof/` and `docs/media/` are taken from the live Jira development site. Nothing there is a mockup.
+- **Screenshots and recordings** in `docs/proof/` and `docs/media/` are taken from the live Jira development site, except `cold-chain-journey.gif`, which is a generated illustration. No product screen is a mockup.
 - **3D illustrations** in `docs/brand/3d/` (shipper, logger, vial, truck, plane, ship, warehouse, clinic, pharmacist, gauge, ledger, verdict console, audit folder) were generated with OpenAI Codex image generation from the written prompts in [docs/brand/prompts.md](docs/brand/prompts.md), one style anchor and the same lighting and black studio backdrop for all, then curated. They explain the idea and can be cut out for the demo video; they are not product screens.
 - The **logo** ([docs/brand/logo.png](docs/brand/logo.png), 1024 px; [icon.png](docs/brand/icon.png), 256 px) is a glass budget ring with a gap where the allowance is used, around a torn receipt (the tab) with a snowflake. The **banner** is rendered from [docs/brand/banner.html](docs/brand/banner.html) with headless Chrome in the site's fonts (Outfit, GFS Didot, JetBrains Mono).
 - The **journey animation** is an HTML page ([site/journey.html](site/journey.html)) rendered frame by frame to GIF with headless Chrome and FFmpeg.

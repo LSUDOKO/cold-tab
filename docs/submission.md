@@ -44,10 +44,10 @@ Cold Tab is for the quality lead who has to sign. It is a release desk inside Ji
 
 1. **It keeps the tab.** Attach a logger file to a ticket. Its warm time is counted once against the batch, across every ticket. Nine fixed rules recommend release, hold or reject, and name the rule that decided. This is how real labels work: in the US, Gardasil 9 allows 72 hours out of the refrigerator in total, Prevnar 20 allows 96, and Comirnaty syringes 12. All three are built in, with their sources.
 2. **It says how sure it is.** The rules run again with the readings shifted in 0.01 °C steps, up to the ±0.5 °C that WHO allows a logger to be off. In our near miss no alarm would sound, yet 0.21 °C turns Release into Hold.
-3. **It takes back a signature that no longer fits.** A late file on another ticket puts batch B 62 minutes over. The earlier release now reads "Review required", and with our workflow validator Jira refuses the move to Released until someone signs again. We ran exactly this on our live Jira site: signed, overtaken, rejected on both files.
+3. **It takes back a signature that no longer fits.** A late file on another ticket puts batch B 62 minutes over. The earlier release now reads "Review required", and with our workflow validator Jira refuses the move to Released until someone signs again. The signed ticket gets a comment, so the signer need not go looking. On our live Jira site we signed the release, let the late file overtake it, and rejected on both files.
 4. **It traces a failed logger.** Type the serial and the error found at calibration. Every batch that relied on it is replayed. Cold Tab lists the releases at risk and the rejections that may have been wrong, and one press reopens them. Stored readings are never rewritten.
-5. **It plans the next shipment.** The batch with the least time left goes on the gentlest route it can survive.
-6. **Rovo explains, a person decides.** The Excursion Analyst and any MCP client share eight read-only tools that quote stored numbers. No language model gives a verdict or signs.
+5. **It plans the next shipment.** The hardest route gets the batch with the least time left that still arrives safely, so batches with plenty left stay free.
+6. **Rovo explains, a person decides.** The Excursion Analyst and the app's MCP server share eight read-only tools that quote stored numbers. No language model gives a verdict or signs.
 
 ## We ran it on real recordings
 
@@ -66,7 +66,7 @@ The overview opens on **Needs a decision**: the most urgent ticket first, each w
 
 Everything runs on Forge: UI Kit, storage, triggers, a workflow validator, a Rovo agent and an MCP server. There is no outside backend and no outbound access.
 
-The engine is plain JavaScript with no Forge imports, so the same files run in the app, in 188 tests, on real logger recordings and [in your browser](https://cold-tab.adoranto737.workers.dev/try). Each batch has one evidence record with a lock and a revision number. The signature, the validator, the Confluence report and the agent all check that revision. That is why a late file and a failed calibration need only one rule for "this signature is out of date".
+The engine is plain JavaScript with no Forge imports, so the same files run in the app, in 189 tests, on real logger recordings and [in your browser](https://cold-tab.adoranto737.workers.dev/try). Each batch has one evidence record with a lock and a revision number. The signature, the validator, the Confluence report and the agent all check that revision. That is why a late file and a failed calibration need only one rule for "this signature is out of date".
 
 The Teamwork Graph changes what the app does: the owner of the product's procedure page becomes the approver, and the route's team gets the corrective ticket.
 

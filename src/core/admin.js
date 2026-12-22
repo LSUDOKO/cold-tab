@@ -384,7 +384,7 @@ async function sampleReplay(io) {
 
 /**
  * Sends the late logger file of the sample batch on a ticket of its own. The new evidence is what makes the signed
- * release stale; the handover ticket is never written to. Pressing it again never makes a second ticket.
+ * release stale: the stored record of the handover ticket is not changed, and Jira gets the usual comment. Pressing it again never makes a second ticket.
  */
 export async function sendLateSample(io) {
   if (!(await io.kv.tryLock(LATE_LOCK))) throw new UserError('The late logger file is already being sent. Try again shortly.');

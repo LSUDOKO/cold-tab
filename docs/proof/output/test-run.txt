@@ -3,403 +3,403 @@ TAP version 13
 # Subtest: the serial is read from the lines above the table, and only from there
 ok 1 - the serial is read from the lines above the table, and only from there
   ---
-  duration_ms: 6.082908
+  duration_ms: 8.322936
   type: 'test'
   ...
 # Subtest: a sensitive release says what certificate would settle it
 ok 2 - a sensitive release says what certificate would settle it
   ---
-  duration_ms: 22.276713
+  duration_ms: 31.940086
   type: 'test'
   ...
 # Subtest: a logger that read low: the signed near miss is at risk, the small slip stands
 ok 3 - a logger that read low: the signed near miss is at risk, the small slip stands
   ---
-  duration_ms: 181.017279
+  duration_ms: 209.709411
   type: 'test'
   ...
 # Subtest: a logger that read high: a rejected batch may have been good
 ok 4 - a logger that read high: a rejected batch may have been good
   ---
-  duration_ms: 131.129511
+  duration_ms: 110.496734
   type: 'test'
   ...
 # Subtest: opening the review makes the signature stale, stops the Jira release and keeps every stored number
 ok 5 - opening the review makes the signature stale, stops the Jira release and keeps every stored number
   ---
-  duration_ms: 158.117093
+  duration_ms: 110.338839
   type: 'test'
   ...
 # Subtest: a finding stays on the batch when a new file arrives, and stops closing by rule
 ok 6 - a finding stays on the batch when a new file arrives, and stops closing by rule
   ---
-  duration_ms: 104.747322
+  duration_ms: 85.93663
   type: 'test'
   ...
 # Subtest: a release on one ticket is at risk when the faulty logger was used on another ticket of the batch
 ok 7 - a release on one ticket is at risk when the faulty logger was used on another ticket of the batch
   ---
-  duration_ms: 95.825729
+  duration_ms: 61.729827
   type: 'test'
   ...
 # Subtest: access: hidden tickets are counted and not named, and only an editor can open a review
 ok 8 - access: hidden tickets are counted and not named, and only an editor can open a review
   ---
-  duration_ms: 63.296651
+  duration_ms: 50.602533
   type: 'test'
   ...
 # Subtest: period, split batches, input checks and the serial typed on a ticket
 ok 9 - period, split batches, input checks and the serial typed on a ticket
   ---
-  duration_ms: 94.826934
+  duration_ms: 72.481869
   type: 'test'
   ...
 # Subtest: samples loaded by an earlier version get their serials on the next load
 ok 10 - samples loaded by an earlier version get their serials on the next load
   ---
-  duration_ms: 51.79041
+  duration_ms: 39.964223
   type: 'test'
   ...
 # Subtest: the agent tool answers from the same check and explains bad input
 ok 11 - the agent tool answers from the same check and explains bad input
   ---
-  duration_ms: 43.748707
+  duration_ms: 48.387938
   type: 'test'
   ...
 # Subtest: a released sub-lot is found when the failed logger was only used before the split
 ok 12 - a released sub-lot is found when the failed logger was only used before the split
   ---
-  duration_ms: 48.598608
+  duration_ms: 47.996405
   type: 'test'
   ...
 # Subtest: a second finding is recorded on a batch that already waits for a review
 ok 13 - a second finding is recorded on a batch that already waits for a review
   ---
-  duration_ms: 41.976093
+  duration_ms: 39.77059
   type: 'test'
   ...
 # Subtest: a file added after the finding is shown corrected too
 ok 14 - a file added after the finding is shown corrected too
   ---
-  duration_ms: 35.776395
+  duration_ms: 38.555125
   type: 'test'
   ...
 # Subtest: two people opening the same review record it once, and a Jira failure is finished by a retry
 ok 15 - two people opening the same review record it once, and a Jira failure is finished by a retry
   ---
-  duration_ms: 33.997969
+  duration_ms: 35.715921
   type: 'test'
   ...
 # Subtest: nothing from a ticket the person cannot open or edit is shown, named or written to
 ok 16 - nothing from a ticket the person cannot open or edit is shown, named or written to
   ---
-  duration_ms: 36.175287
+  duration_ms: 35.803185
   type: 'test'
   ...
 # Subtest: a rejection is judged on the file it was signed for
 ok 17 - a rejection is judged on the file it was signed for
   ---
-  duration_ms: 35.495574
+  duration_ms: 39.50399
   type: 'test'
   ...
 # Subtest: missing readings are never reported as a decision that stands
 ok 18 - missing readings are never reported as a decision that stands
   ---
-  duration_ms: 29.365196
+  duration_ms: 30.949361
   type: 'test'
   ...
 # Subtest: the agent sees the finding, and a serial set after it makes the signature stale
 ok 19 - the agent sees the finding, and a serial set after it makes the signature stale
   ---
-  duration_ms: 34.50299
+  duration_ms: 35.308048
   type: 'test'
   ...
 # Subtest: sub-lots of an unreadable parent stay unknown, also below an empty sub-lot
 ok 20 - sub-lots of an unreadable parent stay unknown, also below an empty sub-lot
   ---
-  duration_ms: 30.898078
+  duration_ms: 34.607868
   type: 'test'
   ...
 # Subtest: a serial changed on the parent reaches the sub-lot, and saving the same serial changes nothing
 ok 21 - a serial changed on the parent reaches the sub-lot, and saving the same serial changes nothing
   ---
-  duration_ms: 34.737272
+  duration_ms: 35.049895
   type: 'test'
   ...
 # Subtest: readings from before the last good calibration are not corrected
 ok 22 - readings from before the last good calibration are not corrected
   ---
-  duration_ms: 34.486849
+  duration_ms: 29.317747
   type: 'test'
   ...
 # Subtest: a clear layout with no header asks for the unit and shows what was read
 ok 23 - a clear layout with no header asks for the unit and shows what was read
   ---
-  duration_ms: 12.494927
+  duration_ms: 8.135575
   type: 'test'
   ...
 # Subtest: one date-time column, a decimal comma and a quoted slash date are read too
 ok 24 - one date-time column, a decimal comma and a quoted slash date are read too
   ---
-  duration_ms: 3.585025
+  duration_ms: 2.9658
   type: 'test'
   ...
 # Subtest: the time zone the file states above its rows is used
 ok 25 - the time zone the file states above its rows is used
   ---
-  duration_ms: 1.668869
+  duration_ms: 1.495269
   type: 'test'
   ...
 # Subtest: an unclear layout is refused, confirmed or not
 ok 26 - an unclear layout is refused, confirmed or not
   ---
-  duration_ms: 10.074159
+  duration_ms: 11.280301
   type: 'test'
   ...
 # Subtest: confirming changes nothing for a file that states its unit
 ok 27 - confirming changes nothing for a file that states its unit
   ---
-  duration_ms: 7.118642
+  duration_ms: 3.600929
   type: 'test'
   ...
 # Subtest: a file that could not be read anyway says why, and does not ask for the unit
 ok 28 - a file that could not be read anyway says why, and does not ask for the unit
   ---
-  duration_ms: 2.714142
+  duration_ms: 1.815398
   type: 'test'
   ...
 # Subtest: the ticket keeps what the panel needs, and nothing is assessed before a person confirms
 ok 29 - the ticket keeps what the panel needs, and nothing is assessed before a person confirms
   ---
-  duration_ms: 18.074735
+  duration_ms: 11.317741
   type: 'test'
   ...
 # Subtest: a confirmed file is assessed, recorded with who and why, and left to a person
 ok 30 - a confirmed file is assessed, recorded with who and why, and left to a person
   ---
-  duration_ms: 67.377114
+  duration_ms: 59.704346
   type: 'test'
   ...
 # Subtest: a later file on the same ticket does not close it by rule
 ok 31 - a later file on the same ticket does not close it by rule
   ---
-  duration_ms: 76.225897
+  duration_ms: 56.987883
   type: 'test'
   ...
 # Subtest: a claim pack says that a person confirmed the unit
 ok 32 - a claim pack says that a person confirmed the unit
   ---
-  duration_ms: 47.004831
+  duration_ms: 25.323533
   type: 'test'
   ...
 # Subtest: refused: no reason, no permission, not signed in, another file, a removed attachment
 ok 33 - refused: no reason, no permission, not signed in, another file, a removed attachment
   ---
-  duration_ms: 11.138707
+  duration_ms: 7.068108
   type: 'test'
   ...
 # Subtest: a file from another ticket cannot be confirmed here
 ok 34 - a file from another ticket cannot be confirmed here
   ---
-  duration_ms: 8.915472
+  duration_ms: 4.570634
   type: 'test'
   ...
 # Subtest: confirming twice, one after the other or at once, counts the file once
 ok 35 - confirming twice, one after the other or at once, counts the file once
   ---
-  duration_ms: 35.404933
+  duration_ms: 33.115124
   type: 'test'
   ...
 # Subtest: the same file on a second ticket of the batch is not counted again
 ok 36 - the same file on a second ticket of the batch is not counted again
   ---
-  duration_ms: 36.75455
+  duration_ms: 31.93712
   type: 'test'
   ...
 # Subtest: a file over the reading limit is refused at once, not after a confirmation
 ok 37 - a file over the reading limit is refused at once, not after a confirmation
   ---
-  duration_ms: 155.824897
+  duration_ms: 126.442186
   type: 'test'
   ...
 # Subtest: a file waiting for its unit stays visible behind newer errors, and old errors still show
 ok 38 - a file waiting for its unit stays visible behind newer errors, and old errors still show
   ---
-  duration_ms: 6.444861
+  duration_ms: 4.097008
   type: 'test'
   ...
 # Subtest: entries stored before this feature show no confirmation
 ok 39 - entries stored before this feature show no confirmation
   ---
-  duration_ms: 120.355312
+  duration_ms: 98.265003
   type: 'test'
   ...
 # Subtest: sample data: a fresh install shows release, hold, reject and a near miss that waits for a person
 ok 40 - sample data: a fresh install shows release, hold, reject and a near miss that waits for a person
   ---
-  duration_ms: 319.5445
+  duration_ms: 224.202423
   type: 'test'
   ...
 # Subtest: attachment flow: link, assess once, never count a file twice
 ok 41 - attachment flow: link, assess once, never count a file twice
   ---
-  duration_ms: 39.588097
+  duration_ms: 22.845736
   type: 'test'
   ...
 # Subtest: a bad file gives a clear error on the ticket and is not retried
 ok 42 - a bad file gives a clear error on the ticket and is not retried
   ---
-  duration_ms: 3.574705
+  duration_ms: 2.221778
   type: 'test'
   ...
 # Subtest: sign-off: a hold cannot be released without a named person and a reason
 ok 43 - sign-off: a hold cannot be released without a named person and a reason
   ---
-  duration_ms: 67.390315
+  duration_ms: 46.029584
   type: 'test'
   ...
 # Subtest: profiles and batches are validated
 ok 44 - profiles and batches are validated
   ---
-  duration_ms: 4.53693
+  duration_ms: 3.160435
   type: 'test'
   ...
 # Subtest: loading samples again after an upgrade adds new profiles and route history, but no tickets
 ok 45 - loading samples again after an upgrade adds new profiles and route history, but no tickets
   ---
-  duration_ms: 117.066346
+  duration_ms: 75.911318
   type: 'test'
   ...
 # Subtest: an install that loaded the first three samples gets only the new sample ticket after an upgrade
 ok 46 - an install that loaded the first three samples gets only the new sample ticket after an upgrade
   ---
-  duration_ms: 80.032399
+  duration_ms: 58.903789
   type: 'test'
   ...
 # Subtest: two overlapping runs of the trigger handle a file once: one comment, and a dead run can be retried
 ok 47 - two overlapping runs of the trigger handle a file once: one comment, and a dead run can be retried
   ---
-  duration_ms: 29.325563
+  duration_ms: 29.610727
   type: 'test'
   ...
 # Subtest: custody: legs entered by hand split the warm minutes; bad legs are refused
 ok 48 - custody: legs entered by hand split the warm minutes; bad legs are refused
   ---
-  duration_ms: 130.486795
+  duration_ms: 98.234435
   type: 'test'
   ...
 # Subtest: feed: a wrong secret is rejected; a warm trip opens a ticket with the custody split
 ok 49 - feed: a wrong secret is rejected; a warm trip opens a ticket with the custody split
   ---
-  duration_ms: 123.744688
+  duration_ms: 113.402151
   type: 'test'
   ...
 # Subtest: feed: an EPCIS document becomes cautious readings and legs
 ok 50 - feed: an EPCIS document becomes cautious readings and legs
   ---
-  duration_ms: 5.866028
+  duration_ms: 2.055046
   type: 'test'
   ...
 # Subtest: tab and verdict: 12 h budget, incidents of 5, 4, 2 and 2 hours
 ok 51 - tab and verdict: 12 h budget, incidents of 5, 4, 2 and 2 hours
   ---
-  duration_ms: 10.936316
+  duration_ms: 8.329469
   type: 'test'
   ...
 # Subtest: exactly one quarter left is a release; the rules are named
 ok 52 - exactly one quarter left is a release; the rules are named
   ---
-  duration_ms: 2.318495
+  duration_ms: 4.545226
   type: 'test'
   ...
 # Subtest: excursions and custody: the sample trip gives 0, 140 and 42 minutes
 ok 53 - excursions and custody: the sample trip gives 0, 140 and 42 minutes
   ---
-  duration_ms: 1.564762
+  duration_ms: 1.892893
   type: 'test'
   ...
 # Subtest: custody: no legs means nothing is attributed; uncovered time is shown, not guessed
 ok 54 - custody: no legs means nothing is attributed; uncovered time is shown, not guessed
   ---
-  duration_ms: 0.837991
+  duration_ms: 0.772365
   type: 'test'
   ...
 # Subtest: custody: overlapping legs never attribute a minute twice, and parts add up to the total
 ok 55 - custody: overlapping legs never attribute a minute twice, and parts add up to the total
   ---
-  duration_ms: 0.867997
+  duration_ms: 0.86536
   type: 'test'
   ...
 # Subtest: mean kinetic temperature
 ok 56 - mean kinetic temperature
   ---
-  duration_ms: 0.683079
+  duration_ms: 0.593591
   type: 'test'
   ...
 # Subtest: the same file applied twice changes the tab once
 ok 57 - the same file applied twice changes the tab once
   ---
-  duration_ms: 1.037007
+  duration_ms: 0.958825
   type: 'test'
   ...
 # Subtest: two files that overlap by one hour count that hour once
 ok 58 - two files that overlap by one hour count that hour once
   ---
-  duration_ms: 1.749902
+  duration_ms: 9.905668
   type: 'test'
   ...
 # Subtest: a 2-hour hole in 10-minute data is a hold, and the hole is never counted as warm
 ok 59 - a 2-hour hole in 10-minute data is a hold, and the hole is never counted as warm
   ---
-  duration_ms: 2.060318
+  duration_ms: 6.794887
   type: 'test'
   ...
 # Subtest: a freeze-sensitive product with one reading at -1 °C is rejected, even with a full budget
 ok 60 - a freeze-sensitive product with one reading at -1 °C is rejected, even with a full budget
   ---
-  duration_ms: 2.127724
+  duration_ms: 2.742703
   type: 'test'
   ...
 # Subtest: hard limits, single-excursion limit, MKT rule and auto-close
 ok 61 - hard limits, single-excursion limit, MKT rule and auto-close
   ---
-  duration_ms: 5.996776
+  duration_ms: 4.695237
   type: 'test'
   ...
 # Subtest: prior warm time and observed extremes are taken into account
 ok 62 - prior warm time and observed extremes are taken into account
   ---
-  duration_ms: 4.725617
+  duration_ms: 1.049204
   type: 'test'
   ...
 # Subtest: an excursion that starts before the first reading or ends after the last is flagged open-ended
 ok 63 - an excursion that starts before the first reading or ends after the last is flagged open-ended
   ---
-  duration_ms: 0.739496
+  duration_ms: 6.917416
   type: 'test'
   ...
 # Subtest: parser: plain CSV, hash, order and exact duplicates
 ok 64 - parser: plain CSV, hash, order and exact duplicates
   ---
-  duration_ms: 9.921511
+  duration_ms: 10.630936
   type: 'test'
   ...
 # Subtest: parser: preamble, BOM, semicolons with decimal commas, separate date and time columns, zones
 ok 65 - parser: preamble, BOM, semicolons with decimal commas, separate date and time columns, zones
   ---
-  duration_ms: 3.388052
+  duration_ms: 2.494087
   type: 'test'
   ...
 # Subtest: parser: bad files are rejected with a message the user can act on
 ok 66 - parser: bad files are rejected with a message the user can act on
   ---
-  duration_ms: 6.886133
+  duration_ms: 5.917134
   type: 'test'
   ...
 # Subtest: profile validation
 ok 67 - profile validation
   ---
-  duration_ms: 1.248556
+  duration_ms: 0.950529
   type: 'test'
   ...
 # Cold Tab: owner lookup for page 555 failed: Teamwork Graph request failed with status 503
@@ -408,738 +408,744 @@ ok 67 - profile validation
 # Subtest: approver: the owner of the procedure page is set, assigned and is the one who signs off
 ok 68 - approver: the owner of the procedure page is set, assigned and is the one who signs off
   ---
-  duration_ms: 82.947835
+  duration_ms: 59.046906
   type: 'test'
   ...
 # Subtest: approver: changing the owner of the procedure page changes the approver on the next ticket
 ok 69 - approver: changing the owner of the procedure page changes the approver on the next ticket
   ---
-  duration_ms: 65.239339
+  duration_ms: 33.609941
   type: 'test'
   ...
 # Subtest: approver: no owner falls back to the default approver and says so on the ticket
 ok 70 - approver: no owner falls back to the default approver and says so on the ticket
   ---
-  duration_ms: 39.513806
+  duration_ms: 25.14062
   type: 'test'
   ...
 # Subtest: approver: the default approver may also sign off when the page owner is the approver
 ok 71 - approver: the default approver may also sign off when the page owner is the approver
   ---
-  duration_ms: 28.414333
+  duration_ms: 20.105818
   type: 'test'
   ...
 # Subtest: approver: a failed lookup falls back for now and is tried again
 ok 72 - approver: a failed lookup falls back for now and is tried again
   ---
-  duration_ms: 36.500761
+  duration_ms: 13.794566
   type: 'test'
   ...
 # Subtest: approver: with no page and no default, anyone may sign off, and the ticket says so once
 ok 73 - approver: with no page and no default, anyone may sign off, and the ticket says so once
   ---
-  duration_ms: 30.99362
+  duration_ms: 28.381766
   type: 'test'
   ...
 # Subtest: approver: a ticket closed by rule or with no file needs no approver
 ok 74 - approver: a ticket closed by rule or with no file needs no approver
   ---
-  duration_ms: 22.251705
+  duration_ms: 15.744696
   type: 'test'
   ...
 # Subtest: procedure page: links are parsed, checked in Confluence, and kept when the limits change
 ok 75 - procedure page: links are parsed, checked in Confluence, and kept when the limits change
   ---
-  duration_ms: 8.39489
+  duration_ms: 2.70353
   type: 'test'
   ...
 # Subtest: goals: the panel shows goals linked to the ticket, and a failure never hides the verdict
 ok 76 - goals: the panel shows goals linked to the ticket, and a failure never hides the verdict
   ---
-  duration_ms: 22.775764
+  duration_ms: 12.160378
   type: 'test'
   ...
 # Subtest: rovo tool: the assessment names the approver and the procedure page
 ok 77 - rovo tool: the assessment names the approver and the procedure page
   ---
-  duration_ms: 24.476223
+  duration_ms: 14.107722
   type: 'test'
   ...
 # Subtest: approver: linking a procedure page or choosing a default approver later updates an open ticket
 ok 78 - approver: linking a procedure page or choosing a default approver later updates an open ticket
   ---
-  duration_ms: 20.178514
+  duration_ms: 11.859796
   type: 'test'
   ...
 # Subtest: customer answers say when the limits are sample data, and only then
 ok 79 - customer answers say when the limits are sample data, and only then
   ---
-  duration_ms: 94.838601
+  duration_ms: 58.503819
   type: 'test'
   ...
 # Subtest: the verdict comment on the ticket says when the limits are sample data
 ok 80 - the verdict comment on the ticket says when the limits are sample data
   ---
-  duration_ms: 66.048705
+  duration_ms: 32.265064
   type: 'test'
   ...
 # Subtest: the pre-ship check says when the batch limits are sample data
 ok 81 - the pre-ship check says when the batch limits are sample data
   ---
-  duration_ms: 141.26788
+  duration_ms: 96.428806
   type: 'test'
   ...
 # Cold Tab: goal lookup for CCD-101 failed: Teamwork Graph request failed with status 503
 # Subtest: judged alone: each incident against its own limits, and the tab can be stricter
 ok 82 - judged alone: each incident against its own limits, and the tab can be stricter
   ---
-  duration_ms: 7.874719
+  duration_ms: 4.832283
   type: 'test'
   ...
 # Subtest: data quality: sensor faults, stuck sensors, repeated rows and a clock in the future
 ok 83 - data quality: sensor faults, stuck sensors, repeated rows and a clock in the future
   ---
-  duration_ms: 11.168183
+  duration_ms: 2.400252
   type: 'test'
   ...
 # Subtest: the sample hold is stricter than judging its incident alone, and the panel carries both
 ok 84 - the sample hold is stricter than judging its incident alone, and the panel carries both
   ---
-  duration_ms: 210.060415
+  duration_ms: 157.5528
   type: 'test'
   ...
 # Subtest: explain-verdict walks the nine rules and reproduces every stored verdict
 ok 85 - explain-verdict walks the nine rules and reproduces every stored verdict
   ---
-  duration_ms: 138.824921
+  duration_ms: 112.576156
   type: 'test'
   ...
 # Subtest: pre-ship clearance is a draft with the check and the tab, and a line for a person to sign
 ok 86 - pre-ship clearance is a draft with the check and the tab, and a line for a person to sign
   ---
-  duration_ms: 93.717079
+  duration_ms: 63.119418
   type: 'test'
   ...
 # Subtest: outcome follow-up: needs a decision, fits the decision, and moves the saved-loss figure
 ok 87 - outcome follow-up: needs a decision, fits the decision, and moves the saved-loss figure
   ---
-  duration_ms: 65.368701
+  duration_ms: 41.960879
   type: 'test'
   ...
 # Subtest: viewer edit permission and Jira administrator permission are enforced before mutations
 ok 88 - viewer edit permission and Jira administrator permission are enforced before mutations
   ---
-  duration_ms: 13.216818
+  duration_ms: 11.436363
   type: 'test'
   ...
 # Subtest: labels follow the verdict, data quality, overrides and outcomes, and remove the rest
 ok 89 - labels follow the verdict, data quality, overrides and outcomes, and remove the rest
   ---
-  duration_ms: 0.958639
+  duration_ms: 0.784859
   type: 'test'
   ...
 # Subtest: batch split: sub-lots inherit the warm time used, and the parent takes no new file
 ok 90 - batch split: sub-lots inherit the warm time used, and the parent takes no new file
   ---
-  duration_ms: 73.11103
+  duration_ms: 52.795867
   type: 'test'
   ...
 # Subtest: impact counts what the tab caught, decisions and overrides, from stored records only
 ok 91 - impact counts what the tab caught, decisions and overrides, from stored records only
   ---
-  duration_ms: 69.489776
+  duration_ms: 68.354074
   type: 'test'
   ...
 # Subtest: every Teamwork Graph read is logged, failures included
 ok 92 - every Teamwork Graph read is logged, failures included
   ---
-  duration_ms: 2.924438
+  duration_ms: 3.33972
   type: 'test'
   ...
 # Subtest: the feed refuses a body over the size limit and calls over the rate limit
 ok 93 - the feed refuses a body over the size limit and calls over the rate limit
   ---
-  duration_ms: 5.10897
+  duration_ms: 6.635197
   type: 'test'
   ...
 # Subtest: migration brings old batches and tickets up to the schema once, and running it again does nothing
 ok 94 - migration brings old batches and tickets up to the schema once, and running it again does nothing
   ---
-  duration_ms: 1.430389
+  duration_ms: 1.962172
   type: 'test'
   ...
 # Subtest: health check: warns on a bare install, fails on real faults, never throws
 ok 95 - health check: warns on a bare install, fails on real faults, never throws
   ---
-  duration_ms: 2.840059
+  duration_ms: 3.202374
   type: 'test'
   ...
 # Subtest: the sidebar lozenge reads the stored state of each ticket
 ok 96 - the sidebar lozenge reads the stored state of each ticket
   ---
-  duration_ms: 51.746187
+  duration_ms: 49.749896
   type: 'test'
   ...
 # Subtest: pre-ship: 75th percentile by nearest rank
 ok 97 - pre-ship: 75th percentile by nearest rank
   ---
-  duration_ms: 2.707609
+  duration_ms: 2.143542
   type: 'test'
   ...
 # Subtest: pre-ship: 3 h left on a route that usually costs 4 h says do not ship this way
 ok 98 - pre-ship: 3 h left on a route that usually costs 4 h says do not ship this way
   ---
-  duration_ms: 3.366101
+  duration_ms: 2.071086
   type: 'test'
   ...
 # Subtest: pre-ship: safe, risky, the hold line itself, and too little history
 ok 99 - pre-ship: safe, risky, the hold line itself, and too little history
   ---
-  duration_ms: 1.068516
+  duration_ms: 0.714367
   type: 'test'
   ...
 # Subtest: fingerprint: spike, step, drift and sawtooth curves are each labelled
 ok 100 - fingerprint: spike, step, drift and sawtooth curves are each labelled
   ---
-  duration_ms: 15.963932
+  duration_ms: 14.71554
   type: 'test'
   ...
 # Subtest: fingerprint: the sample cases are a spike, a drift then a spike, and a step; cold excursions get no label
 ok 101 - fingerprint: the sample cases are a spike, a drift then a spike, and a step; cold excursions get no label
   ---
-  duration_ms: 23.862827
+  duration_ms: 15.164841
   type: 'test'
   ...
 # Cold Tab: could not assign CCD-105 to a member of Plant logistics: Jira PUT request failed with status 400
 # Subtest: route memory: the third incident on one route within 60 days opens one corrective-action ticket
 ok 102 - route memory: the third incident on one route within 60 days opens one corrective-action ticket
   ---
-  duration_ms: 179.436533
+  duration_ms: 148.286497
   type: 'test'
   ...
 # Subtest: route memory: the counts are settings, and the corrective ticket goes to the route team
 ok 103 - route memory: the counts are settings, and the corrective ticket goes to the route team
   ---
-  duration_ms: 67.531341
+  duration_ms: 38.108039
   type: 'test'
   ...
 # Subtest: pre-ship: the sample batches on the sample route are safe, and do not ship this way
 ok 104 - pre-ship: the sample batches on the sample route are safe, and do not ship this way
   ---
-  duration_ms: 191.306776
+  duration_ms: 136.967314
   type: 'test'
   ...
 # Subtest: pre-ship: a route with fewer than five trips has not enough history
 ok 105 - pre-ship: a route with fewer than five trips has not enough history
   ---
-  duration_ms: 17.705437
+  duration_ms: 16.117815
   type: 'test'
   ...
 # Subtest: fingerprint: each excursion carries its shape, and similar past incidents are listed
 ok 106 - fingerprint: each excursion carries its shape, and similar past incidents are listed
   ---
-  duration_ms: 48.479323
+  duration_ms: 57.44595
   type: 'test'
   ...
 # Subtest: saved loss: a release the blanket rule would have scrapped adds the batch value, once; a later reject removes it
 ok 107 - saved loss: a release the blanket rule would have scrapped adds the batch value, once; a later reject removes it
   ---
-  duration_ms: 69.86771
+  duration_ms: 52.442666
   type: 'test'
   ...
 # Subtest: claim pack: one click saves a page with the chart, the handover times and the verdict
 ok 108 - claim pack: one click saves a page with the chart, the handover times and the verdict
   ---
-  duration_ms: 84.207326
+  duration_ms: 61.79019
   type: 'test'
   ...
 # Subtest: shapes: a file assessed before shapes existed gets them when its ticket is opened
 ok 109 - shapes: a file assessed before shapes existed gets them when its ticket is opened
   ---
-  duration_ms: 10.952365
+  duration_ms: 11.058196
   type: 'test'
   ...
 # Subtest: route memory: a team member Jira refuses as assignee is skipped for the next one
 ok 110 - route memory: a team member Jira refuses as assignee is skipped for the next one
   ---
-  duration_ms: 18.445695
+  duration_ms: 18.794784
   type: 'test'
   ...
 # Subtest: saved loss: a saved batch is tied to the goal its ticket supports, with an update drafted for a person to post
 ok 111 - saved loss: a saved batch is tied to the goal its ticket supports, with an update drafted for a person to post
   ---
-  duration_ms: 61.486695
+  duration_ms: 25.727508
   type: 'test'
   ...
 # Subtest: a batch id is found only when it stands alone
 ok 112 - a batch id is found only when it stands alone
   ---
-  duration_ms: 9.510496
+  duration_ms: 5.196224
   type: 'test'
   ...
 # Subtest: a request that names one batch is linked, assessed and told to wait for quality
 ok 113 - a request that names one batch is linked, assessed and told to wait for quality
   ---
-  duration_ms: 80.873009
+  duration_ms: 73.555649
   type: 'test'
   ...
 # Subtest: "you can use it" is said only when the rules close the release themselves
 ok 114 - "you can use it" is said only when the rules close the release themselves
   ---
-  duration_ms: 84.689697
+  duration_ms: 42.040859
   type: 'test'
   ...
 # Subtest: no batch, or more than one, is never guessed
 ok 115 - no batch, or more than one, is never guessed
   ---
-  duration_ms: 22.816
+  duration_ms: 17.090145
   type: 'test'
   ...
 # Subtest: a file that cannot be read is said so to the customer
 ok 116 - a file that cannot be read is said so to the customer
   ---
-  duration_ms: 3.564917
+  duration_ms: 2.519135
   type: 'test'
   ...
 # Subtest: tickets outside the customer-request project get no customer answer
 ok 117 - tickets outside the customer-request project get no customer answer
   ---
-  duration_ms: 23.903382
+  duration_ms: 15.748804
   type: 'test'
   ...
 # Subtest: reads a common logger export: Latin-1 degree sign, quoted month/day dates, AM and PM
 ok 118 - reads a common logger export: Latin-1 degree sign, quoted month/day dates, AM and PM
   ---
-  duration_ms: 10.600963
+  duration_ms: 7.535833
   type: 'test'
   ...
 # Subtest: reads day/month dates when a day above 12 proves the order
 ok 119 - reads day/month dates when a day above 12 proves the order
   ---
-  duration_ms: 1.58466
+  duration_ms: 1.055786
   type: 'test'
   ...
 # Subtest: refuses dates whose order the file does not prove
 ok 120 - refuses dates whose order the file does not prove
   ---
-  duration_ms: 2.506359
+  duration_ms: 1.96668
   type: 'test'
   ...
 # Subtest: refuses rows in another form than the first, and times that do not exist
 ok 121 - refuses rows in another form than the first, and times that do not exist
   ---
-  duration_ms: 2.271907
+  duration_ms: 1.051258
   type: 'test'
   ...
 # Subtest: a Fahrenheit file is refused in Latin-1 too, not read as Celsius
 ok 122 - a Fahrenheit file is refused in Latin-1 too, not read as Celsius
   ---
-  duration_ms: 0.647682
+  duration_ms: 0.602858
   type: 'test'
   ...
 # Subtest: a file that states no unit, and a reading beyond the sensor, are not read as they are
 ok 123 - a file that states no unit, and a reading beyond the sensor, are not read as they are
   ---
-  duration_ms: 4.072094
+  duration_ms: 2.749807
   type: 'test'
   ...
 # Subtest: later evidence on a sibling Jira ticket invalidates a release while preserving the signed report
 ok 124 - later evidence on a sibling Jira ticket invalidates a release while preserving the signed report
   ---
-  duration_ms: 159.196049
+  duration_ms: 113.691113
   type: 'test'
   ...
 # Subtest: automatic and legacy decisions cannot authorize Jira release
 ok 125 - automatic and legacy decisions cannot authorize Jira release
   ---
-  duration_ms: 41.711834
+  duration_ms: 25.673608
   type: 'test'
   ...
 # Subtest: KVS list lag does not hide a committed new file or preserve the old release
 ok 126 - KVS list lag does not hide a committed new file or preserve the old release
   ---
-  duration_ms: 49.599346
+  duration_ms: 35.035669
   type: 'test'
   ...
 # Subtest: each late file is compared with all other evidence, including overlapping late files
 ok 127 - each late file is compared with all other evidence, including overlapping late files
   ---
-  duration_ms: 1.304641
+  duration_ms: 0.986496
+  type: 'test'
+  ...
+# Subtest: a late file on another ticket tells the signed ticket once, without naming the other ticket
+ok 128 - a late file on another ticket tells the signed ticket once, without naming the other ticket
+  ---
+  duration_ms: 67.877152
   type: 'test'
   ...
 # Subtest: the late sample file is the published one, byte for byte
-ok 128 - the late sample file is the published one, byte for byte
+ok 129 - the late sample file is the published one, byte for byte
   ---
-  duration_ms: 25.288516
+  duration_ms: 13.699539
   type: 'test'
   ...
-# Subtest: replay: the late file makes the signed release stale without writing to the handover ticket
-ok 129 - replay: the late file makes the signed release stale without writing to the handover ticket
+# Subtest: replay: the late file makes the signed release stale by itself, and the handover ticket is told once
+ok 130 - replay: the late file makes the signed release stale by itself, and the handover ticket is told once
   ---
-  duration_ms: 331.24623
+  duration_ms: 291.794001
   type: 'test'
   ...
 # Subtest: replay: refused without samples, a sample batch, edit permission or a current release
-ok 130 - replay: refused without samples, a sample batch, edit permission or a current release
+ok 131 - replay: refused without samples, a sample batch, edit permission or a current release
   ---
-  duration_ms: 131.004215
+  duration_ms: 104.015905
   type: 'test'
   ...
 # Subtest: replay: pressing twice, at once or later, makes one ticket
-ok 131 - replay: pressing twice, at once or later, makes one ticket
+ok 132 - replay: pressing twice, at once or later, makes one ticket
   ---
-  duration_ms: 78.425146
+  duration_ms: 60.295022
   type: 'test'
   ...
 # Subtest: replay: a run that dies before or after the file is counted never makes a second ticket
-ok 132 - replay: a run that dies before or after the file is counted never makes a second ticket
+ok 133 - replay: a run that dies before or after the file is counted never makes a second ticket
   ---
-  duration_ms: 128.822478
+  duration_ms: 97.132753
   type: 'test'
   ...
 # Subtest: replay: a late file attached by hand counts as sent, and there is no replay when it came before any release
-ok 133 - replay: a late file attached by hand counts as sent, and there is no replay when it came before any release
+ok 134 - replay: a late file attached by hand counts as sent, and there is no replay when it came before any release
   ---
-  duration_ms: 86.421584
+  duration_ms: 78.147693
   type: 'test'
   ...
 # Subtest: replay: loading more samples later keeps the late ticket
-ok 134 - replay: loading more samples later keeps the late ticket
+ok 135 - replay: loading more samples later keeps the late ticket
   ---
-  duration_ms: 41.021391
+  duration_ms: 39.457875
   type: 'test'
   ...
 # Subtest: overview: every storage read is made once, shared unchanged, and gives the same view
-ok 135 - overview: every storage read is made once, shared unchanged, and gives the same view
+ok 136 - overview: every storage read is made once, shared unchanged, and gives the same view
   ---
-  duration_ms: 45.841015
+  duration_ms: 44.303073
   type: 'test'
   ...
 # Subtest: worklist: ten visible rows in order, however many hidden ones come first
-ok 136 - worklist: ten visible rows in order, however many hidden ones come first
+ok 137 - worklist: ten visible rows in order, however many hidden ones come first
   ---
-  duration_ms: 119.005985
+  duration_ms: 116.2352
   type: 'test'
   ...
 # Cold Tab: report for CCD-101 was not published: Confluence request failed with status 403
 # Subtest: a sign-off saves a report page with the numbers, the approver and the fingerprint
-ok 137 - a sign-off saves a report page with the numbers, the approver and the fingerprint
+ok 138 - a sign-off saves a report page with the numbers, the approver and the fingerprint
   ---
-  duration_ms: 116.437129
+  duration_ms: 59.146121
   type: 'test'
   ...
 # Subtest: a sign-off still succeeds when no space is chosen or Confluence refuses
-ok 138 - a sign-off still succeeds when no space is chosen or Confluence refuses
+ok 139 - a sign-off still succeeds when no space is chosen or Confluence refuses
   ---
-  duration_ms: 65.20945
+  duration_ms: 42.649959
   type: 'test'
   ...
 # Subtest: text typed by a person cannot inject markup into the page
-ok 139 - text typed by a person cannot inject markup into the page
+ok 140 - text typed by a person cannot inject markup into the page
   ---
-  duration_ms: 31.837973
+  duration_ms: 18.109131
   type: 'test'
   ...
 # Subtest: re-running the stored inputs gives the same verdict, and a change in them is noticed
-ok 140 - re-running the stored inputs gives the same verdict, and a change in them is noticed
+ok 141 - re-running the stored inputs gives the same verdict, and a change in them is noticed
   ---
-  duration_ms: 32.341002
+  duration_ms: 21.19156
   type: 'test'
   ...
 # Subtest: a release closed by rule gets a report too, and a hold waits for its sign-off
-ok 141 - a release closed by rule gets a report too, and a hold waits for its sign-off
+ok 142 - a release closed by rule gets a report too, and a hold waits for its sign-off
   ---
-  duration_ms: 130.231196
+  duration_ms: 104.676492
   type: 'test'
   ...
 # Subtest: only spaces that exist can be chosen for reports
-ok 142 - only spaces that exist can be chosen for reports
+ok 143 - only spaces that exist can be chosen for reports
   ---
-  duration_ms: 2.665088
+  duration_ms: 1.50158
   type: 'test'
   ...
 # Subtest: the sourced profiles are valid, real, quoted and one-time
-ok 143 - the sourced profiles are valid, real, quoted and one-time
+ok 144 - the sourced profiles are valid, real, quoted and one-time
   ---
-  duration_ms: 6.287333
+  duration_ms: 4.379326
   type: 'test'
   ...
 # Subtest: one-time allowance: the first excursion is judged on the budget, a second one holds
-ok 144 - one-time allowance: the first excursion is judged on the budget, a second one holds
+ok 145 - one-time allowance: the first excursion is judged on the budget, a second one holds
   ---
-  duration_ms: 10.422967
+  duration_ms: 6.062366
   type: 'test'
   ...
 # Subtest: sample data loads the sourced profiles beside the sample ones, without a sample badge
-ok 145 - sample data loads the sourced profiles beside the sample ones, without a sample badge
+ok 146 - sample data loads the sourced profiles beside the sample ones, without a sample badge
   ---
-  duration_ms: 282.37586
+  duration_ms: 207.257902
   type: 'test'
   ...
 # Subtest: re-saving a sourced profile keeps its quote while the link is the same
-ok 146 - re-saving a sourced profile keeps its quote while the link is the same
+ok 147 - re-saving a sourced profile keeps its quote while the link is the same
   ---
-  duration_ms: 69.326348
+  duration_ms: 56.458482
   type: 'test'
   ...
 # Subtest: the US label profiles count every excursion against one total
-ok 147 - the US label profiles count every excursion against one total
+ok 148 - the US label profiles count every excursion against one total
   ---
-  duration_ms: 2.879153
+  duration_ms: 2.001206
   type: 'test'
   ...
 # Subtest: editing a US label profile in settings keeps the mean temperature rule off
-ok 148 - editing a US label profile in settings keeps the mean temperature rule off
+ok 149 - editing a US label profile in settings keeps the mean temperature rule off
   ---
-  duration_ms: 55.930422
+  duration_ms: 42.883887
   type: 'test'
   ...
 # Subtest: stress test: well inside the range is firm, just under the limit is sensitive
-ok 149 - stress test: well inside the range is firm, just under the limit is sensitive
+ok 150 - stress test: well inside the range is firm, just under the limit is sensitive
   ---
-  duration_ms: 49.424076
+  duration_ms: 56.723828
   type: 'test'
   ...
 # Subtest: stress test: a flip outside the logger tolerance is reported but stays firm
-ok 150 - stress test: a flip outside the logger tolerance is reported but stays firm
+ok 151 - stress test: a flip outside the logger tolerance is reported but stays firm
   ---
-  duration_ms: 16.551009
+  duration_ms: 22.551445
   type: 'test'
   ...
 # Subtest: stress test: a colder true temperature can cross the freeze limit
-ok 151 - stress test: a colder true temperature can cross the freeze limit
+ok 152 - stress test: a colder true temperature can cross the freeze limit
   ---
-  duration_ms: 9.771047
+  duration_ms: 11.759508
   type: 'test'
   ...
 # Subtest: stress test: missing time counted as warm shows whether the budget could be gone
-ok 152 - stress test: missing time counted as warm shows whether the budget could be gone
+ok 153 - stress test: missing time counted as warm shows whether the budget could be gone
   ---
-  duration_ms: 18.669266
+  duration_ms: 16.353194
   type: 'test'
   ...
 # Subtest: stress test: an outcome that changes and changes back between coarse steps is still found
-ok 153 - stress test: an outcome that changes and changes back between coarse steps is still found
+ok 154 - stress test: an outcome that changes and changes back between coarse steps is still found
   ---
-  duration_ms: 5.784615
+  duration_ms: 4.599258
   type: 'test'
   ...
 # Subtest: stress test: the input readings are not changed
-ok 154 - stress test: the input readings are not changed
+ok 155 - stress test: the input readings are not changed
   ---
-  duration_ms: 11.566875
+  duration_ms: 6.47622
   type: 'test'
   ...
 # Subtest: a near miss is never closed by rule, and the panel, comment and tools say why
-ok 155 - a near miss is never closed by rule, and the panel, comment and tools say why
+ok 156 - a near miss is never closed by rule, and the panel, comment and tools say why
   ---
-  duration_ms: 165.598068
+  duration_ms: 99.811777
   type: 'test'
   ...
 # Subtest: a 24-hour file gives every reading its own place on the chart
-ok 156 - a 24-hour file gives every reading its own place on the chart
+ok 157 - a 24-hour file gives every reading its own place on the chart
   ---
-  duration_ms: 66.67712
+  duration_ms: 56.200629
   type: 'test'
   ...
 # Subtest: a customer is never told to use a batch that still waits for a person
-ok 157 - a customer is never told to use a batch that still waits for a person
+ok 158 - a customer is never told to use a batch that still waits for a person
   ---
-  duration_ms: 10.962765
+  duration_ms: 9.487666
   type: 'test'
   ...
 # Subtest: pre-ship: an excursion that rounds to 0 minutes still uses a one-time allowance, also after a split
-ok 158 - pre-ship: an excursion that rounds to 0 minutes still uses a one-time allowance, also after a split
+ok 159 - pre-ship: an excursion that rounds to 0 minutes still uses a one-time allowance, also after a split
   ---
-  duration_ms: 62.836673
+  duration_ms: 45.954564
   type: 'test'
   ...
 # Subtest: samples: a run that fails after making the ticket resumes on that ticket
-ok 159 - samples: a run that fails after making the ticket resumes on that ticket
+ok 160 - samples: a run that fails after making the ticket resumes on that ticket
   ---
-  duration_ms: 55.980927
+  duration_ms: 52.578159
   type: 'test'
   ...
 # Subtest: pre-ship: a one-time allowance already used is not shippable on a route that usually warms
-ok 160 - pre-ship: a one-time allowance already used is not shippable on a route that usually warms
+ok 161 - pre-ship: a one-time allowance already used is not shippable on a route that usually warms
   ---
-  duration_ms: 0.386659
+  duration_ms: 0.377206
   type: 'test'
   ...
 # Subtest: dispatch plan: the tight batch goes on the gentle route and blocked batches are never suggested
-ok 161 - dispatch plan: the tight batch goes on the gentle route and blocked batches are never suggested
+ok 162 - dispatch plan: the tight batch goes on the gentle route and blocked batches are never suggested
   ---
-  duration_ms: 38.827201
+  duration_ms: 40.516156
   type: 'test'
   ...
 # Subtest: dispatch plan: sub-lots of an undecided or rejected batch are blocked, and of a released one are not
-ok 162 - dispatch plan: sub-lots of an undecided or rejected batch are blocked, and of a released one are not
+ok 163 - dispatch plan: sub-lots of an undecided or rejected batch are blocked, and of a released one are not
   ---
-  duration_ms: 121.989345
+  duration_ms: 112.743467
   type: 'test'
   ...
 # Subtest: dispatch plan: each batch is suggested once, and only where it stays safe
-ok 163 - dispatch plan: each batch is suggested once, and only where it stays safe
+ok 164 - dispatch plan: each batch is suggested once, and only where it stays safe
   ---
-  duration_ms: 0.5511
+  duration_ms: 0.551973
   type: 'test'
   ...
 # Subtest: dispatch plan: a file Jira has but Cold Tab has not assessed blocks the batch
-ok 164 - dispatch plan: a file Jira has but Cold Tab has not assessed blocks the batch
+ok 165 - dispatch plan: a file Jira has but Cold Tab has not assessed blocks the batch
   ---
-  duration_ms: 39.353033
+  duration_ms: 39.368617
   type: 'test'
   ...
 # Subtest: dispatch plan: sample trips never support a suggestion for a product with real limits
-ok 165 - dispatch plan: sample trips never support a suggestion for a product with real limits
+ok 166 - dispatch plan: sample trips never support a suggestion for a product with real limits
   ---
-  duration_ms: 34.50233
+  duration_ms: 32.260995
   type: 'test'
   ...
 # Subtest: dispatch plan: a decision on a work item the viewer cannot open is not described
-ok 166 - dispatch plan: a decision on a work item the viewer cannot open is not described
+ok 167 - dispatch plan: a decision on a work item the viewer cannot open is not described
   ---
-  duration_ms: 29.903843
+  duration_ms: 33.883021
   type: 'test'
   ...
 # Subtest: dispatch plan tool: filters by destination and says when nothing matches
-ok 167 - dispatch plan tool: filters by destination and says when nothing matches
+ok 168 - dispatch plan tool: filters by destination and says when nothing matches
   ---
-  duration_ms: 29.007791
+  duration_ms: 30.959259
   type: 'test'
   ...
 # Subtest: worklist: most urgent first, and a signed release overtaken by new evidence goes to the top
-ok 168 - worklist: most urgent first, and a signed release overtaken by new evidence goes to the top
+ok 169 - worklist: most urgent first, and a signed release overtaken by new evidence goes to the top
   ---
-  duration_ms: 41.647209
+  duration_ms: 38.020033
   type: 'test'
   ...
 # Subtest: timeline: the first entry below the review threshold is marked once
-ok 169 - timeline: the first entry below the review threshold is marked once
+ok 170 - timeline: the first entry below the review threshold is marked once
   ---
-  duration_ms: 6.428249
+  duration_ms: 4.448295
   type: 'test'
   ...
 # Subtest: timeline: the first entry below zero is the last straw, and no milestone repeats
-ok 170 - timeline: the first entry below zero is the last straw, and no milestone repeats
+ok 171 - timeline: the first entry below zero is the last straw, and no milestone repeats
   ---
-  duration_ms: 1.096028
+  duration_ms: 0.962001
   type: 'test'
   ...
 # Subtest: timeline: earlier warm time is its own row, and can already be below the threshold
-ok 171 - timeline: earlier warm time is its own row, and can already be below the threshold
+ok 172 - timeline: earlier warm time is its own row, and can already be below the threshold
   ---
-  duration_ms: 1.181068
+  duration_ms: 1.347301
   type: 'test'
   ...
 # Subtest: timeline: an empty history gives an empty timeline
-ok 172 - timeline: an empty history gives an empty timeline
+ok 173 - timeline: an empty history gives an empty timeline
   ---
-  duration_ms: 0.531994
+  duration_ms: 0.608078
   type: 'test'
   ...
 # Subtest: timeline: overlaps spend only the new minutes even if per-file stored balances disagree
-ok 173 - timeline: overlaps spend only the new minutes even if per-file stored balances disagree
+ok 174 - timeline: overlaps spend only the new minutes even if per-file stored balances disagree
   ---
-  duration_ms: 1.029502
+  duration_ms: 0.842797
   type: 'test'
   ...
 # Subtest: checklist: a clean, reproduced, signed assessment is all ok
-ok 174 - checklist: a clean, reproduced, signed assessment is all ok
+ok 175 - checklist: a clean, reproduced, signed assessment is all ok
   ---
-  duration_ms: 1.572076
+  duration_ms: 1.594794
   type: 'test'
   ...
 # Subtest: checklist: suspect data and warm time with no custodian need attention
-ok 175 - checklist: suspect data and warm time with no custodian need attention
+ok 176 - checklist: suspect data and warm time with no custodian need attention
   ---
-  duration_ms: 0.880672
+  duration_ms: 0.926274
   type: 'test'
   ...
 # Subtest: checklist: a rule walk that does not match the stored verdict needs attention
-ok 176 - checklist: a rule walk that does not match the stored verdict needs attention
+ok 177 - checklist: a rule walk that does not match the stored verdict needs attention
   ---
-  duration_ms: 0.556279
+  duration_ms: 0.648684
   type: 'test'
   ...
 # Subtest: checklist: with no assessment every evidence row is unknown, never ok
-ok 177 - checklist: with no assessment every evidence row is unknown, never ok
+ok 178 - checklist: with no assessment every evidence row is unknown, never ok
   ---
-  duration_ms: 0.716362
+  duration_ms: 0.596165
   type: 'test'
   ...
 # Subtest: checklist: only a person's signature counts as a signed decision
-ok 178 - checklist: only a person's signature counts as a signed decision
+ok 179 - checklist: only a person's signature counts as a signed decision
   ---
-  duration_ms: 1.164707
+  duration_ms: 0.932345
   type: 'test'
   ...
 # Subtest: the panel, get-lot-budget and explain-verdict carry the views without changing the verdict
-ok 179 - the panel, get-lot-budget and explain-verdict carry the views without changing the verdict
+ok 180 - the panel, get-lot-budget and explain-verdict carry the views without changing the verdict
   ---
-  duration_ms: 204.077794
+  duration_ms: 141.290675
   type: 'test'
   ...
 # Subtest: assess-excursion returns exactly the numbers the panel shows
-ok 180 - assess-excursion returns exactly the numbers the panel shows
+ok 181 - assess-excursion returns exactly the numbers the panel shows
   ---
-  duration_ms: 154.582033
+  duration_ms: 123.790964
   type: 'test'
   ...
 # Subtest: assess-excursion separates the recommendation from the recorded decision
-ok 181 - assess-excursion separates the recommendation from the recorded decision
+ok 182 - assess-excursion separates the recommendation from the recorded decision
   ---
-  duration_ms: 74.175969
+  duration_ms: 60.967541
   type: 'test'
   ...
 # Subtest: assess-excursion gives nothing away about tickets the caller cannot see
-ok 182 - assess-excursion gives nothing away about tickets the caller cannot see
+ok 183 - assess-excursion gives nothing away about tickets the caller cannot see
   ---
-  duration_ms: 49.012659
+  duration_ms: 39.295892
   type: 'test'
   ...
 # Subtest: assess-excursion says what is missing on a ticket with no batch or no file
-ok 183 - assess-excursion says what is missing on a ticket with no batch or no file
+ok 184 - assess-excursion says what is missing on a ticket with no batch or no file
   ---
-  duration_ms: 40.489928
+  duration_ms: 36.088069
   type: 'test'
   ...
 # Subtest: get-lot-budget returns the tab and its history, and finds a batch whatever the letter case
-ok 184 - get-lot-budget returns the tab and its history, and finds a batch whatever the letter case
+ok 185 - get-lot-budget returns the tab and its history, and finds a batch whatever the letter case
   ---
-  duration_ms: 35.432736
+  duration_ms: 33.373669
   type: 'test'
   ...
 # Subtest: lane-risk counts incidents per route and who held the goods
-ok 185 - lane-risk counts incidents per route and who held the goods
+ok 186 - lane-risk counts incidents per route and who held the goods
   ---
-  duration_ms: 35.673942
+  duration_ms: 35.48501
   type: 'test'
   ...
 # Subtest: try page: SHA-256 matches Node around every padding boundary and on a long file
-ok 186 - try page: SHA-256 matches Node around every padding boundary and on a long file
+ok 187 - try page: SHA-256 matches Node around every padding boundary and on a long file
   ---
-  duration_ms: 41.498351
+  duration_ms: 52.606934
   type: 'test'
   ...
 # Subtest: try page: text decoding matches Node, including a Latin-1 degree sign and a byte order mark
-ok 187 - try page: text decoding matches Node, including a Latin-1 degree sign and a byte order mark
+ok 188 - try page: text decoding matches Node, including a Latin-1 degree sign and a byte order mark
   ---
-  duration_ms: 1.09199
+  duration_ms: 1.176943
   type: 'test'
   ...
 # Subtest: try page: every Node module the engine imports has a stand-in on the page
-ok 188 - try page: every Node module the engine imports has a stand-in on the page
+ok 189 - try page: every Node module the engine imports has a stand-in on the page
   ---
-  duration_ms: 5.020743
+  duration_ms: 4.855096
   type: 'test'
   ...
-1..188
-# tests 188
+1..189
+# tests 189
 # suites 0
-# pass 188
+# pass 189
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 1569.136384
+# duration_ms 1457.046659

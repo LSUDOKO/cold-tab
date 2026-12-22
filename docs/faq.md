@@ -25,7 +25,7 @@ Missing time is not silently charged. The gap is reported and the relevant rule 
 No. Quality checks are separate clean/review/suspect signals. An impossible temperature can affect an existing engine rule and also flag the sensor; the quality module itself never changes the rule result.
 
 **Does split divide the remaining allowance?**
-No. Each child inherits the parent's total used minutes and original allowance. It has only the parent's remaining capacity before its own future exposure. The parent refuses new files. There is no current UI undo, and KVS splits are not transactional.
+No. Each child inherits the parent's total used minutes and original allowance. It has only the parent's remaining capacity before its own future exposure. The parent refuses new files. There is no undo in the app. The parent and its sub-lots are saved together or not at all.
 
 **Why does a released ticket still have a hold label?**
 The label is the engine recommendation. `coldTabDecision` is the person's decision. This preserves the distinction. Only release-vs-reject/reject-vs-release contradictions count as overrides; reviewed holds released are not marked as overrides.
