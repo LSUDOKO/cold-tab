@@ -549,12 +549,14 @@ function chartOf(readings, profile) {
   const stride = Math.max(1, Math.ceil(readings.length / CHART_POINTS));
   const temps = readings.map((r) => r.c);
   const keep = new Set([readings.length - 1, temps.indexOf(Math.max(...temps)), temps.indexOf(Math.min(...temps))]);
+  const span = readings.at(-1).t - readings[0].t;
+  const multiDay = span > 24 * 3600000;
   // At exactly 24 h the first and last reading share a clock time, and the chart would join them.
-  const multiDay = readings.at(-1).t - readings[0].t >= 24 * 3600000;
+  const nextDay = (r) => (span === 24 * 3600000 && r === readings.at(-1) ? ' +1d' : '');
   return readings
     .filter((_, i) => i % stride === 0 || keep.has(i))
     .flatMap((r) => {
-      const label = new Date(r.t).toISOString().slice(multiDay ? 5 : 11, 16).replace('T', ' ');
+      const label = new Date(r.t).toISOString().slice(multiDay ? 5 : 11, 16).replace('T', ' ') + nextDay(r);
       return [[label, r.c, 'Temperature'], [label, profile.highC, 'High limit'], [label, profile.lowC, 'Low limit']];
     });
 }
