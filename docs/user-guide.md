@@ -10,7 +10,7 @@ Use **Product profiles** to see the source, version and allowance type. Ask the 
 
 ## 2. Link a deviation ticket and attach the logger file
 
-Open the ticket's **Cold Tab** panel and choose the batch. Attach the logger CSV. The attachment event assesses it; **Check attachments now** retries processing when appropriate.
+Open the ticket's **Cold Tab** panel and choose the batch. Attach the logger CSV. The attachment event assesses it; **Check attachments now** retries processing when appropriate. If the file has no header row, the panel shows what it read and asks whether the readings are in °C. Say how you know, and press **Confirm °C and assess**. If you do not know, export the file again with its unit.
 
 An exact file already counted on the batch is not charged again, even if attached under another name/ticket. A malformed/Fahrenheit/conflicting file shows an error and does not spend the tab. Split parents cannot receive new files; choose the child that actually travelled.
 
