@@ -20,7 +20,7 @@ export function cleanFinding({ logger, errorC, since }) {
   }
   const text = String(since ?? '').trim();
   const from = text ? Date.parse(`${text}T00:00:00Z`) : null;
-  if (text && (!/^\d{4}-\d{2}-\d{2}$/.test(text) || Number.isNaN(from))) throw new UserError('Give the last good calibration as YYYY-MM-DD, or leave it empty to check every file.');
+  if (text && (!/^\d{4}-\d{2}-\d{2}$/.test(text) || Number.isNaN(from) || new Date(from).toISOString().slice(0, 10) !== text)) throw new UserError('Give the last good calibration as YYYY-MM-DD, or leave it empty to check every file.');
   return { logger: serial, errorC: error, since: from };
 }
 
@@ -143,13 +143,14 @@ export async function openReviews(io, accountId, input) {
       const tickets = (await Promise.all(todo.map((r) => io.kv.get(keys.ticket(r.issueId))))).filter(Boolean);
       now = await checkBatch(io, (await io.kv.get(keys.batch(batch.id))) ?? batch, tickets, finding);
       record = now.record;
-      if (!record && now.rows.some((r) => r.open)) {
+      if (!record && now.rows.some((r) => r.open && editable.has(r.issueKey))) {
         record = { id: randomUUID(), ...finding, at: io.now(), by: accountId };
         await io.kv.set(keys.evidence(batch.id), { ...now.index, revision: randomUUID(), files: now.entries.map((e) => e.fileHash), findings: [...(now.index?.findings ?? []), record] });
       }
     } finally {
       await io.kv.delete(lock);
     }
+    if (!record) continue;
     for (const row of now.rows.filter((r) => r.open)) {
       if (!editable.has(row.issueKey)) { done.notEditable += 1; continue; }
       try {

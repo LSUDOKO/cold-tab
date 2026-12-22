@@ -155,6 +155,7 @@ const Recheck = ({ view, busy, act }) => {
     if (answer && asked === edits.current) setResult({ ...answer.recheck, input, reviews: answer.reviews });
   };
   const doubtful = result ? result.atRisk + result.inDoubt : 0;
+  const unclear = result ? result.unreadable + result.hidden : 0;
   if (!view.loggers.length) return <Text>No logger serial is recorded yet. Cold Tab reads it from the lines above the table in a logger file, or you can type it in the panel on a ticket.</Text>;
   return (
     <Stack space="space.200">
@@ -180,7 +181,7 @@ const Recheck = ({ view, busy, act }) => {
       ) : null}
       {result ? (
         <Stack space="space.150">
-          <SectionMessage appearance={doubtful ? 'warning' : 'success'} title={doubtful ? `${result.atRisk} release(s) at risk, ${result.inDoubt} rejection(s) in doubt` : 'No signed decision is in doubt'}>
+          <SectionMessage appearance={doubtful || unclear ? 'warning' : 'success'} title={doubtful ? `${result.atRisk} release(s) at risk, ${result.inDoubt} rejection(s) in doubt` : unclear ? 'Not every decision could be checked' : 'No signed decision is in doubt'}>
             <Text>{result.finding.text}. {result.filesCorrected} file(s) corrected, {result.batches} batch(es) replayed. Stored readings and verdicts are unchanged.</Text>
             {result.hidden ? <Text>{result.hidden} more ticket(s) are affected or checked that you cannot open.</Text> : null}
             {result.unreadable ? <Text>{result.unreadable} batch(es) could not be fully replayed because stored readings are missing. Check them by hand.</Text> : null}

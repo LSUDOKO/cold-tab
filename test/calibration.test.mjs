@@ -128,7 +128,7 @@ test('period, split batches, input checks and the serial typed on a ticket', asy
   const { io, keys, issue } = await samples();
   assert.equal((await recheckLogger(io, { ...LOW, since: '2026-12-03' })).batches, 0);
   assert.equal((await recheckLogger(io, { ...LOW, since: '2026-12-02' })).batches, 2, 'a file that ends on the day counts');
-  for (const bad of [{ logger: '' }, { errorC: 0 }, { errorC: '' }, { errorC: 9 }, { errorC: 'x' }, { since: 'yesterday' }, { since: '2026-13-01' }]) {
+  for (const bad of [{ logger: '' }, { errorC: 0 }, { errorC: '' }, { errorC: 9 }, { errorC: 'x' }, { since: 'yesterday' }, { since: '2026-13-01' }, { since: '2026-02-30' }]) {
     await assert.rejects(recheckLogger(io, { ...LOW, ...bad }), { name: 'UserError' }, JSON.stringify(bad));
   }
   const { fileHash } = (await panelView(io, await issue(0))).latest;
@@ -261,4 +261,40 @@ test('the agent sees the finding, and a serial set after it makes the signature 
   assert.equal((await validateRelease(io, id)).result, true);
   await setLogger(io, other, 'acc-1', { serial: 'SAMPLE-LOG-1', fileHash: (await panelView(io, other)).latest.fileHash });
   assert.equal((await validateRelease(io, id)).result, false);
+});
+
+test('sub-lots of an unreadable parent stay unknown, also below an empty sub-lot', async () => {
+  const { io } = await samples();
+  await splitBatch(io, { batchId: 'SAMPLE-LOT-D', children: ['D1', 'D2'] });
+  await splitBatch(io, { batchId: 'D1', children: ['D11', 'D12'] });
+  const child = await addFile(io, 'D11', 'OWN-1', '2026-12-06');
+  await release(io, child);
+  for (const k of [...io.data.keys()]) if (k.startsWith('readings:SAMPLE-LOT-D:')) io.data.delete(k);
+  assert.equal(byKey(await recheckLogger(io, LOW))[child.key].result, 'unknown');
+});
+
+test('a serial changed on the parent reaches the sub-lot, and saving the same serial changes nothing', async () => {
+  const { io, issue } = await samples();
+  const parentFile = (await panelView(io, await issue(3))).latest.fileHash;
+  await splitBatch(io, { batchId: 'SAMPLE-LOT-D', children: ['D1', 'D2'] });
+  const child = await addFile(io, 'D1', 'OWN-1', '2026-12-06', { warm: 120 });
+  await addFile(io, 'D1', 'OWN-2', '2026-12-07', { warm: 120, ticket: child });
+  await release(io, child);
+  await openReviews(io, 'acc-1', { ...LOW, errorC: -0.5 });
+  await release(io, child);
+  await setLogger(io, await issue(3), 'acc-1', { serial: 'SAMPLE-LOG-1', fileHash: parentFile });
+  assert.equal((await validateRelease(io, child.id)).result, true);
+  await setLogger(io, await issue(3), 'acc-1', { serial: 'OTHER-1', fileHash: parentFile });
+  assert.equal((await validateRelease(io, child.id)).result, false);
+});
+
+test('readings from before the last good calibration are not corrected', async () => {
+  const { io } = await samples();
+  const long = await io.jira.createIssue({ projectKey: 'CCD', summary: 'Two days' });
+  const rows = Array.from({ length: 49 }, (_, h) => `${new Date(Date.UTC(2026, 11, 8, h)).toISOString()},7.9`);
+  await io.jira.attach(long.key, 'long.csv', `Serial: L-1\ntimestamp,temperature\n${rows.join('\n')}`);
+  await linkTicket(io, long, { batchId: 'SAMPLE-LOT-E' });
+  const used = async (since) => { const row = byKey(await recheckLogger(io, { logger: 'L-1', errorC: -0.3, since }))[long.key]; return row.leftWas - row.leftNow; };
+  // From midnight on: 24 h, plus the 40 minutes after the line from 7.9 to 8.2 °C crosses the limit.
+  assert.deepEqual([await used(''), await used('2026-12-09')], [2880, 1480]);
 });

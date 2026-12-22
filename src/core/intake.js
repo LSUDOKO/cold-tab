@@ -4,7 +4,7 @@ import { assess, checkQuality, classifyExcursions, cleanLogger, EngineError, fmt
 import { answerCustomer, batchForRequest, decisionAnswer, firstAnswer, unreadableAnswer } from './portal.js';
 import { claimPackHtml, ensureReport, recalculate } from './report.js';
 import { hasUnassessedFiles, isLoggerFile, needsReview, releaseReview, reviewStatus, revisionOf } from './release-review.js';
-import { findingsFor } from './replay.js';
+import { findingsFor, usesLogger } from './replay.js';
 import { checkRouteSafely, correctiveFor, routeName, tabOf } from './routes.js';
 import { clearSavedConfirmation, confirmSaved, noteReject, noteRelease } from './savings.js';
 import { similarIncidents } from './similar.js';
@@ -507,11 +507,20 @@ export async function setLogger(io, issue, accountId, { serial, fileHash }) {
   if (!lock || !(await io.kv.tryLock(lock))) throw new UserError(lock ? 'Another file is being assessed for this batch. Try again shortly.' : 'Choose a batch for this ticket first.');
   try {
     const entryKey = keys.entry(batchId, String(fileHash));
-    const [entry, index] = await Promise.all([io.kv.get(entryKey), io.kv.get(keys.evidence(batchId))]);
+    const entry = await io.kv.get(entryKey);
     if (entry?.issueId !== issue.id) throw new UserError('The file on this ticket changed. Reload the panel and try again.');
     const from = entry.logger ?? null;
-    const writes = [[entryKey, { ...entry, logger, loggerLog: [...(entry.loggerLog ?? []), { at: io.now(), by: accountId, from, to: logger }] }]];
-    if (index?.findings?.some((f) => f.logger === logger || f.logger === from)) writes.push([keys.evidence(batchId), { ...index, revision: randomUUID() }]);
+    if (from === logger) return;
+    const next = { ...entry, logger, loggerLog: [...(entry.loggerLog ?? []), { at: io.now(), by: accountId, from, to: logger }] };
+    const writes = [[entryKey, next]];
+    // Sub-lots inherit warm time from this file, so a finding on them is affected too.
+    for (let ids = [batchId]; ids.length;) {
+      const found = await Promise.all(ids.map(async (id) => ({ batch: await io.kv.get(keys.batch(id)), index: await io.kv.get(keys.evidence(id)) })));
+      for (const [i, { index }] of found.entries()) {
+        if (index?.findings?.some((f) => usesLogger(entry, f) || usesLogger(next, f))) writes.push([keys.evidence(ids[i]), { ...index, revision: randomUUID() }]);
+      }
+      ids = found.flatMap(({ batch }) => batch?.children ?? []);
+    }
     await io.kv.commit(writes);
   } finally {
     await io.kv.delete(lock);
