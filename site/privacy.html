@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy · Cold Tab</title>
+<meta name="description" content="What the Cold Tab app for Jira and Confluence stores, where it is kept and how to have it removed.">
+<link rel="icon" href="/brand/icon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=GFS+Didot&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:48px 24px 96px;background:radial-gradient(70% 420px at 50% 0,rgba(23,116,79,.22),transparent 70%),#000;color:#b9c0bb;font:400 16px/1.7 "Outfit",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:720px;margin:0 auto}
+h1{margin:40px 0 8px;color:#fff;font:600 clamp(34px,7vw,48px)/1.08 "Outfit",system-ui,sans-serif;letter-spacing:-.025em}
+h1 em{font:italic 400 1em "GFS Didot",Georgia,serif;color:#b8e6cc}
+h2{margin:40px 0 8px;color:#fff;font:600 21px/1.3 "Outfit",system-ui,sans-serif}
+p{margin:0 0 14px}ul{margin:0 0 14px;padding-left:20px}li{margin:0 0 8px}
+strong{color:#eceee7;font-weight:500}
+a{color:#3dbb82;text-underline-offset:3px}
+a:focus-visible{outline:2px solid #3dbb82;outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+  <a href="/">Back to Cold Tab</a>
+  <h1>Privacy, in <em>plain words</em></h1>
+  <p>Last updated 22 December 2026. This covers the Cold Tab app for Jira and Confluence. Cold Tab is a hackathon project, provided as is. The developer is named on the app's installation page.</p>
+
+  <h2>What the app stores</h2>
+  <ul>
+    <li><strong>Cold-chain records:</strong> product limits, batches, temperature readings, logger file names, handover times, routes, recommendations and settings.</li>
+    <li><strong>Personal data:</strong> Atlassian account IDs and display names of approvers, procedure-page owners and route team members; the account ID, time and reason of each sign-off and follow-up; and names typed as custodians in handover records.</li>
+  </ul>
+  <p>The app does not ask for patient names or clinical records. Please do not put them in logger files, notes or tickets.</p>
+
+  <h2>Why it stores them</h2>
+  <p>To show who may approve a release, who signed it and on what evidence, and which team handles a route. The data is not sold and not used for advertising.</p>
+
+  <h2>Where it is kept</h2>
+  <p>App records are kept in Atlassian Forge storage, separately for each installation. The app also writes comments, labels, properties, assignments and linked work items to your Jira, and reports to the Confluence space you choose. The app declares no external servers for sending data out of Atlassian.</p>
+  <p>If you use Rovo or connect an outside AI client through Atlassian MCP, the app's answers can include batch details and account IDs. Those services handle them under their own terms.</p>
+
+  <h2>Who can see it</h2>
+  <p>Ticket results follow Jira's own permissions. The overview page and the batch and route tools show records from across the installation, so site admins should limit who can use the app.</p>
+
+  <h2>How long it is kept, and removal</h2>
+  <p>The app has no automatic deletion and no delete screen. Records stay until they are removed or the app is uninstalled; after that, Atlassian's own rules for app storage apply. Jira comments, Jira attachments and Confluence pages stay on your site until you delete them there.</p>
+  <p>To ask what is stored about you, or to have it corrected or removed, contact your site admin or use the <strong>customer support contact on the app's installation page</strong>.</p>
+
+  <h2>This website</h2>
+  <p>This site is static and sets no cookies of its own. It is hosted on Cloudflare and loads fonts from Google, so both receive your IP address when you visit.</p>
+</main>
+</body>
+</html>

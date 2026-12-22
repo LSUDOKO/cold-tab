@@ -1,5 +1,7 @@
 # Privacy and data handling — draft
 
+The short public version is at https://cold-tab.adoranto737.workers.dev/privacy.
+
 Effective for the current development implementation, 18 December 2026. This describes code behaviour, not a legal determination or Marketplace-approved privacy policy. The publisher must confirm legal identity, contacts, jurisdictions, platform terms and retention obligations before distribution.
 
 ## Purpose and data minimization
