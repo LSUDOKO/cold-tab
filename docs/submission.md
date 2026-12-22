@@ -38,6 +38,17 @@ Paste from here to "Built with".
 - **[Install it on your Jira site](https://cold-tab.adoranto737.workers.dev/install)**: needs an organization admin
 - **[Eight-minute walkthrough](https://github.com/LSUDOKO/cold-tab/blob/main/JUDGES.md)** on sample data
 
+**Category:** Apps for Specialized Industries. **Bonus prize:** Best apps with Teamwork Graph integration.
+
+### In one minute
+
+- **The problem.** Medicine may be warm for a limited total time. Each incident gets its own ticket, and nobody adds them up.
+- **The answer.** Cold Tab keeps one balance per batch across every ticket, and nine fixed rules recommend release, hold or reject.
+- **The new part.** A signature covers exactly the evidence that existed when it was made. If a late file or a failed calibration changes that evidence, the signature stops counting, and with our workflow check in place Jira refuses the release.
+- **The Teamwork Graph** decides who must sign, who must fix a bad route and which goal a saved batch supports.
+- **Rovo** explains the result from stored numbers. It cannot decide, and it cannot sign.
+- **Proof.** It works on a live Jira site, 193 tests pass, and we ran it on 526 real temperature recordings.
+
 ## Inspiration
 
 Medicine that got warm leaves someone with a decision: use it, or throw it away. In [one health region of Brazil](https://doi.org/10.1590/0034-7167-2019-0762), 341 reports covered 398,336 vaccine doses with a temperature change. 58.6% were given to patients and 41.4% were lost.
@@ -76,7 +87,19 @@ Cold Tab is for the quality lead who has to sign.
 
 ### 1. It keeps the tab
 
-Attach a logger file to a ticket. Its warm time is counted once against the batch, across every ticket. Nine fixed rules, always in the same order, recommend release, hold or reject and name the rule that decided. They check for a hard maximum, freezing, an overdrawn budget, a repeat of a one-time allowance, gaps in the data, one long excursion and a low balance, among others.
+Attach a logger file to a ticket. Its warm time is counted once against the batch, across every ticket. Nine fixed rules, always in the same order, recommend release, hold or reject. The first one that matches decides:
+
+1. The peak is above the product's absolute maximum: **reject**
+2. A freeze-sensitive product went below its freeze limit: **reject**
+3. The batch has used more than its whole budget: **reject**
+4. A one-time allowance is being used a second time: **hold**
+5. The record has a gap, because missing time cannot be judged: **hold**
+6. One excursion lasted longer than a single excursion may: **hold**
+7. Less than a quarter of the budget is left (a site can change this share): **hold**
+8. The mean kinetic temperature is above the storage range: **hold**
+9. None of the above: **release**
+
+A profile switches off a rule its label does not have. The ticket names the rule that decided, and Rovo can walk through all nine with the value each one checked.
 
 This is how real labels work. In the US, [Gardasil 9](https://www.merck.com/product/usa/pi_circulars/g/gardasil_9/gardasil_9_pi.pdf) allows 72 hours out of the refrigerator in total, [Prevnar 20](https://www.pfizermedical.com/prevnar-20/storage-handling) allows 96, and [Comirnaty syringes](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=48c86164-de07-4041-b9dc-f2b5744714e5) 12. All three are built in, with their sources.
 
@@ -114,7 +137,78 @@ Ask the Excursion Analyst why a ticket got a hold. It reads the stored result an
 
 ![Recording from live Jira: Rovo explains why COLD-15 got a hold and walks through the rules](https://cold-tab.adoranto737.workers.dev/devpost/ask-rovo.gif)
 
-### And the work around the decision
+## Teamwork Graph: it decides who acts
+
+This is our bonus prize entry. Cold Tab can work out how much warm time is left. It cannot know who should sign, who should fix a bad route, or why the company cares. That knowledge already sits in Confluence, Teams and Goals, and the Teamwork Graph connects it. So the graph is not decoration here: without it, every ticket falls back to one default approver.
+
+### The right person signs
+
+A procedure page in Confluence has an owner. An admin links that page to the product once. When someone opens a ticket with a new logger file, Cold Tab asks `confluencePageOwners`. The owner becomes the approver, Jira assigns them the ticket, and a comment says why and links the page. Only that person or the default approver can sign.
+
+![Live ticket: COLD-2 assigned to the owner of the product's procedure page](https://raw.githubusercontent.com/LSUDOKO/cold-tab/main/docs/proof/09-ticket-assigned-to-page-owner.jpg)
+
+### The right team fixes the route
+
+If a route has three incidents in 60 days, which is the default, Cold Tab opens one corrective ticket. Who should get it? An admin picks the owning team from a list that comes from `atlassianUserInTeams`. The people come from `atlassianTeamMembers`, and the first member Jira accepts as an assignee gets the ticket.
+
+There was a catch. The corrective ticket is opened by a background trigger, and the graph only answers a signed-in person. So Cold Tab reads the members while an admin is there, and refreshes them at most once an hour while settings are open.
+
+### The saved batch counts for something
+
+`jiraWorkItemGoals` finds the Atlassian goal a ticket supports. The goal appears on the ticket. If the batch was released where a blanket scrap rule would have thrown it away, it counts towards that goal, and Cold Tab drafts an update for a person to post.
+
+![Live ticket: the goal the ticket supports, with a drafted update for a person to post](https://raw.githubusercontent.com/LSUDOKO/cold-tab/main/docs/proof/20-ticket-goal-and-drafted-update.jpg)
+
+### It can be trusted and checked
+
+- **Permissions hold.** Every read runs as the person at the screen, so the app never sees more than they may see. It never writes to the graph.
+- **It fails safely.** No owner found? The default approver is used, and the ticket says so. No default either? The ticket says that anyone who can edit it may sign. A failed lookup is tried again the next time the ticket is opened.
+- **It follows changes.** If an admin links another page while a ticket is open, the approver is worked out again.
+- **It is on record.** Admins see each query, its scopes, why it runs and when, with a log of the latest reads and whether they worked.
+
+![Live settings: the health check, and the four Teamwork Graph queries with their scopes and purpose](https://raw.githubusercontent.com/LSUDOKO/cold-tab/main/docs/proof/33-admin-health-check.jpg)
+
+The code is in [graph.js](https://github.com/LSUDOKO/cold-tab/blob/main/src/core/graph.js), with its [own tests](https://github.com/LSUDOKO/cold-tab/blob/main/test/graph.test.mjs).
+
+## Rovo: eight tools, no power to decide
+
+The Excursion Analyst is a Rovo agent for the questions people ask around a decision. It has eight actions, all read-only:
+
+- **assess-excursion:** what happened on this ticket, and does the signature still cover the batch?
+- **explain-verdict:** why this result? All nine rules, plus the smallest logger error that would change it
+- **get-lot-budget:** how much warm time is left, and which files used it?
+- **lane-risk:** which routes have had incidents, and who had the goods?
+- **pre-ship-check:** can this batch survive this route?
+- **pre-ship-clearance:** draft the note, with an empty line for a person's signature
+- **dispatch-plan:** which batch should go on which route today?
+- **logger-recheck:** this logger failed its calibration, so which past decisions are in doubt?
+
+**It does real writing work.** Ask for an impact assessment and it works in steps: read the ticket, walk the rules, check the batch, look up the route, then write the draft. Here is the draft for ticket COLD-2, with the same numbers as the panel beside it.
+
+![Live Rovo: the Excursion Analyst drafts an impact assessment for COLD-2 beside the ticket](https://raw.githubusercontent.com/LSUDOKO/cold-tab/main/docs/proof/34-rovo-impact-assessment.jpg)
+
+It also drafts a pre-ship clearance. For our sample batch the answer is no: the route usually costs 90 minutes, 58 are left, and a usual trip would overdraw the batch by 32.
+
+![Live Rovo: a pre-ship clearance draft that says do not ship this way](https://raw.githubusercontent.com/LSUDOKO/cold-tab/main/docs/proof/36-rovo-pre-ship-clearance.jpg)
+
+**It is kept on a short lead.** Its instructions tell it to quote numbers exactly, do no arithmetic, say when data is missing, mark sample limits as sample and refuse medical questions. The real safety is in the design: there is no action that changes a verdict, a budget or a signature, so a wrong sentence cannot release a batch.
+
+**The graph reaches the agent as well.** assess-excursion returns the approver and how they were chosen, so Rovo can say who has to sign and why.
+
+**Two skills** hold the order of work, one for assessing an excursion and one for pre-ship clearance. **A Forge MCP server** offers the same eight tools to other AI clients. It is built and its tools are tested, but we have not yet run a session from an outside client.
+
+## Real product limits, with their sources
+
+A tab is only as good as its limit, so every profile says where its numbers come from.
+
+- **Three US labels that limit the total time** between 8 and 25 °C: Gardasil 9, Prevnar 20 and the Comirnaty prefilled syringe.
+- **Two WHO one-time allowances,** for Gardasil 9 and MenFive. They allow one trip outside the cold chain just before use, so a second one is held.
+- **Sample limits** for the demo batches, with a badge.
+- **Your own limits.** An admin adds a product with its source. Each version has a number, and a batch keeps the version it started with, so a later edit cannot change an old decision.
+
+Each built-in label also states what Cold Tab does not track. For example, the WHO-listed Gardasil 9 insert allows 72 hours at 0 to 2 °C, and the ticket says that this allowance is not counted.
+
+## The work around the decision
 
 - **Split batches.** Every sub-lot inherits the warm time already used.
 - **Handovers.** Warm minutes are shown per custodian, with a claim pack for the carrier.
@@ -124,6 +218,21 @@ Ask the Excursion Analyst why a ticket got a hold. It reads the stored result an
 - **Impact.** The app counts files caught by the tab, time to decide and overrides from stored records.
 
 ![Live overview: the Impact tab, counted from stored decisions](https://cold-tab.adoranto737.workers.dev/devpost/impact-tab.jpg)
+
+## One day on the live site
+
+This is one session on our own Jira Cloud site, on 22 December 2026, with sample tickets and limits.
+
+1. **A release is signed.** COLD-2 has two warm incidents and each passes alone. The batch began with 8 hours already used, so 58 minutes of 12 hours are left. A person signs the release. The signature covers one logger file.
+2. **A late file arrives** on another ticket, COLD-14. The batch is now 1 hour 2 minutes over budget.
+3. **The signature stops counting.** COLD-2 jumps to the top of the list as "Review required". It names the new file, shows the old and new balance, and keeps the first signature as history.
+4. **The person decides again** and rejects the batch, now signing against both files.
+5. **A logger fails its calibration.** It read 0.3 °C low. Cold Tab replays the batches it touched. On COLD-8, 12 hours left becomes 6 hours 55 minutes, and Release becomes Hold. Three other decisions stand.
+6. **The doubtful release is reopened** and asks for a fresh signature.
+
+![Live overview: a late file sends the signed ticket back to the top of the list](https://raw.githubusercontent.com/LSUDOKO/cold-tab/main/docs/proof/52-late-file-reopens-release.jpg)
+
+The session also showed us two faults in our own screens. We fixed both the same day and wrote them down in the [proof index](https://github.com/LSUDOKO/cold-tab/blob/main/docs/proof/README.md).
 
 ## We ran it on real recordings
 
@@ -135,6 +244,8 @@ We took 526 public logger files from vaccine carriers in Nepal ([PATH and BP Koi
 - **The stress test earned its place.** Of 239 eight-hour trips that our sample limits would release, 14 change with a logger error within ±0.5 °C. A plain pass or fail would never show it.
 - **The running tab changes decisions.** We followed each carrier from trip to trip, with the limits on three real US labels. With Comirnaty syringes' 12 hours in total, 37 of 236 batches were stopped only by their earlier trips; each trip alone was allowed. With Gardasil 9's 72 hours and Prevnar 20's 96 hours it was 1 and 0 in the same test, and 22 of 327 and 16 of 320 over longer trips.
 - **What it cannot show.** The files have no batch histories, so one batch on every trip is our assumption, and the carriers did not hold these products. With our own invented sample limits, the tab alone decided only 3 of 423 batches at best. Every figure is in [the write-up](https://github.com/LSUDOKO/cold-tab/blob/main/docs/real-data.md).
+
+**How we kept the test fair.** We fixed the time windows before we saw any result. We added the real label limits later, committed the products and rules before running that part, and publish every result, including the zeros. We left out 16 files whose names did not say clearly what the logger measured. Anyone can repeat it: download the dataset and run one script, with no network needed.
 
 ## Designed for the moment of signing
 
@@ -152,6 +263,29 @@ The evidence, batch history, handovers and record wait in four tabs below the de
 
 ![Live ticket: rejected on both files, with the reason, the person and the time](https://cold-tab.adoranto737.workers.dev/devpost/signed-on-both.jpg)
 
+## Try it yourself in eight minutes
+
+You need a Jira site where you are an admin. Everything below is sample data. With no site at hand, [the browser version](https://cold-tab.adoranto737.workers.dev/try) runs the same rules, and also accepts your own logger file, which never leaves the browser.
+
+1. **Set up.** [Install the app](https://cold-tab.adoranto737.workers.dev/install), open **Apps → Cold Tab settings**, choose a test project and press **Load sample data**.
+2. **Sign a release.** Open the ticket "Warm at the airport handover". Both incidents pass alone and the rules still say Hold, with 58 minutes left. Sign **Release** with a reason.
+3. **Overtake it.** In the overview, press **Send the late logger file**. Open the first ticket again: it says **Review required**, and the batch is 62 minutes over.
+4. **Fail a logger.** Sign the near miss as released. In **Logger recheck**, choose SAMPLE-LOG-1, too low, 0.3. The near miss is now a release at risk.
+5. **Plan.** In **Dispatch plan**, the batch with 3 h 40 min left goes on the gentle route.
+6. **Ask Rovo.** Open the Excursion Analyst and ask why the ticket got a hold.
+
+On a new ticket, open the panel with **View app actions** (four small squares) beside the title, then **Cold Tab**. The [full walkthrough](https://github.com/LSUDOKO/cold-tab/blob/main/JUDGES.md) also shows how to let Jira refuse the release.
+
+## Before and after
+
+- **Two small incidents on two tickets.** Before: each can be closed alone. Now: both count on one balance.
+- **A file that arrives after sign-off.** Before: the release still looks valid. Now: the signed ticket is told, and Jira can refuse the move.
+- **A logger that fails calibration.** Before: old files have to be searched by hand. Now: every affected batch is replayed and listed.
+- **Who signs.** Before: the ticket does not say. Now: the owner of the product's procedure, found through the Teamwork Graph.
+- **What the auditor sees.** Before: the outcome. Now: a Confluence report with the readings, the rule, the person and the reason, which can be calculated again.
+
+Stability budgets are not our invention. Controlant, ExcurSure, ELPRO and Sensitech work on them, on platforms of their own. Cold Tab brings the decision to the Jira ticket where the problem is already handled. On their public pages we did not find a signature that expires with its evidence, or a failed logger traced back through signed decisions. They may have them; we have not used the products.
+
 ## How we built it
 
 ![Animation of the architecture: Jira ticket or transport feed, intake, rules engine, Forge storage, then a person, Jira, Confluence and Rovo](https://cold-tab.adoranto737.workers.dev/devpost/architecture.gif)
@@ -165,6 +299,36 @@ Everything runs on Forge, with no outside backend and no outbound access:
 - **Forge storage:** batches, evidence, readings and signatures
 
 The engine is plain JavaScript with no Forge imports, so the same files run in the app, in 193 tests, on real logger recordings and [in your browser](https://cold-tab.adoranto737.workers.dev/try). Each batch has one evidence record with a lock and a revision number. The signature, the validator, the Confluence report and the agent all check that revision. That is why a late file and a failed calibration need only one rule for "this signature is out of date".
+
+### What each part of Jira does
+
+- **Issue panel:** the decision, on one screen, with four tabs of evidence below it
+- **Sidebar card:** the result and the time left, without opening the panel
+- **Attachment trigger:** a logger file is assessed when it is attached, with no button to press
+- **Workflow validator:** an admin adds it to the release step. It checks for a current signature by a person and for unread logger files
+- **11 search fields:** for example `coldTabVerdict = "hold"` or `coldTabMinutesLeft < 120`, for boards and filters
+- **Jira Service Management:** a customer attaches a file to a request and gets an answer in plain words, without internal details
+
+![Live Jira: moving an unsigned ticket to Done is refused with Cold Tab's message](https://raw.githubusercontent.com/LSUDOKO/cold-tab/main/docs/proof/40-workflow-validator-blocks-done.jpg)
+
+### The hard parts
+
+- **Counting each minute once.** Two loggers in one box overlap, and people attach the same file twice. Warm time is the union of the time intervals, and each file has a fingerprint, so a repeat on another ticket adds nothing.
+- **One evidence record per batch.** A new file, its result and the batch's revision are saved together under a lock. A signature stores the revision it saw. If the numbers differ, it no longer counts.
+- **A stress test with small steps.** An answer can change and change back between two coarse steps. We move the readings in steps of 0.01 °C up to ±0.5 °C, then in 0.1 °C steps up to 2 °C.
+- **Replaying the past without rewriting it.** A calibration error is corrected in memory, and each batch is replayed in order, including sub-lots that inherited time. Stored readings stay as they were. If readings are missing, the result says "Check by hand" and never "Stands".
+- **Work that stops halfway.** A button pressed twice, or a run that dies, picks up where it stopped and does not create a second ticket.
+
+### Privacy and safety
+
+- Forge hosts the code, the storage and the screens. The app sends nothing to an outside server.
+- Tickets a person may not open stay hidden on every screen and in every Rovo answer. A hidden ticket and one that does not exist get the same reply.
+- Transport systems can send files in through a web trigger that needs a secret and has limits on size and rate. Our tests show that a wrong secret is refused. A live accepted call is still to be done.
+- Every signature needs a written reason. A release against the recommendation is recorded as an override.
+
+### Tested
+
+193 automated tests run on Node 22 and 24 for every change. They cover the rules, overlapping files, late evidence, split batches, failed loggers, hidden tickets, graph fallbacks, the customer portal and the transport feed. The [proof folder](https://github.com/LSUDOKO/cold-tab/blob/main/docs/proof/README.md) holds 59 live screenshots, with the version they show and what they do not prove.
 
 ## Challenges we ran into
 
@@ -185,9 +349,24 @@ The engine is plain JavaScript with no Forge imports, so the same files run in t
 
 A clear recommendation is easy to trust too much. The most useful thing the app does is show when its own answer is fragile.
 
+We also learned that:
+
+- **"Signed" needs an object.** Signed against what? Once every signature named its evidence, late files, failed loggers and split batches became the same problem.
+- **The answer is often already in the graph.** A separate list of approvers has to be kept up to date by hand. A procedure page already has an owner, so Cold Tab asks for that and keeps only one default approver as a fallback.
+- **Real files are rude.** Our tidy sample files all worked. The first real dataset failed 526 times out of 526, and fixing that also exposed the °F fault.
+- **An agent is safest when it has nothing dangerous to press.** A prompt can ask an agent not to sign. Read-only tools mean that it cannot.
+
 ## What's next
 
-Sessions with quality leads, their real product limits, more logger formats, a transport provider's live feed, and a Marketplace listing. Cold Tab has no customers yet, and an install on a site outside our own is still to be tested.
+- **Sessions with quality leads,** to test the wording, the order of the screen and the default thresholds on people who sign for a living
+- **Real product limits** from their own stability data, and more logger formats
+- **A transport provider's live feed,** so files arrive without anyone attaching them
+- **An outside MCP client,** so the same eight tools can be used from other AI assistants
+- **A Marketplace listing**
+
+### What is not done yet
+
+Cold Tab has no customers. An install on a site outside our own, an accepted call to the transport feed and a session from an outside MCP client are still to be tested. The logger recheck assumes a constant error, so a logger that drifted needs its own assessment. Very large sites have not been load tested.
 
 *Decision support only. A qualified person makes the release decision. All Jira data shown is sample data; the 3D objects are illustrations.*
 
