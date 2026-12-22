@@ -17,6 +17,15 @@ const KELVIN = /\(\s*k\s*\)|kelvin/i;
 const ISO_TIME =
   /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2})(?:[.,](\d{1,3})\d*)?)?\s*(Z|[+-]\d{2}:?\d{2})?$/i;
 
+// A serial number written above the table, as most logger exports do: "Serial Number: AB-123" or "Logger ID;AB-123".
+const LOGGER_LINE = /(?:serial(?:\s*(?:number|no\.?|#))?|(?:logger|device)\s*(?:id|serial|number|no\.?))"?\s*[:;,\t=]\s*"?([^\s",;]+)/i;
+
+/** A logger serial in one spelling, or null when it cannot be one. */
+export function cleanLogger(value) {
+  const serial = String(value ?? '').trim().toUpperCase();
+  return /^[A-Z0-9][A-Z0-9._/-]{1,39}$/.test(serial) ? serial : null;
+}
+
 const clean = (cell) => cell.trim().replace(/^"(.*)"$/, '$1').trim();
 
 /** Parses one timestamp. Times without a zone are read as UTC. Returns epoch milliseconds or null. */
@@ -82,7 +91,7 @@ export const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex'
 /**
  * Parses a CSV logger file.
  * @param {Uint8Array|string} input file bytes (or text)
- * @returns {{ fileHash: string, readings: {t: number, c: number}[] }}
+ * @returns {{ fileHash: string, readings: {t: number, c: number}[], rawCount: number, logger: string|null }} `logger` is the serial the file states
  */
 export function parseLoggerCsv(input) {
   const bytes = typeof input === 'string' ? Buffer.from(input, 'utf8') : Buffer.from(input);
@@ -123,5 +132,6 @@ export function parseLoggerCsv(input) {
     }
     raw.push({ t, c });
   }
-  return { fileHash: sha256(bytes), readings: normalizeReadings(raw), rawCount: raw.length };
+  const logger = cleanLogger(lines.slice(0, head.row).map((line) => LOGGER_LINE.exec(line)?.[1]).find(Boolean));
+  return { fileHash: sha256(bytes), readings: normalizeReadings(raw), rawCount: raw.length, logger };
 }

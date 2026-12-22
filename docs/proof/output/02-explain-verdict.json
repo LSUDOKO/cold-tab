@@ -120,6 +120,7 @@
       "If the goods were really 1.5 °C warmer than logged, the recommendation becomes Reject (warm-time budget overdrawn).",
       "Up to 2 °C colder than logged, the recommendation stays Hold."
     ],
+    "whatWouldSettleIt": null,
     "toleranceC": 0.5,
     "toleranceSource": "https://extranet.who.int/prequal/sites/default/files/document_files/PQS_E006_TR05.1.pdf",
     "changesIfWarmerByC": 1.5,
@@ -147,6 +148,11 @@
       "code": "stress-test",
       "status": "ok",
       "message": "The recommendation stands across the ±0.5 °C a logger may be off."
+    },
+    {
+      "code": "calibration",
+      "status": "ok",
+      "message": "No calibration finding is recorded for this batch. The file came from logger SAMPLE-LOG-2."
     },
     {
       "code": "signed-decision",

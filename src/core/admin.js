@@ -6,6 +6,7 @@ import { myTeams, refreshRouteTeams } from './graph.js';
 import { assessData, getTicket, saveShipmentLegs, tabOf } from './intake.js';
 import { everWarm, repeatFlag, REPEAT_DEFAULTS, routeStats } from './routes.js';
 import { BLANKET_DEFAULT, savedLoss } from './savings.js';
+import { loggersOf } from './calibration.js';
 import { impactView } from './impact.js';
 import { dispatchPlan } from './dispatch.js';
 import { worklist } from './worklist.js';
@@ -158,6 +159,7 @@ export async function hubView(io) {
     worklist: await worklist(io),
     jql: JQL_LINKS.map((l) => ({ ...l, href: jqlHref(l.jql) })),
     onboarding: await onboarding(io, settings, { profiles: profiles.length, batches: batches.length, files: entries.length, procedurePages: profiles.filter((p) => p.procedurePage).length }),
+    loggers: loggersOf(entries),
     profiles: profiles.sort((a, b) => a.name.localeCompare(b.name)),
     batches: batches.sort((a, b) => a.id.localeCompare(b.id)).map((batch) => {
       const mine = entries.filter((e) => e.batchId === batch.id).sort((a, b) => a.appliedAt - b.appliedAt);
@@ -261,6 +263,12 @@ export async function loadSamples(io, projectKey) {
     if (!(await io.kv.get(keys.shipment(trip.id)))) await io.kv.set(keys.shipment(trip.id), { ...trip, updatedAt: io.now() });
   }
   await saveShipmentLegs(io, SAMPLE_SHIPMENT.id, SAMPLE_SHIPMENT.legs, { origin: SAMPLE_SHIPMENT.origin, destination: SAMPLE_SHIPMENT.destination, source: 'sample' });
+  // Files from an install that loaded samples before serials were kept get theirs now.
+  for (const sample of SAMPLE_CASES) {
+    for (const entry of (await listValues(io.kv, `entry:${sample.batchId}:`)).filter((e) => e.source === 'sample' && e.filename === sample.filename && !e.logger)) {
+      await io.kv.set(keys.entry(entry.batchId, entry.fileHash), { ...entry, logger: sample.logger });
+    }
+  }
   const issueKeys = [...(settings.sample?.issueKeys ?? [])];
   if (issueKeys.length >= SAMPLE_CASES.length) return settings.sample;
   const type = await issueTypeFor(io, requireId(projectKey, 'The project key'));
@@ -288,7 +296,7 @@ export async function loadSamples(io, projectKey) {
       }
     }
     await io.kv.set(keys.ticket(issue.id), { ...ticket, batchId: sample.batchId, shipmentId: sample.shipmentId ?? null, seen: attachmentId ? { [attachmentId]: 'sample' } : {} });
-    await assessData(io, issue, { source: 'sample', filename: sample.filename, attachmentId, bytes: Buffer.from(sample.csv) });
+    await assessData(io, issue, { source: 'sample', filename: sample.filename, attachmentId, bytes: Buffer.from(sample.csv), logger: sample.logger });
     issueKeys.push(issue.key);
     done = await progress();
   }

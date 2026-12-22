@@ -20,6 +20,12 @@ export const STRESS_METHOD = `The same rules re-run with every reading moved by 
 
 const shift = (c, offset) => Math.round((c + offset) * 1000) / 1000;
 
+/** The readings, and any extremes the source reported beyond them, moved by one constant offset. */
+export const shiftReadings = (readings, observed, offset) => ({
+  readings: offset ? readings.map((r) => ({ t: r.t, c: shift(r.c, offset) })) : readings,
+  observed: observed ? Object.fromEntries(Object.entries(observed).map(([k, c]) => [k, c == null ? c : shift(c, offset)])) : {},
+});
+
 /**
  * @param {object} input the same inputs `assess` had, with the entries that were on the tab before this file
  * @returns {{ outcome: string, status: 'firm'|'sensitive', toleranceC: number, testedToC: number,
@@ -28,9 +34,7 @@ const shift = (c, offset) => Math.round((c + offset) * 1000) / 1000;
  */
 export function stressTest({ readings, fileHash, profile, batch, entries = [], observed }) {
   const run = (offset) => assess({
-    readings: offset ? readings.map((r) => ({ t: r.t, c: shift(r.c, offset) })) : readings,
-    fileHash, profile, batch, entries,
-    observed: observed ? Object.fromEntries(Object.entries(observed).map(([k, c]) => [k, c == null ? c : shift(c, offset)])) : {},
+    ...shiftReadings(readings, observed, offset), fileHash, profile, batch, entries,
   });
   const base = run(0);
   const flip = (sign) => {
@@ -71,7 +75,11 @@ export function stressText(s) {
   const side = (f, word) => (f
     ? `If the goods were really ${Math.abs(f.offsetC)} °C ${word} than logged, the recommendation becomes ${NAMES[f.outcome]} (${f.ruleName.toLowerCase()}).`
     : `Up to ${s.testedToC} °C ${word} than logged, the recommendation stays ${NAMES[s.outcome]}.`);
+  // Inside the tolerance every 0.01 °C was tried, so the outcome stands for any smaller error than the nearest flip.
+  const flips = [s.warmer, s.colder].filter((f) => f?.withinTolerance).map((f) => Math.abs(f.offsetC));
+  const within = flips.length ? Math.round((Math.min(...flips) - 0.01) * 100) / 100 : 0;
   return {
+    settle: within > 0 ? `A calibration certificate showing this logger reads within ±${within} °C would settle it.` : null,
     headline: s.status === 'firm'
       ? `Firm: ${NAMES[s.outcome]} stands across the ±${s.toleranceC} °C a WHO-specified logger may be off`
       : `Sensitive: an error inside the ±${s.toleranceC} °C a WHO-specified logger may be off changes ${NAMES[s.outcome]}`,

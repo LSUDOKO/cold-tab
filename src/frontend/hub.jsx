@@ -125,6 +125,81 @@ const Dispatch = ({ plan }) => (
   </Stack>
 );
 
+const RECHECK = {
+  'release-at-risk': ['removed', 'Release at risk'], 'reject-in-doubt': ['moved', 'Rejection in doubt'], split: ['moved', 'Check the sub-lots'],
+  'open-changes': ['inprogress', 'Not decided, result changes'], 'in-review': ['default', 'Already in review'], reviewed: ['success', 'Reviewed'], stands: ['success', 'Stands'],
+};
+const DIRECTIONS = [{ label: 'Too low (goods were warmer than logged)', value: -1 }, { label: 'Too high (goods were colder than logged)', value: 1 }];
+const minutesLeft = (m) => (m < 0 ? `over by ${fmtMinutes(-m)}` : `${fmtMinutes(m)} left`);
+
+/** A logger failed its calibration: which signed decisions relied on it, and do they still hold? */
+const Recheck = ({ view, busy, act }) => {
+  const [logger, setLogger] = useState(null);
+  const [direction, setDirection] = useState(null);
+  const [size, setSize] = useState('');
+  const [since, setSince] = useState('');
+  const [result, setResult] = useState(null);
+  const input = { logger, errorC: direction * Number(size), since: since.trim() };
+  const change = (setter) => (value) => { setter(value); setResult(null); };
+  const check = async () => setResult(await act('recheckLogger', input, true));
+  const open = async () => {
+    const answer = await act('openReviews', input);
+    if (answer) setResult({ ...answer.recheck, reviews: answer.reviews });
+  };
+  const doubtful = result ? result.atRisk + result.inDoubt : 0;
+  if (!view.loggers.length) return <Text>No logger serial is recorded yet. Cold Tab reads it from the lines above the table in a logger file, or you can type it in the panel on a ticket.</Text>;
+  return (
+    <Stack space="space.200">
+      <Text>When a logger fails its calibration, every decision made from its files is in question. Cold Tab corrects the readings, replays each batch with the same rules and lists the decisions that no longer hold.</Text>
+      <Label labelFor="recheck-logger">Logger</Label>
+      <Select inputId="recheck-logger" placeholder="Choose a serial number" options={view.loggers.map((l) => ({ label: `${l.serial} (${l.files} file${l.files === 1 ? '' : 's'})`, value: l.serial }))} onChange={(o) => change(setLogger)(o?.value ?? null)} />
+      <Label labelFor="recheck-direction">The logger was found to read</Label>
+      <Select inputId="recheck-direction" placeholder="Choose a direction" options={DIRECTIONS} onChange={(o) => change(setDirection)(o?.value ?? null)} />
+      <Label labelFor="recheck-size">By how many °C</Label>
+      <Textfield id="recheck-size" placeholder="For example 0.3" defaultValue={size} onChange={field(change(setSize))} />
+      <Label labelFor="recheck-since">Last good calibration (optional)</Label>
+      <Textfield id="recheck-since" placeholder="YYYY-MM-DD. Empty checks every file" defaultValue={since} onChange={field(change(setSince))} />
+      <Inline>
+        <LoadingButton appearance="primary" isLoading={busy} isDisabled={!logger || !direction || !(Number(size) > 0)} onClick={check}>Check past decisions</LoadingButton>
+      </Inline>
+      {result?.reviews ? (
+        <SectionMessage appearance="success" title={`Fresh review opened on ${result.reviews.opened.join(', ')}`}>
+          <Text>The finding is on the batch record. Earlier signatures no longer cover the evidence, so a protected release transition is refused until a person signs again.</Text>
+          {result.reviews.skipped ? <Text>{result.reviews.skipped} affected ticket(s) were left alone because you cannot edit them or a file was in progress.</Text> : null}
+        </SectionMessage>
+      ) : null}
+      {result ? (
+        <Stack space="space.150">
+          <SectionMessage appearance={doubtful ? 'warning' : 'success'} title={doubtful ? `${result.atRisk} release(s) at risk, ${result.inDoubt} rejection(s) in doubt` : 'No signed decision is in doubt'}>
+            <Text>{result.finding.text}. {result.filesCorrected} file(s) corrected, {result.batches} batch(es) replayed. Stored readings and verdicts are unchanged.</Text>
+            {result.hidden ? <Text>{result.hidden} more ticket(s) are affected or checked that you cannot open.</Text> : null}
+            {result.unreadable ? <Text>{result.unreadable} batch(es) could not be fully replayed because stored readings are missing. Check them by hand.</Text> : null}
+          </SectionMessage>
+          <DynamicTable
+            head={head('Work item', 'Batch', 'Decision', 'As recorded', 'Corrected', 'Result')}
+            rows={result.rows.map((r) => {
+              const [appearance, label] = RECHECK[r.result];
+              return {
+                key: `${r.issueKey}-${r.batchId}`,
+                cells: cells(<Link href={`/browse/${r.issueKey}`}>{r.issueKey}</Link>, r.children.length ? `${r.batchId} (split into ${r.children.join(', ')})` : r.batchId,
+                  r.decision ? `${r.decision === 'released' ? 'Released' : 'Rejected'}${r.auto ? ' by rule' : ''}` : 'None yet',
+                  <Inline space="space.050" alignBlock="center"><Outcome outcome={r.was} /><Text size="small">{minutesLeft(r.leftWas)}</Text></Inline>,
+                  <Inline space="space.050" alignBlock="center"><Outcome outcome={r.now} /><Text size="small">{minutesLeft(r.leftNow)}</Text></Inline>,
+                  <Lozenge appearance={appearance}>{label}</Lozenge>),
+              };
+            })}
+            emptyView={<Text>No assessed file from this logger in that period.</Text>}
+          />
+          {doubtful ? (
+            <Inline><LoadingButton appearance="warning" isLoading={busy} onClick={open}>Open a fresh review on these decisions</LoadingButton></Inline>
+          ) : null}
+        </Stack>
+      ) : null}
+      <Text size="small">A constant error is assumed over the whole period. A logger that drifted needs its own assessment.</Text>
+    </Stack>
+  );
+};
+
 const KINDS = { recheck: ['moved', 'Review again'], reject: ['removed', 'Reject advised'], hold: ['moved', 'Hold advised'], release: ['success', 'Release advised'] };
 
 /** The first thing on the page: which tickets wait for a person, most urgent first. */
@@ -322,6 +397,7 @@ export const Hub = () => {
           <Tab>Routes</Tab>
           <Tab>Dispatch plan</Tab>
           <Tab>Pre-ship check</Tab>
+          <Tab>Logger recheck</Tab>
           <Tab>Impact</Tab>
           <Tab>Saved loss</Tab>
           <Tab>Product profiles</Tab>
@@ -366,6 +442,9 @@ export const Hub = () => {
         </TabPanel>
         <TabPanel>
           <PreShip view={view} busy={busy} act={act} />
+        </TabPanel>
+        <TabPanel>
+          <Recheck view={view} busy={busy} act={act} />
         </TabPanel>
         <TabPanel>
           <Stack space="space.300">

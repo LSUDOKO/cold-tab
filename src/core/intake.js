@@ -1,6 +1,6 @@
 // Intake and ticket logic: turns a logger file into a tab entry and keeps the ticket in step.
 import { randomUUID } from 'node:crypto';
-import { assess, checkQuality, classifyExcursions, EngineError, fmtMinutes, judgeAlone, meanKineticTemperature, normalizeReadings, parseLoggerCsv, parseTime, SHAPES, splitByLegs, stressTest, stressText, totalMs, traceRules, unionIntervals } from '../engine/index.js';
+import { assess, checkQuality, classifyExcursions, cleanLogger, EngineError, fmtMinutes, judgeAlone, meanKineticTemperature, normalizeReadings, parseLoggerCsv, parseTime, SHAPES, splitByLegs, stressTest, stressText, totalMs, traceRules, unionIntervals } from '../engine/index.js';
 import { answerCustomer, batchForRequest, decisionAnswer, firstAnswer, unreadableAnswer } from './portal.js';
 import { claimPackHtml, ensureReport, recalculate } from './report.js';
 import { hasUnassessedFiles, isLoggerFile, needsReview, releaseReview, reviewStatus, revisionOf } from './release-review.js';
@@ -54,7 +54,7 @@ export const stressOf = (entry, readings, batch, before) => stressTest({
  * an entry is keyed by batch and file fingerprint, so a repeat changes nothing.
  * A per-batch lock keeps intake in order. The readings, entry and evidence index commit together.
  */
-export async function assessFile(io, { issue, ticket, source, filename, attachmentId = null, bytes, readings, fileHash, observed }) {
+export async function assessFile(io, { issue, ticket, source, filename, attachmentId = null, bytes, readings, fileHash, observed, logger = null }) {
   const parsed = bytes ? parseLoggerCsv(bytes) : { fileHash, readings: normalizeReadings(readings) };
   if (parsed.readings.length > MAX_READINGS) {
     throw new EngineError('too-long', `The file has ${parsed.readings.length} readings; the limit is ${MAX_READINGS}. Split it into shorter files.`);
@@ -62,13 +62,13 @@ export async function assessFile(io, { issue, ticket, source, filename, attachme
   const lock = keys.evidenceLock(ticket.batchId);
   if (!(await io.kv.tryLock(lock))) throw new UserError('Another file is being assessed for this batch. Try again shortly.');
   try {
-    return await commitFile(io, { issue, ticket, source, filename, attachmentId, parsed, rawCount: parsed.rawCount ?? readings?.length ?? null, observed });
+    return await commitFile(io, { issue, ticket, source, filename, attachmentId, parsed, rawCount: parsed.rawCount ?? readings?.length ?? null, observed, logger: parsed.logger ?? cleanLogger(logger) });
   } finally {
     await io.kv.delete(lock);
   }
 }
 
-async function commitFile(io, { issue, ticket, source, filename, attachmentId, parsed, rawCount, observed }) {
+async function commitFile(io, { issue, ticket, source, filename, attachmentId, parsed, rawCount, observed, logger }) {
   const batch = await io.kv.get(keys.batch(ticket.batchId));
   const profile = batch && (await io.kv.get(keys.profile(batch.productProfileId)));
   if (!batch || !profile) throw new UserError(`Batch ${ticket.batchId} or its product profile no longer exists.`);
@@ -79,7 +79,7 @@ async function commitFile(io, { issue, ticket, source, filename, attachmentId, p
   if (existing) return { duplicate: true, entry: existing };
 
   const shipment = ticket.shipmentId ? await io.kv.get(keys.shipment(ticket.shipmentId)) : null;
-  const { entries } = await evidenceOf(io.kv, batch.id);
+  const { index: known, entries } = await evidenceOf(io.kv, batch.id);
   const result = assess({
     readings: parsed.readings, fileHash: parsed.fileHash, profile,
     batch: { budgetMinutes: batch.budgetMinutes, priorMinutes: batch.priorMinutes },
@@ -95,16 +95,16 @@ async function commitFile(io, { issue, ticket, source, filename, attachmentId, p
     shapes: classifyExcursions(parsed.readings, assessment.excursions, profile.highC),
     ...insightOf(assessment, parsed.readings, { profile, appliedAt, rawCount, legCount: shipment?.legs?.length ?? 0 }),
     batchId: batch.id, issueId: issue.id, ticketKey: issue.key, shipmentId: ticket.shipmentId,
-    source, filename, attachmentId, appliedAt, profile, observed: observed ?? null,
+    source, filename, attachmentId, appliedAt, profile, observed: observed ?? null, logger,
   };
   entry.stress = stressOf(entry, parsed.readings, batch, entries);
-  const index = { revision: randomUUID(), files: [...entries.map((e) => e.fileHash), entry.fileHash] };
+  const index = { ...known, revision: randomUUID(), files: [...entries.map((e) => e.fileHash), entry.fileHash] };
   await io.kv.commit([
     [keys.readings(batch.id, entry.fileHash), packReadings(parsed.readings)],
     [entryKey, entry],
     [keys.evidence(batch.id), index],
   ]);
-  return { duplicate: false, entry, revision: index.revision };
+  return { duplicate: false, entry, revision: index.revision, findings: index.findings ?? [] };
 }
 
 export const latestFor = (entries, issueId) => entries.filter((e) => e.issueId === issueId).at(-1) ?? null;
@@ -155,7 +155,7 @@ export function reproduces(batch, entries, latest, packed) {
 }
 
 /** What the evidence behind a decision looks like. Missing evidence is unknown, never ok. It never blocks or changes a verdict. */
-export function reviewChecklist({ latest, ticket, reproduced, status }) {
+export function reviewChecklist({ latest, ticket, reproduced, status, findings = [] }) {
   const row = (code, status, message) => ({ code, status, message });
   const quality = latest?.quality;
   const stress = latest?.stress;
@@ -174,6 +174,9 @@ export function reviewChecklist({ latest, ticket, reproduced, status }) {
     !stress ? row('stress-test', 'unknown', 'The decision has not been stress-tested.')
       : stress.status === 'firm' ? row('stress-test', 'ok', `The recommendation stands across the ±${stress.toleranceC} °C a logger may be off.`)
         : row('stress-test', 'attention', `An error inside the logger's ±${stress.toleranceC} °C tolerance changes the recommendation.`),
+    findings.length ? row('calibration', 'attention', `A logger used on this batch failed a calibration check: ${findings.map((f) => f.logger).join(', ')}.`)
+      : latest?.logger ? row('calibration', 'ok', `No calibration finding is recorded for this batch. The file came from logger ${latest.logger}.`)
+        : row('calibration', 'unknown', 'No logger serial is recorded for this file, so a failed calibration cannot be traced to it.'),
     needsReview(status) ? row('signed-decision', 'attention', 'Review the current batch evidence before relying on the earlier decision.')
       : signoff && !signoff.auto ? row('signed-decision', 'ok', `A person signed off: ${signoff.decision}.`)
       : signoff ? row('signed-decision', 'attention', 'Closed by rule; no person signed the decision.')
@@ -218,7 +221,7 @@ export async function contextLozenge(io, issue) {
 export const decisionMinutes = (ticket, latest) =>
   ticket.signoff && !ticket.signoff.auto && latest ? Math.max(0, Math.round((ticket.signoff.at - latest.appliedAt) / 60000)) : null;
 
-async function publish(io, ticket, latest) {
+export async function publish(io, ticket, latest) {
   const batch = ticket.batchId ? await io.kv.get(keys.batch(ticket.batchId)) : null;
   const status = reviewStatus(batch, ticket, batch && await io.kv.get(keys.evidence(batch.id)));
   const property = {
@@ -245,11 +248,11 @@ const verdictComment = (entry) =>
   `${entry.profile?.source?.kind === 'real' ? '' : 'The product limits are sample data, not real product limits. '}${NOTICE}`;
 
 /** Records a new entry on its ticket: clears any earlier sign-off, auto-closes trivial releases, tells Jira. */
-async function record(io, ticket, entry, revision) {
+async function record(io, ticket, entry, { revision, findings }) {
   if (ticket.signoff && !ticket.signoff.auto) ticket.previousSignoff = ticket.signoff;
   // Keep a previously made human decision visible as historical evidence, including when a new file auto-closes.
-  // A release the logger's own error could overturn is never closed by rule: a person looks at it.
-  ticket.signoff = !ticket.previousSignoff && entry.verdict.autoClose && entry.stress?.status !== 'sensitive'
+  // A release the logger's own error could overturn, or on a batch with a calibration finding, is never closed by rule.
+  ticket.signoff = !ticket.previousSignoff && entry.verdict.autoClose && entry.stress?.status !== 'sensitive' && !findings.length
     ? { decision: 'released', auto: true, by: null, at: io.now(), override: false, fileHash: entry.fileHash,
         evidence: { revision }, reason: `Released by rule: ${entry.verdict.reason}` }
     : null;
@@ -268,8 +271,8 @@ async function record(io, ticket, entry, revision) {
 /** Assesses data that did not arrive as an attachment (a feed or sample data) and records it on the ticket. */
 export async function assessData(io, issue, file) {
   const ticket = await getTicket(io, issue);
-  const { duplicate, entry, revision } = await assessFile(io, { issue, ticket, ...file });
-  if (!duplicate) await record(io, ticket, entry, revision);
+  const { duplicate, entry, ...evidence } = await assessFile(io, { issue, ticket, ...file });
+  if (!duplicate) await record(io, ticket, entry, evidence);
   return { duplicate, entry };
 }
 
@@ -300,7 +303,7 @@ export async function processIssue(io, issueKey, { retryClaimed = false } = {}) 
         throw new EngineError('too-big', `The file is larger than ${MAX_FILE_BYTES / 1024} KB. Split it into shorter files.`);
       }
       const bytes = await io.jira.download(attachment.id);
-      const { duplicate, entry, revision } = await assessFile(io, { issue, ticket, source: 'attachment', filename: attachment.filename, attachmentId: attachment.id, bytes });
+      const { duplicate, entry, ...evidence } = await assessFile(io, { issue, ticket, source: 'attachment', filename: attachment.filename, attachmentId: attachment.id, bytes });
       ticket.seen[attachment.id] = entry.fileHash;
       if (duplicate) {
         await saveTicket(io, ticket);
@@ -308,7 +311,7 @@ export async function processIssue(io, issueKey, { retryClaimed = false } = {}) 
           await io.jira.comment(issue.key, `Cold Tab: ${attachment.filename} was already counted for batch ${entry.batchId} on ${entry.ticketKey}. It was not counted again.`);
         }
       } else {
-        await record(io, ticket, entry, revision);
+        await record(io, ticket, entry, evidence);
         assessed += 1;
       }
     } catch (error) {
@@ -491,6 +494,16 @@ export async function recordOutcome(io, issue, accountId, { outcome, note }) {
   return ticket.outcome;
 }
 
+/** The logger that made this ticket's file, so a failed calibration can be traced to it. Changes no number. */
+export async function setLogger(io, issue, accountId, { serial }) {
+  const logger = cleanLogger(serial);
+  if (!logger) throw new UserError('A logger serial has 2 to 40 letters, digits, dots, dashes, slashes or underscores.');
+  const { ticket, latest } = await latestOf(io, issue);
+  await io.kv.set(keys.entry(latest.batchId, latest.fileHash), { ...latest, logger });
+  ticket.log.push({ at: io.now(), type: 'logger', fileHash: latest.fileHash, from: latest.logger ?? null, to: logger, by: accountId });
+  await saveTicket(io, ticket);
+}
+
 const latestOf = async (io, issue) => {
   const ticket = await getTicket(io, issue);
   const latest = ticket.batchId ? latestFor(await entriesOf(io.kv, ticket.batchId), issue.id) : null;
@@ -576,6 +589,7 @@ export async function panelView(io, issue) {
   const review = releaseReview(batch, ticket, evidence, tab);
   review.newFiles = (await Promise.all(review.newFiles.map(async (file) =>
     file.ticketKey === issue.key || await io.jira.visibleToUser(file.ticketKey) ? file : null))).filter(Boolean);
+  const findings = (evidence.index?.findings ?? []).map(({ files, ...f }) => ({ ...f, own: files.find((x) => x.fileHash === latest?.fileHash) ?? null }));
   const shipment = ticket.shipmentId ? await io.kv.get(keys.shipment(ticket.shipmentId)) : null;
   const packed = latest && (await io.kv.get(keys.readings(latest.batchId, latest.fileHash)));
   const profile = latest?.profile ?? (await io.kv.get(keys.profile(batch.productProfileId)));
@@ -601,15 +615,15 @@ export async function panelView(io, issue) {
     recalc: latest && ticket.recalc?.fileHash === latest.fileHash ? ticket.recalc : null,
     batch: { id: batch.id, priorMinutes: batch.priorMinutes ?? 0, priorNote: batch.priorNote ?? '', parentId: batch.parentId ?? null, children: batch.children ?? [] },
     profile: { name: profile.name, lowC: profile.lowC, highC: profile.highC, version: profile.version, source: profile.source, allowance: profile.allowance ?? 'cumulative', notes: profile.notes ?? '' },
-    tab,
+    tab, findings,
     timeline: tabTimeline(batch, entries),
-    checklist: reviewChecklist({ latest, ticket, status: review.status, reproduced: latest ? reproduces(batch, entries, latest, packed).same : undefined }),
+    checklist: reviewChecklist({ latest, ticket, status: review.status, findings, reproduced: latest ? reproduces(batch, entries, latest, packed).same : undefined }),
     history: entries.map((e) => ({
       fileHash: e.fileHash, ticketKey: e.ticketKey, filename: e.filename, appliedAt: e.appliedAt, addedMinutes: e.tab.addedMinutes,
       balanceMinutes: e.tab.balanceMinutes, outcome: e.verdict.outcome, mine: e.issueId === issue.id,
     })),
     latest: latest && {
-      filename: latest.filename, fileHash: latest.fileHash, source: latest.source, appliedAt: latest.appliedAt, verdict: latest.verdict,
+      filename: latest.filename, logger: latest.logger ?? null, fileHash: latest.fileHash, source: latest.source, appliedAt: latest.appliedAt, verdict: latest.verdict,
       tab: latest.tab, stats: latest.stats, mktC: latest.mktC, gaps: latest.gaps, custody: latest.custody,
       excursions: latest.excursions.map(({ direction, start, end, minutes, peakC, openStart, openEnd }, i) => {
         const shape = latest.shapes?.[i] ?? null;

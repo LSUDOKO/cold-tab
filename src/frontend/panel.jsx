@@ -89,6 +89,7 @@ const StressTest = ({ stress }) => {
       <Heading size="small">Decision stress test</Heading>
       <SectionMessage appearance={sensitive ? 'warning' : stress.outcome === 'release' ? 'success' : 'information'} title={stress.headline}>
         {stress.lines.map((line) => <Text key={line}>{line}</Text>)}
+        {stress.settle ? <Text>{stress.settle}</Text> : null}
         {stress.gapsWarm ? <Text>If all {fmtMinutes(stress.gapsWarm.missingMinutes)} with no readings had been warm, the batch would {stress.gapsWarm.overdrawn ? `be over budget by ${fmtMinutes(-stress.gapsWarm.balanceMinutes)}` : `have ${fmtMinutes(stress.gapsWarm.balanceMinutes)} left`}.</Text> : null}
         {sensitive ? <Text>A person must decide this one. Cold Tab does not close it by rule.</Text> : null}
       </SectionMessage>
@@ -100,6 +101,33 @@ const StressTest = ({ stress }) => {
           { label: 'Warm time before review', value: fmtMinutes(stress.minutesToReview), hint: 'On this batch, after this file' },
         ]}
       />
+    </Stack>
+  );
+};
+
+const left = (minutes) => (minutes < 0 ? `${fmtMinutes(-minutes)} over budget` : `${fmtMinutes(minutes)} left`);
+
+/** A logger used on this batch failed its calibration. The stored verdict stays; the corrected one stands beside it. */
+const Findings = ({ findings }) => findings.map((f) => (
+  <SectionMessage key={`${f.logger}-${f.at}`} appearance="warning" title={`Logger ${f.logger} was found to read ${Math.abs(f.errorC)} °C ${f.errorC < 0 ? 'low' : 'high'}`}>
+    {f.own ? <Text>With corrected readings this file gives {VERDICTS[f.own.now][1]} and leaves the batch {left(f.own.leftNow)}. As recorded it gave {VERDICTS[f.own.was][1]}, with {left(f.own.leftWas)}.</Text> : <Text>This ticket's file is not affected, but another file on the same batch is.</Text>}
+    <Text size="small">The stored readings and verdict are unchanged. A person decides with both results in view.</Text>
+    <Inline space="space.100" alignBlock="center"><Text size="small">Recorded on {when(f.at)} by</Text><User accountId={f.by} /></Inline>
+  </SectionMessage>
+));
+
+/** Which logger made the file. A serial written in the file fills this in by itself. */
+const Logger = ({ logger, busy, act }) => {
+  const [serial, setSerial] = useState('');
+  if (logger) return <Text size="small">Logger serial: {logger}</Text>;
+  return (
+    <Stack space="space.100">
+      <Label labelFor="logger-serial">Logger serial number</Label>
+      <Text size="small">With it, Cold Tab can find this decision again if the logger later fails its calibration.</Text>
+      <Inline space="space.100">
+        <Textfield id="logger-serial" placeholder="For example TT-004512" defaultValue={serial} onChange={field(setSerial)} />
+        <LoadingButton isLoading={busy} isDisabled={serial.trim().length < 2} onClick={() => act('setLogger', { serial })}>Save the serial</LoadingButton>
+      </Inline>
     </Stack>
   );
 };
@@ -538,9 +566,11 @@ export const Panel = () => {
       {latest ? (
         <>
           <EvidenceReview review={view.review} />
+          <Findings findings={view.findings} />
           <Verdict latest={latest} />
           <StressTest stress={latest.stress} />
           <Quality quality={latest.quality} />
+          <Logger logger={latest.logger} busy={busy} act={act} />
           <Tab view={view} />
           <LineChart data={view.chart} xAccessor={0} yAccessor={1} colorAccessor={2} title="Temperature (°C)" height={280} />
           <Excursions latest={latest} />

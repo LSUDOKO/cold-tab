@@ -95,7 +95,7 @@ async function overRate(io) {
 /**
  * Handles one feed call and returns the key of a fixed response (the web trigger is static, so nothing
  * from storage can leave through it).
- * Body: { shipmentId, batchId, issueKey?, origin?, destination?, legs?, readings?: [{t, c}], epcis? }
+ * Body: { shipmentId, batchId, logger?, issueKey?, origin?, destination?, legs?, readings?: [{t, c}], epcis? }
  */
 export async function handleFeed(io, request) {
   if (await overRate(io)) return 'rate-limited';
@@ -136,7 +136,7 @@ export async function handleFeed(io, request) {
     if (ticket.batchId && ticket.batchId !== batchId) return 'bad-request';
     await io.kv.set(keys.ticket(issue.id), { ...ticket, batchId, shipmentId });
     const fileHash = sha256(Buffer.from(JSON.stringify({ shipmentId, batchId, readings })));
-    await assessData(io, issue, { source: 'feed', filename: `feed-${shipmentId}.json`, fileHash, readings, observed: epcis.observed });
+    await assessData(io, issue, { source: 'feed', filename: `feed-${shipmentId}.json`, fileHash, readings, observed: epcis.observed, logger: payload.logger });
     return 'accepted';
   } catch (error) {
     if (error instanceof SyntaxError || error instanceof UserError || error instanceof EngineError) return 'bad-request';

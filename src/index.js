@@ -1,15 +1,16 @@
 // Forge entry points: a resolver per screen, the issue-context status, the attachment trigger, the agent tools and the feed.
 import Resolver from '@forge/resolver';
 import { adminView, createBatch, hubView, loadSamples, requireAdmin, splitBatch, rotateFeedSecret, saveFeedProject, savePortalProject, saveProfile, saveReportSpace, saveRouteMemory } from './core/admin.js';
+import { openReviews, recheckLogger } from './core/calibration.js';
 import { handleFeed } from './core/feed.js';
 import { ensureApprover, goalsFor, linkProcedurePage, saveDefaultApprover, saveRouteTeam } from './core/graph.js';
 import { graphReads, healthCheck, migrate } from './core/health.js';
-import { contextLozenge, createClaimPack, linkTicket, panelView, processCreated, processIssue, publishReport, recalculateTicket, recordOutcome, requireTicketEdit, saveTicketLegs, signOff } from './core/intake.js';
+import { contextLozenge, createClaimPack, linkTicket, panelView, processCreated, processIssue, publishReport, recalculateTicket, recordOutcome, requireTicketEdit, saveTicketLegs, setLogger, signOff } from './core/intake.js';
 import { validateRelease } from './core/release-review.js';
 import { preShipCheck } from './core/routes.js';
 import { draftGoalUpdate, saveSavingsSettings } from './core/savings.js';
 import { UserError } from './core/store.js';
-import { assessExcursion, dispatchPlanTool as planDispatch, explainVerdict, getLotBudget, laneRisk, preShip, preShipClearance } from './core/tools.js';
+import { assessExcursion, dispatchPlanTool as planDispatch, explainVerdict, getLotBudget, laneRisk, loggerRecheck, preShip, preShipClearance } from './core/tools.js';
 import { EngineError } from './engine/index.js';
 import { io } from './forge-io.js';
 
@@ -69,6 +70,10 @@ panelResolver.define('saveLegs', safely(async ({ payload, context }) => {
   await saveTicketLegs(io, await editableIssueOf(context), payload.legs, { origin: payload.origin, destination: payload.destination });
   return panelScreen(context);
 }));
+panelResolver.define('setLogger', safely(async ({ payload, context }) => {
+  await setLogger(io, await editableIssueOf(context), context.accountId, payload);
+  return panelScreen(context);
+}));
 panelResolver.define('claimPack', safely(async ({ context }) => {
   await createClaimPack(io, await editableIssueOf(context));
   return panelScreen(context);
@@ -124,6 +129,12 @@ hubResolver.define('splitBatch', safely(async ({ payload, context }) => {
 }));
 // Answers with the check alone; the screen keeps its view.
 hubResolver.define('preShip', safely(({ payload, context }) => (only('jira:globalPage', context), preShipCheck(io, { batchId: payload.batchId, routeKey: payload.routeKey }))));
+hubResolver.define('recheckLogger', safely(({ payload, context }) => (only('jira:globalPage', context), recheckLogger(io, payload))));
+hubResolver.define('openReviews', safely(async ({ payload, context }) => {
+  only('jira:globalPage', context);
+  const reviews = await openReviews(io, context.accountId, payload);
+  return { ...(await hubView(io)), reviews, recheck: await recheckLogger(io, payload) };
+}));
 export const hub = hubResolver.getDefinitions();
 
 // The admin page is shown to Jira admins only, and this resolver is referenced by that page alone.
@@ -186,6 +197,7 @@ export const laneRiskTool = tool((p) => laneRisk(io, { origin: p.origin, destina
 export const preShipTool = tool((p) => preShip(io, { batchId: p.batchId, origin: p.origin, destination: p.destination }));
 export const explainVerdictTool = tool((p) => explainVerdict(io, { issueKey: p.issueKey || p.context?.jira?.issueKey }));
 export const dispatchPlanTool = tool((p) => planDispatch(io, { destination: p.destination }));
+export const loggerRecheckTool = tool((p) => loggerRecheck(io, { logger: p.logger, errorC: p.errorC, since: p.since }));
 export const preShipClearanceTool = tool((p) => preShipClearance(io, { batchId: p.batchId, origin: p.origin, destination: p.destination }));
 
 /** The feed. Responses are fixed in the manifest, so no stored data can leave through this door. */
