@@ -87,6 +87,36 @@ Some vaccines may spend only a limited total time out of the refrigerator, added
 | The code is tested | 193 of 193 automated tests pass; CI also refuses sample outputs that no longer match the code | [Tests](test/), [CI](.github/workflows/ci.yml) |
 | You can try it now | The same engine files run in your browser, on sample cases or on your own logger file | [Try page](https://cold-tab.adoranto737.workers.dev/try) |
 
+## Technology: one evidence engine across the Atlassian platform
+
+- **One Forge app, five Atlassian surfaces.** 15 Forge functions run in Jira, Jira Service Management, Confluence, Rovo and the Teamwork Graph, with no outside backend and no outbound access. The manifest uses `jira:issuePanel`, `jira:issueContext`, `jira:globalPage`, `jira:adminPage`, `jira:workflowValidator`, `jira:entityProperty`, `rovo:agent`, `rovo:skill`, `rovo:mcp`, actions, a trigger and a web trigger. [See the manifest](manifest.yml)
+- **A deterministic rules engine, not a prompt.** Interval union counts each warm minute once when loggers overlap. Mean kinetic temperature and nine ordered rules give the recommendation. The same files run in Jira, in the tests and in your browser. [See the rules](src/engine/verdict.js)
+- **Versioned evidence under a lock.** Each batch has one evidence record with a revision number. A new file, its result and the new revision are saved together. The signature, the workflow validator, the Confluence report and the agent all check that revision. [See the intake code](src/core/intake.js)
+- **Teamwork Graph that changes what happens.** `confluencePageOwners` picks the approver, `atlassianUserInTeams` and `atlassianTeamMembers` find who fixes a route, and `jiraWorkItemGoals` finds the goal. Every query runs as the viewer and never writes. [See the graph code](src/core/graph.js)
+- **Rovo and MCP on one set of tools.** The agent has eight read-only actions and two skills, and a Forge MCP server offers the same eight tools. No language model decides or signs. The MCP server has not yet been used from an outside client. [See Rovo at work](docs/proof/34-rovo-impact-assessment.jpg)
+- **193 automated tests** run on Node 22 and 24 for every change. [See the tests](test)
+
+## Innovation: a signature that knows its evidence
+
+Stability budgets exist on other platforms. On competitors' public pages we did not find these two ideas: a signature that expires with its evidence, and a failed logger traced back through signed decisions.
+
+- **The signature expires.** It is tied to the evidence revision it was made on. When a file on another ticket changes the batch, the old signature stops counting and Jira refuses the move. [See it refused](docs/proof/49-stale-release-blocked-in-jira.jpg)
+- **The past can be checked again.** Enter a failed logger's serial and error. Every batch that used it is recalculated in order, including split batches, while stored readings stay unchanged. [See the recheck](docs/proof/55-logger-recheck-release-at-risk.jpg)
+- **The answer tests itself.** The rules run again with readings shifted in 0.01 °C steps, up to ±0.5 °C. Our sample near miss flips from Release to Hold at 0.21 °C, and the signer sees that first. [See the stress test](docs/proof/50-stress-test-near-miss.jpg)
+- **Warm time becomes stock.** The dispatch plan gives the hardest route the batch with the least time left that still arrives safely. [See the plan](docs/proof/47-hub-dispatch-plan.jpg)
+
+## Product: one flow from logger file to audit record
+
+1. **Attach** a logger file to a Jira ticket. It is assessed with no button to press.
+2. **Count.** Its warm time is added to the batch, across every ticket.
+3. **See** the result, the time left and the stress test in the panel.
+4. **Sign** with a written reason, as the approver the Teamwork Graph found.
+5. **Prove.** A Confluence report holds everything an auditor needs to recalculate it.
+
+If the evidence changes, the ticket goes back to the top of **Needs a decision**. [See it return](docs/proof/52-late-file-reopens-release.jpg)
+
+Every control is native Atlassian UI Kit. A status always has a word as well as a colour, warnings stay above the sign-off, and sample limits always carry a badge. [See the panel](docs/proof/57-one-screen-decision.jpg)
+
 ## Why it matters
 
 **Someone has to decide, again and again, whether medicine that got warm may still be used.** In one health region of Brazil, [341 reports over eight years](https://doi.org/10.1590/0034-7167-2019-0762) covered **398,336 vaccine doses** with a temperature change. **58.6% were given to patients and 41.4% were thrown away.** Each of those reports ended in the decision Cold Tab is built for.
@@ -342,10 +372,10 @@ Codegeist weighs five criteria equally. Each row links to evidence a judge can o
 
 | Criterion | What Cold Tab does | Evidence |
 | --- | --- | --- |
-| **Technological implementation** | A deterministic engine with nine ordered rules, replayed three ways: across files, across logger error and across a failed calibration. A batch has one evidence record with a lock and a revision; signatures, the Jira workflow validator, reports and agents all check that same revision. Eight read-only Rovo/MCP tools. 193 automated cases, and CI refuses sample outputs that no longer match the code | [The hard parts](#under-the-hood-the-hard-parts), [recheck](src/core/replay.js), [release review](src/core/release-review.js), [tests](test/), [manifest](manifest.yml) |
-| **Design** | The overview opens on the decisions that wait for a person, most urgent first. A ticket answers four questions on one screen: what do the rules say, how sure are they, what is left, and who signs. The evidence, batch history, handovers and record sit in four tabs below. Native UI Kit, so it looks and behaves like Jira | [Walkthrough](JUDGES.md), [design notes](#design-one-screen-for-one-decision), [live ticket](docs/proof/57-one-screen-decision.jpg), [live overview](docs/proof/46-hub-needs-a-decision.jpg) |
+| **Technological implementation** | A deterministic engine with nine ordered rules, replayed three ways: across files, across logger error and across a failed calibration. A batch has one evidence record with a lock and a revision; signatures, the Jira workflow validator, reports and agents all check that same revision. Eight read-only Rovo/MCP tools. 193 automated cases, and CI refuses sample outputs that no longer match the code | [Technology](#technology-one-evidence-engine-across-the-atlassian-platform), [the hard parts](#under-the-hood-the-hard-parts), [recheck](src/core/replay.js), [release review](src/core/release-review.js), [tests](test/), [manifest](manifest.yml) |
+| **Design** | The overview opens on the decisions that wait for a person, most urgent first. A ticket answers four questions before any tab is opened: what do the rules say, how sure are they, what is left, and who signs. The evidence, batch history, handovers and record sit in four tabs below. Native UI Kit, so it looks and behaves like Jira | [Walkthrough](JUDGES.md), [design notes](#design-one-screen-for-one-decision), [live ticket](docs/proof/57-one-screen-decision.jpg), [live overview](docs/proof/46-hub-needs-a-decision.jpg) |
 | **Potential impact** | One Brazilian region alone had to decide on 398,336 doses after temperature changes. Cold Tab shows the person who signs the exposure that single tickets hide, and the earlier releases that new evidence puts in doubt. Three US vaccine labels limit the total time out of the refrigerator. Tested on real vaccine carrier recordings, with the limits stated | [Labels](#real-labels-count-the-total), [real data](docs/real-data.md), [why it matters](#why-it-matters) |
-| **Innovation** | The verdict says how much logger error it can take. A signature covers a named set of evidence and expires when that changes. A failed calibration is traced back through past decisions | [Stress test](docs/proof/output/13-stress-test-near-miss.json), [late file](docs/proof/output/12-late-evidence-release-review.json), [recheck](docs/proof/output/16-logger-recheck.json) |
+| **Innovation** | The verdict says how much logger error it can take. A signature covers a named set of evidence and expires when that changes. A failed calibration is traced back through past decisions | [Innovation](#innovation-a-signature-that-knows-its-evidence), [stress test](docs/proof/output/13-stress-test-near-miss.json), [late file](docs/proof/output/12-late-evidence-release-review.json), [recheck](docs/proof/output/16-logger-recheck.json) |
 | **Presentation** | An eight-minute walkthrough on sample data, dated live screenshots and recordings, and a proof index that separates live evidence from test output | [JUDGES.md](JUDGES.md), [proof index](docs/proof/) |
 
 ### How this differs from a usual excursion check
@@ -693,4 +723,4 @@ The public landing page in `site/` is a separate static Cloudflare Workers proje
 - The **logo** ([docs/brand/logo.png](docs/brand/logo.png), 1024 px; [icon.png](docs/brand/icon.png), 256 px) is a glass budget ring with a gap where the allowance is used, around a torn receipt (the tab) with a snowflake. The **banner** is rendered from [docs/brand/banner.html](docs/brand/banner.html) with headless Chrome in the site's fonts (Outfit, GFS Didot, JetBrains Mono).
 - The **journey animation** is an HTML page ([site/journey.html](site/journey.html)) rendered frame by frame to GIF with headless Chrome and FFmpeg.
 
-**MIT licensed. Decision support only. A qualified person makes the release decision.**
+**MIT licensed. Decision support only. If a product profile allows it, a very short, clean excursion can be closed by rule; every other release needs a person's signature.**
