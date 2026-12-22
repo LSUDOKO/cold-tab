@@ -3,6 +3,7 @@
 // The dataset, the method and what the numbers do not show are described in docs/real-data.md.
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
+import { REFERENCE_PROFILES } from '../src/core/profiles.js';
 import { SAMPLE_PROFILES } from '../src/core/sample.js';
 import { MAX_FILE_BYTES, MAX_READINGS } from '../src/core/intake.js';
 import { assess, judgeAlone, parseLoggerCsv, stressTest } from '../src/engine/index.js';
@@ -23,6 +24,10 @@ const WINDOWS = [
 
 const profile = SAMPLE_PROFILES.find((p) => p.id === 'sample-vaccine');
 const batch = { budgetMinutes: profile.budgetMinutes };
+// Added on 22 December 2026, after the results with sample limits were known, and committed before this part was run.
+// The same trips are judged again with the limits on three US labels, which count the total time out of the
+// refrigerator and set no limit on one excursion. Every product and every window is reported.
+const LABELS = REFERENCE_PROFILES.filter((p) => p.allowance === 'cumulative');
 const add = (tally, key, n = 1) => { tally[key] = (tally[key] ?? 0) + n; };
 
 /** What a logger measured, from the study phase in its folder and the post and role code in its file name. */
@@ -101,7 +106,7 @@ function summarize(rows) {
  * empty tab and with the earlier trips of the same batch on it. The batch goes on while both say release. When
  * either says hold or reject, a person would stop it, so the next trip starts a new batch with an empty tab.
  */
-function repeatTrips(rows) {
+function repeatTrips(rows, limits = profile) {
   const s = { places: 0, trips: 0, batches: 0, stoppedByTheTripItself: 0, stoppedOnlyByEarlierTrips: { all: 0, rules: {}, onTripNumber: {} }, stillGoingAtTheEnd: 0, longestRunOfTrips: 0 };
   const places = new Map();
   for (const x of rows) {
@@ -114,10 +119,11 @@ function repeatTrips(rows) {
     for (const trip of trips.sort((a, b) => a.start - b.start)) {
       s.trips += 1;
       if (!onTab.length) s.batches += 1;
-      const input = { readings: trip.readings, fileHash: String(trip.start), profile, batch };
+      const input = { readings: trip.readings, fileHash: String(trip.start), profile: limits, batch: { budgetMinutes: limits.budgetMinutes } };
+      const alone = limits === profile ? trip.result : assess(input);
       const withHistory = assess({ ...input, entries: onTab });
       s.longestRunOfTrips = Math.max(s.longestRunOfTrips, onTab.length + 1);
-      if (trip.result.verdict.outcome !== 'release') { s.stoppedByTheTripItself += 1; onTab = []; continue; }
+      if (alone.verdict.outcome !== 'release') { s.stoppedByTheTripItself += 1; onTab = []; continue; }
       if (withHistory.verdict.outcome !== 'release') {
         s.stoppedOnlyByEarlierTrips.all += 1;
         add(s.stoppedOnlyByEarlierTrips.rules, `${withHistory.verdict.outcome}: ${withHistory.verdict.rule}`);
@@ -225,7 +231,7 @@ const results = WINDOWS.map(({ id, hours, from, about }) => {
   }
   const only = (role, phase) => summarize(rows.filter((r) => r.what.role === role && (!phase || r.what.phase === phase)));
   return {
-    id, about, repeatTrips: { all: repeatTrips(rows), freezePreventive: repeatTrips(rows.filter((x) => x.what.role === 'I')), standard: repeatTrips(rows.filter((x) => x.what.role === 'S')) }, usesFound: uses.length, usesLeftOut: left, ...summarize(rows),
+    id, about, repeatTripsWithLabelLimits: Object.fromEntries(LABELS.map((p) => [p.id, repeatTrips(rows, p)])), repeatTrips: { all: repeatTrips(rows), freezePreventive: repeatTrips(rows.filter((x) => x.what.role === 'I')), standard: repeatTrips(rows.filter((x) => x.what.role === 'S')) }, usesFound: uses.length, usesLeftOut: left, ...summarize(rows),
     freezePreventive: only('I'), standard: only('S'),
     freezePreventiveByPhase: { '1a, dummy vaccine': only('I', '1a'), '1b, dummy vaccine': only('I', '1b'), '2, real vaccine': only('I', '2') },
   };

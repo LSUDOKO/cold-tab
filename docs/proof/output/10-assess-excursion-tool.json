@@ -61,7 +61,7 @@
   },
   "file": {
     "name": "sample-bad-handover.csv",
-    "assessedAt": "2026-12-10T00:00:33.000Z",
+    "assessedAt": "2026-12-10T00:00:36.000Z",
     "readings": 145,
     "firstReadingAt": "2026-12-01T00:00:00.000Z",
     "lastReadingAt": "2026-12-02T00:00:00.000Z",
@@ -145,7 +145,7 @@
     "decision": "released",
     "closedByRule": false,
     "byAccountId": "acc-qp",
-    "at": "2026-12-10T00:00:48.000Z",
+    "at": "2026-12-10T00:00:51.000Z",
     "reason": "Stability data covers the extra warm time.",
     "overridesRecommendation": false
   },
@@ -181,11 +181,11 @@
   },
   "outcomeAfterDecision": {
     "outcome": "used",
-    "at": "2026-12-10T00:00:53.000Z",
+    "at": "2026-12-10T00:00:56.000Z",
     "note": "Administered at the regional clinic."
   },
   "repeatable": {
-    "engineVersion": "1.1.0",
+    "engineVersion": "1.2.0",
     "profileVersion": 1,
     "fileFingerprint": "ff2b2b423f6963264d241c827a386637c4e2ab4619e8d7a528fbac3a5d5b9a20"
   }

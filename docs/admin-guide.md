@@ -25,7 +25,7 @@ The overview's onboarding status reads five stored facts: profiles, batches, fil
 
 Profiles include safe range, budget, hold fraction, optional single excursion/maximum/freeze constraints, allowance type, source and notes. Real sources require a title and HTTPS link. Every save increments profile version; a batch keeps its original budget. Subsequent files can use the current profile, so revalidate changes and don't treat a changed profile as a retroactive release.
 
-Three bundled profiles are **sample**. Gardasil 9 and MenFive are sourced examples with one-time allowances and stated omissions; source citations do not replace manufacturer/site-specific validation. Recheck current documents before use.
+Three bundled profiles are **sample**. Five are sourced examples with stated omissions: three US labels with a cumulative limit (Gardasil 9, Prevnar 20, Comirnaty prefilled syringe) and two WHO one-time allowances (Gardasil 9, MenFive). The US labels give no mean-temperature limit, so that rule is off for them, and it stays off when you edit them here; source citations do not replace manufacturer/site-specific validation. Recheck current documents before use.
 
 A batch ID permits letters, numbers, dots, dashes and underscores, up to 80 characters. Earlier warm minutes must be a nonnegative integer, with a note when nonzero. Monetary value is optional; choose a consistent currency under Saved loss.
 

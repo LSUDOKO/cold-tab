@@ -11,7 +11,7 @@
       "priorNote": "Inherited from parent batch SAMPLE-LOT-A when it was split (1 file on its tab).",
       "value": null,
       "parentId": "SAMPLE-LOT-A",
-      "createdAt": 1796860856000
+      "createdAt": 1796860859000
     },
     {
       "id": "SAMPLE-LOT-A2",
@@ -22,7 +22,7 @@
       "priorNote": "Inherited from parent batch SAMPLE-LOT-A when it was split (1 file on its tab).",
       "value": null,
       "parentId": "SAMPLE-LOT-A",
-      "createdAt": 1796860856000
+      "createdAt": 1796860859000
     }
   ]
 }

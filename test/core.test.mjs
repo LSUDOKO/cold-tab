@@ -40,7 +40,7 @@ test('sample data: a fresh install shows release, hold, reject and a near miss t
   assert.deepEqual(await processIssue(io, sample.issueKeys[1]), { linked: true, assessed: 0 });
   const hub = await hubView(io);
   assert.deepEqual(hub.batches.map((b) => b.tab.balanceMinutes), [700, 58, -60, 720, 220, 660]);
-  assert.equal(hub.profiles.length, 5, 'three sample profiles and two sourced ones');
+  assert.equal(hub.profiles.length, 8, 'three sample profiles and two sourced ones');
 });
 
 test('attachment flow: link, assess once, never count a file twice', async () => {

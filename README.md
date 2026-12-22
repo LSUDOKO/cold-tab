@@ -11,7 +11,7 @@
 
 <p align="center">
   <img alt="Atlassian Forge" src="https://img.shields.io/badge/Atlassian%20Forge-live%20on%20Jira%20%2B%20Confluence-0b3d2a?style=for-the-badge&labelColor=000000">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-186%20passing-17744f?style=for-the-badge&labelColor=000000">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-188%20passing-17744f?style=for-the-badge&labelColor=000000">
   <img alt="Rovo agent and MCP" src="https://img.shields.io/badge/Rovo%20%2B%20MCP-8%20tools-3dbb82?style=for-the-badge&labelColor=000000">
   <img alt="Codegeist 2026" src="https://img.shields.io/badge/Codegeist-2026-b8e6cc?style=for-the-badge&labelColor=000000">
   <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-0b3d2a?style=for-the-badge&labelColor=000000">
@@ -32,6 +32,82 @@
 </p>
 
 Built for [Atlassian Codegeist 2026](https://codegeist2026.devpost.com/), Apps for Specialized Industries. Forge hosts the app, storage and UI Kit screens; Jira holds the work; Confluence holds the reports; Teamwork Graph supplies context; Rovo explains stored results. **No language model decides a verdict.**
+
+## In one minute
+
+**The problem.** Some vaccines may spend only a limited total time out of the refrigerator, added up over every trip. Teams usually judge one temperature incident per ticket, so nobody sees the total. Later, a late logger file or a failed calibration can undo a release that was already signed, and the signature still looks valid.
+
+**What Cold Tab does.** It keeps one running tab of warm time per batch across all Jira tickets, recommends release, hold or reject by nine fixed rules, says how much logger error that answer can take, and lets a person sign. When the evidence changes, the signature expires.
+
+| Claim | Measured result | Check it |
+| --- | --- | --- |
+| Real labels need a running count | The US labels of Gardasil 9 (72 h), Prevnar 20 (96 h) and Comirnaty syringes (12 h) limit the *total* time out of the refrigerator | [Sources](#real-labels-count-the-total) |
+| The count changes decisions on real temperatures | With the 12 h label limit, 37 of 236 assumed batches were stopped only by their earlier trips. With 72 h and 96 h: 1 and 0 in the same window, up to 22 of 327 in a longer one | [All results](#tested-on-526-real-recordings) |
+| Logger error changes decisions too | Of 239 real eight-hour trips that our sample limits would release, 14 change with an error inside ±0.5 °C | [Study](docs/real-data.md) |
+| A signed release expires when evidence arrives | Done on the live Jira site: signed, overtaken by a late file, then rejected on both files | [Step by step](#what-happened-on-the-live-site) |
+| A failed logger is traced to past decisions | Done on the live site: one release at risk, three that stand | [Step by step](#what-happened-on-the-live-site) |
+| The code is tested | 188 of 188 automated tests pass; CI refuses proof files that no longer match the code | [Tests](test/), [CI](.github/workflows/ci.yml) |
+| You can try it now | The same engine files run in your browser, on sample cases or on your own logger file | [Try page](https://cold-tab.adoranto737.workers.dev/try) |
+
+## The proof, in words
+
+The screenshots further down show these results. This part says what is in them, so you can check the claims without opening a picture.
+
+### Real labels count the total
+
+| Product and label | Total time allowed at 8 to 25 °C | A limit on one excursion? |
+| --- | --- | --- |
+| [Comirnaty prefilled syringe](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=48c86164-de07-4041-b9dc-f2b5744714e5), US, revised 8/2026 | 12 hours | None given |
+| [Gardasil 9](https://www.merck.com/product/usa/pi_circulars/g/gardasil_9/gardasil_9_pi.pdf), US, revised 03/2025 | 72 hours, over multiple excursions | None given |
+| [Prevnar 20](https://www.pfizermedical.com/prevnar-20/storage-handling), US | 96 hours, over multiple excursions | None given |
+
+With a limit like this, one ticket cannot answer the question. You need every earlier excursion of the same batch. [Alberta's vaccine storage policy](https://open.alberta.ca/dataset/2e463027-d2fd-4635-84d1-5e289c21c8e9/resource/4f9a6f7e-6086-4003-8ae7-7111332fcebf/download/aip-alberta-vaccine-storage-policy.pdf) asks for exactly that: when a vaccine has a second excursion, the report must give the dates and places of the earlier ones. Cold Tab collects them by itself.
+
+All three are in the app as [sourced profiles](src/core/profiles.js), next to two WHO profiles with a one-time allowance. The labels also have terms the app does not track, such as time at 0 to 2 °C; each profile says so.
+
+### What happened on the live site
+
+One session on 22 December 2026, on a real Jira Cloud site with the Forge development build. The tickets and limits are sample data. The pictures are [51 to 56](docs/proof/README.md#late-file-and-logger-recheck-22-december-2026).
+
+1. **A release is signed.** Ticket COLD-2 has two warm incidents, and each passes alone. The batch has 58 minutes left of 12 hours. A person signs a release. The signature covers one logger file.
+2. **A late file arrives.** One press sends a second logger file on another ticket, COLD-14. The batch is now 1 hour 2 minutes over its budget.
+3. **The signature expires.** COLD-2 moves to the top of the list as "Review required". The panel names the new file, shows the old and new balance, and keeps the earlier signature as history.
+4. **The person decides again.** They reject the batch, this time signing against both files. The count of batches kept from scrap drops from 2 to 1.
+5. **A logger fails calibration.** Logger SAMPLE-LOG-1 is found to read 0.3 °C low. Cold Tab replays every batch it touched. The released batch on COLD-8 falls from 12 hours left to 6 hours 55 minutes, and Release becomes Hold. Three other decisions stand.
+6. **The doubtful release is reopened.** After the finding is recorded, COLD-8 asks for a fresh signature. The stored readings and the first verdict are unchanged.
+
+In earlier sessions on the same site, Jira refused to move an unsigned ticket to Done with Cold Tab's message (HTTP 400 through REST) and let a signed one through (204). The Rovo agent quoted the panel's numbers from Cold Tab's tools.
+
+The session also exposed two faults in our own screens. Both were fixed the same day and are listed in the [proof index](docs/proof/README.md).
+
+### Tested on 526 real recordings
+
+We ran the app's own parser and rules on public logger files from vaccine carriers in Nepal (PATH and BP Koirala Institute, [CC BY 4.0](https://doi.org/10.17632/j277dvs69g.1)). They took no part in this work and do not endorse it.
+
+**Files.** At first the parser read 0 of 526. It now reads 287 as they are. The app can assess 224 of those, and 129 more once a person confirms that a file without a header is in °C: 353 in all. The rest are refused with a reason, mostly for having more than 5,000 readings.
+
+**Does the running tab matter?** We followed each carrier from trip to trip. The table shows batches stopped **only by earlier trips**, out of all batches. In brackets: those over the limit itself; the rest were held because less than a quarter was left.
+
+| Limits used | Main: 8 h from cold | 24 h from cold | 24 h with cool-down |
+| --- | --- | --- | --- |
+| Comirnaty prefilled syringe, 12 h in total | **37 of 236** (22) | 1 of 267 (1) | 9 of 410 (3) |
+| Gardasil 9, 72 h in total | 1 of 204 (0) | 15 of 214 (0) | 22 of 327 (2) |
+| Prevnar 20, 96 h in total | 0 of 204 (0) | 9 of 209 (0) | 16 of 320 (0) |
+| Our invented sample limits | 0 of 296 (0) | 0 of 274 (0) | 3 of 423 (0) |
+
+**Read this with care.** The temperatures and their order are real. That one batch went on every trip is our assumption, because the files do not say what was inside, and the carriers did not hold these products. The label rows were added after we saw the last row; their method was committed before they were run, and all nine results are here. [Method, limits and how to repeat it](docs/real-data.md).
+
+### What the 188 tests cover
+
+| Area | Tests | Examples of what must hold |
+| --- | --- | --- |
+| Engine, parser, unit confirmation, real file formats | 45 | A °F file is refused; overlapping loggers spend each minute once; a file with no unit is never closed by rule |
+| Stress test and dispatch plan | 20 | The smallest error that changes the answer is found; an overdrawn batch is never offered for shipping |
+| Failed logger, late files, stale signatures | 35 | A late file on another ticket ends a release; a duplicate upload does not; sub-lots inherit warm time |
+| Jira app, samples, insights, timeline, tools | 50 | Two sample incidents pass alone and the tab holds; tools return stored numbers only |
+| Teamwork Graph, reports, portal, feed, custody | 26 | A report can be recalculated from stored readings; a wrong feed secret is refused |
+| Sourced labels and the try page | 9 | Four 20-hour trips each pass a 72-hour label alone; the fourth is rejected on the tab |
+| Honest labels on screens | 3 | Sample limits always carry a badge |
 
 ## Why a tab?
 
@@ -103,9 +179,9 @@ Codegeist weighs five criteria equally. Each row links to evidence a judge can o
 
 | Criterion | What Cold Tab does | Evidence |
 | --- | --- | --- |
-| **Technological implementation** | A deterministic engine with nine ordered rules, replayed three ways: across files, across logger error and across a failed calibration. A batch has one evidence record with a lock and a revision; signatures, the Jira workflow validator, reports and agents all check that same revision. Eight read-only Rovo/MCP tools. 186 automated cases, and CI refuses proof files that no longer match the code | [Recheck](src/core/replay.js), [release review](src/core/release-review.js), [tests](test/), [manifest](manifest.yml) |
+| **Technological implementation** | A deterministic engine with nine ordered rules, replayed three ways: across files, across logger error and across a failed calibration. A batch has one evidence record with a lock and a revision; signatures, the Jira workflow validator, reports and agents all check that same revision. Eight read-only Rovo/MCP tools. 188 automated cases, and CI refuses proof files that no longer match the code | [Recheck](src/core/replay.js), [release review](src/core/release-review.js), [tests](test/), [manifest](manifest.yml) |
 | **Design** | The overview opens on the decisions that wait for a person, most urgent first. A ticket shows the recommendation, the rule, what is left on the batch and one place to sign. Native UI Kit, so it looks and behaves like Jira | [Walkthrough](JUDGES.md), [live ticket](docs/proof/27-ticket-verdict-and-data-quality.jpg), [live overview](docs/proof/46-hub-needs-a-decision.jpg) |
-| **Potential impact** | The person who signs sees exposure that single tickets hide, and finds the earlier releases that new evidence puts in doubt. Tested on real vaccine carrier recordings, with the limits stated | [Real data](docs/real-data.md), [why it matters](#why-it-matters) |
+| **Potential impact** | The person who signs sees exposure that single tickets hide, and finds the earlier releases that new evidence puts in doubt. Three US vaccine labels limit the total time out of the refrigerator. Tested on real vaccine carrier recordings, with the limits stated | [Labels](#real-labels-count-the-total), [real data](docs/real-data.md), [why it matters](#why-it-matters) |
 | **Innovation** | The verdict says how much logger error it can take. A signature covers a named set of evidence and expires when that changes. A failed calibration is traced back through past decisions | [Stress test](docs/proof/output/13-stress-test-near-miss.json), [late file](docs/proof/output/12-late-evidence-release-review.json), [recheck](docs/proof/output/16-logger-recheck.json) |
 | **Presentation** | An eight-minute walkthrough on sample data, dated live screenshots and recordings, and a proof index that separates live evidence from test output | [JUDGES.md](JUDGES.md), [proof index](docs/proof/) |
 
@@ -123,7 +199,7 @@ Codegeist weighs five criteria equally. Each row links to evidence a judge can o
 
 ## Current status and what the proof means
 
-**Deployed on 22 December 2026 to development and production.** The development build of commit `44878ce` was used by hand that day: a signed release, the one-press late file, the fresh review it forced, the rejection that followed, and a logger recheck that found a release at risk ([pictures 51–56](docs/proof/README.md#late-file-and-logger-recheck-22-december-2026)). Production was at 2.3.0 at that point, without those screens.
+**Deployed on 22 December 2026 to development and production.** The development build of commit `44878ce` was used by hand that day: a signed release, the one-press late file, the fresh review it forced, the rejection that followed, and a logger recheck that found a release at risk ([pictures 51–56](docs/proof/README.md#late-file-and-logger-recheck-22-december-2026)). Production was at 2.3.0 at that point, without those screens. Merged later that day and not yet seen on a live site: the °C question for files with no header, the three US label profiles, and two small screen fixes.
 
 | Evidence | What it proves | What it does not prove |
 | --- | --- | --- |
@@ -201,7 +277,7 @@ Full contracts, source paths and checks are in [the feature catalogue](docs/feat
 | **Rovo and MCP** | Eight read-only tools, two skills, impact-assessment and pre-ship drafting flows, visibility checks and structured missing results | [Tool output](docs/proof/output/10-assess-excursion-tool.json), [agent cases](docs/agent-tests.md), [outside-client procedure](docs/mcp-outside-test.md), [live agent](docs/proof/34-rovo-impact-assessment.jpg), [live pre-ship draft](docs/proof/37-rovo-pre-ship-draft-note.jpg) |
 | **Teamwork Graph** | Procedure owner → approver/assignee; route team → corrective owner; linked goals; provenance and bounded 50-read log, admin view | [Graph tests](test/graph.test.mjs), [live owner](docs/proof/09-ticket-assigned-to-page-owner.jpg), [health](docs/proof/output/09-health-check.json) |
 | **Confluence/JSM** | Reproducible decision report, custodian claim pack; customer request linking and public plain-language answer | [Report tests](test/report.test.mjs), [portal tests](test/portal.test.mjs), [live report](docs/proof/17-confluence-decision-report.jpg) |
-| **Profiles** | Versioned profiles, fixed batch budget, sample badges; Gardasil 9/MenFive sourced one-time allowances with stated omissions | [Sourced tests](test/sourced-profiles.test.mjs), [live first/second excursion](docs/proof/15-sourced-profile-second-excursion-hold.jpg) |
+| **Profiles** | Versioned profiles, fixed batch budget, sample badges; Three US labels with a cumulative limit (Gardasil 9, Prevnar 20, Comirnaty syringe) and two WHO one-time allowances (Gardasil 9, MenFive), each with its omissions stated | [Sourced tests](test/sourced-profiles.test.mjs), [live first/second excursion](docs/proof/15-sourced-profile-second-excursion-hold.jpg) |
 | **Hardening** | Schema 2 migration, health self-check, onboarding, guarded screen actions, loading/error states, native UI Kit controls, CI, MIT license | [Health output](docs/proof/output/09-health-check.json), [CI](.github/workflows/ci.yml), [admin guide](docs/admin-guide.md), [LICENSE](LICENSE), [live health check](docs/proof/33-admin-health-check.jpg) |
 
 ### Actual result: the tab catches what incidents alone miss

@@ -9,6 +9,9 @@ export const fmtMinutes = (m) => {
   return min === 0 ? `${sign}${h} h` : `${sign}${h} h ${min} min`;
 };
 
+/** The mean kinetic temperature is not used for a one-time allowance, nor where the label gives a time limit and no such rule. */
+const usesMkt = (profile) => profile.allowance !== 'one-time' && profile.useMkt !== false;
+
 export const RULE_NAMES = {
   'absolute-max': 'Absolute maximum crossed',
   freeze: 'Freeze limit crossed',
@@ -61,7 +64,7 @@ export function decide({ profile, maxC, minC, tab, gaps, excursions, mktC, earli
   // Not for a one-time allowance: its label already permits a stay far above the storage range (for example up
   // to 40 °C for days), so the mean kinetic temperature would hold every use the label allows. The allowance is
   // checked by its own limits instead: the absolute maximum, the budget and the single excursion.
-  if (profile.allowance !== 'one-time' && mktC > profile.highC) {
+  if (usesMkt(profile) && mktC > profile.highC) {
     return result('hold', 'mkt-high', `Mean kinetic temperature of ${mktC.toFixed(2)} °C is above the ${profile.highC} °C limit.`);
   }
   const verdict = result('release', 'in-budget', `${left} of the ${budget} budget is left and no hard limit was crossed.`);
@@ -91,7 +94,7 @@ export function traceRules({ profile, maxC, minC, tab, gaps, excursions, mktC, e
     row('single-excursion', 'hold', profile.singleExcursionMaxMinutes != null, longest > profile.singleExcursionMaxMinutes,
       profile.singleExcursionMaxMinutes != null ? `Longest excursion ${fmtMinutes(longest)} against ${fmtMinutes(profile.singleExcursionMaxMinutes)}` : 'The profile has no single-excursion limit'),
     row('low-balance', 'hold', true, tab.balanceMinutes < holdBelow, `${fmtMinutes(tab.balanceMinutes)} left, review below ${Number(holdBelow.toFixed(3))} min`),
-    row('mkt-high', 'hold', !oneTime, mktC > profile.highC, oneTime ? 'Not used for a one-time allowance' : `Mean kinetic temperature ${Number(mktC).toFixed(2)} °C against ${profile.highC} °C`),
+    row('mkt-high', 'hold', usesMkt(profile), mktC > profile.highC, oneTime ? 'Not used for a one-time allowance' : !usesMkt(profile) ? 'Not used: the label sets a time limit, not a mean temperature' : `Mean kinetic temperature ${Number(mktC).toFixed(2)} °C against ${profile.highC} °C`),
     row('in-budget', 'release', true, true, 'No earlier rule matched'),
   ];
   const first = rows.findIndex((r) => r.matched);

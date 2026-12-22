@@ -103,6 +103,60 @@
     {
       "id": "cold-8h",
       "about": "Main result: 8 hours from the first reading at or below 8 °C",
+      "repeatTripsWithLabelLimits": {
+        "us-gardasil-9": {
+          "places": 110,
+          "trips": 461,
+          "batches": 204,
+          "stoppedByTheTripItself": 106,
+          "stoppedOnlyByEarlierTrips": {
+            "all": 1,
+            "rules": {
+              "hold: low-balance": 1
+            },
+            "onTripNumber": {
+              "9": 1
+            }
+          },
+          "stillGoingAtTheEnd": 97,
+          "longestRunOfTrips": 11
+        },
+        "us-prevnar-20": {
+          "places": 110,
+          "trips": 461,
+          "batches": 204,
+          "stoppedByTheTripItself": 106,
+          "stoppedOnlyByEarlierTrips": {
+            "all": 0,
+            "rules": {},
+            "onTripNumber": {}
+          },
+          "stillGoingAtTheEnd": 98,
+          "longestRunOfTrips": 11
+        },
+        "us-comirnaty-syringe": {
+          "places": 110,
+          "trips": 461,
+          "batches": 236,
+          "stoppedByTheTripItself": 106,
+          "stoppedOnlyByEarlierTrips": {
+            "all": 37,
+            "rules": {
+              "hold: low-balance": 15,
+              "reject: overdrawn": 22
+            },
+            "onTripNumber": {
+              "2": 26,
+              "3": 7,
+              "4": 2,
+              "5": 1,
+              "8": 1
+            }
+          },
+          "stillGoingAtTheEnd": 93,
+          "longestRunOfTrips": 8
+        }
+      },
       "repeatTrips": {
         "all": {
           "places": 110,
@@ -349,6 +403,63 @@
     {
       "id": "cold-24h",
       "about": "24 hours from the first reading at or below 8 °C",
+      "repeatTripsWithLabelLimits": {
+        "us-gardasil-9": {
+          "places": 110,
+          "trips": 388,
+          "batches": 214,
+          "stoppedByTheTripItself": 123,
+          "stoppedOnlyByEarlierTrips": {
+            "all": 15,
+            "rules": {
+              "hold: low-balance": 15
+            },
+            "onTripNumber": {
+              "3": 10,
+              "4": 4,
+              "5": 1
+            }
+          },
+          "stillGoingAtTheEnd": 76,
+          "longestRunOfTrips": 7
+        },
+        "us-prevnar-20": {
+          "places": 110,
+          "trips": 388,
+          "batches": 209,
+          "stoppedByTheTripItself": 123,
+          "stoppedOnlyByEarlierTrips": {
+            "all": 9,
+            "rules": {
+              "hold: low-balance": 9
+            },
+            "onTripNumber": {
+              "4": 6,
+              "5": 2,
+              "6": 1
+            }
+          },
+          "stillGoingAtTheEnd": 77,
+          "longestRunOfTrips": 7
+        },
+        "us-comirnaty-syringe": {
+          "places": 110,
+          "trips": 388,
+          "batches": 267,
+          "stoppedByTheTripItself": 205,
+          "stoppedOnlyByEarlierTrips": {
+            "all": 1,
+            "rules": {
+              "reject: overdrawn": 1
+            },
+            "onTripNumber": {
+              "2": 1
+            }
+          },
+          "stillGoingAtTheEnd": 61,
+          "longestRunOfTrips": 6
+        }
+      },
       "repeatTrips": {
         "all": {
           "places": 110,
@@ -580,6 +691,68 @@
     {
       "id": "onset-24h",
       "about": "24 hours from when the carrier is first 5 °C colder than the air outside, so the cool-down counts too",
+      "repeatTripsWithLabelLimits": {
+        "us-gardasil-9": {
+          "places": 116,
+          "trips": 523,
+          "batches": 327,
+          "stoppedByTheTripItself": 230,
+          "stoppedOnlyByEarlierTrips": {
+            "all": 22,
+            "rules": {
+              "hold: low-balance": 20,
+              "reject: overdrawn": 2
+            },
+            "onTripNumber": {
+              "3": 15,
+              "4": 6,
+              "5": 1
+            }
+          },
+          "stillGoingAtTheEnd": 75,
+          "longestRunOfTrips": 6
+        },
+        "us-prevnar-20": {
+          "places": 116,
+          "trips": 523,
+          "batches": 320,
+          "stoppedByTheTripItself": 230,
+          "stoppedOnlyByEarlierTrips": {
+            "all": 16,
+            "rules": {
+              "hold: low-balance": 16
+            },
+            "onTripNumber": {
+              "4": 13,
+              "5": 2,
+              "6": 1
+            }
+          },
+          "stillGoingAtTheEnd": 74,
+          "longestRunOfTrips": 8
+        },
+        "us-comirnaty-syringe": {
+          "places": 116,
+          "trips": 523,
+          "batches": 410,
+          "stoppedByTheTripItself": 354,
+          "stoppedOnlyByEarlierTrips": {
+            "all": 9,
+            "rules": {
+              "hold: low-balance": 6,
+              "reject: overdrawn": 3
+            },
+            "onTripNumber": {
+              "2": 2,
+              "3": 4,
+              "4": 2,
+              "5": 1
+            }
+          },
+          "stillGoingAtTheEnd": 47,
+          "longestRunOfTrips": 6
+        }
+      },
       "repeatTrips": {
         "all": {
           "places": 116,
@@ -846,37 +1019,37 @@
       {
         "readings": 8031,
         "kilobytes": 305,
-        "parseMs": 50.5,
-        "assessMs": 2.4,
-        "stressTestMs": 254.2
-      },
-      {
-        "readings": 8031,
-        "kilobytes": 305,
-        "parseMs": 53.1,
-        "assessMs": 1.7,
-        "stressTestMs": 253.8
-      },
-      {
-        "readings": 8031,
-        "kilobytes": 305,
-        "parseMs": 58.7,
+        "parseMs": 48.5,
         "assessMs": 1.8,
-        "stressTestMs": 265.2
+        "stressTestMs": 241.4
       },
       {
         "readings": 8031,
         "kilobytes": 305,
-        "parseMs": 54.6,
-        "assessMs": 2,
-        "stressTestMs": 250.7
+        "parseMs": 56.9,
+        "assessMs": 1.9,
+        "stressTestMs": 337.2
       },
       {
         "readings": 8031,
         "kilobytes": 305,
-        "parseMs": 46.7,
-        "assessMs": 1.6,
-        "stressTestMs": 247.9
+        "parseMs": 67.1,
+        "assessMs": 2.8,
+        "stressTestMs": 316.2
+      },
+      {
+        "readings": 8031,
+        "kilobytes": 305,
+        "parseMs": 52,
+        "assessMs": 1.7,
+        "stressTestMs": 248.4
+      },
+      {
+        "readings": 8031,
+        "kilobytes": 305,
+        "parseMs": 52.4,
+        "assessMs": 2.4,
+        "stressTestMs": 308.3
       }
     ]
   }
