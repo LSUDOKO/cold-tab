@@ -76,7 +76,17 @@ const MAX_CHILDREN = 20;
  * Splits a batch into sub-lots. Each sub-lot starts with the parent's warm time already used, so a part of a
  * batch can never have more budget left than the whole had. The parent takes no new files after the split.
  */
-export async function splitBatch(io, { batchId, children, values = {} }) {
+export async function splitBatch(io, input) {
+  const lock = keys.evidenceLock(requireId(input.batchId, 'The batch id'));
+  if (!(await io.kv.tryLock(lock))) throw new UserError('A file is being assessed for this batch. Try again shortly.');
+  try {
+    return await split(io, input);
+  } finally {
+    await io.kv.delete(lock);
+  }
+}
+
+async function split(io, { batchId, children, values = {} }) {
   const parent = await io.kv.get(keys.batch(requireId(batchId, 'The batch id')));
   if (!parent) throw new UserError(`Batch ${batchId} does not exist.`);
   if (parent.splitAt) throw new UserError(`Batch ${parent.id} was already split into ${parent.children.join(', ')}.`);
@@ -100,8 +110,8 @@ export async function splitBatch(io, { batchId, children, values = {} }) {
     };
     made.push(child);
   }
-  for (const child of made) await io.kv.set(keys.batch(child.id), child);
-  await io.kv.set(keys.batch(parent.id), { ...parent, splitAt: at, children: ids });
+  // Together or not at all: a half-made split would leave a sub-lot beside a parent that still takes files.
+  await io.kv.commit([...made.map((child) => [keys.batch(child.id), child]), [keys.batch(parent.id), { ...parent, splitAt: at, children: ids }]]);
   return { parent: parent.id, inheritedMinutes, children: made };
 }
 

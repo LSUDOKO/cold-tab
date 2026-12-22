@@ -40,7 +40,7 @@ const stateOf = (ticket, latest, status) => {
 
 /** The single-incident comparison and the data-quality checks. Both qualify the verdict and never change it. */
 export const insightOf = (assessment, readings, { profile, appliedAt, rawCount, legCount }) => ({
-  alone: judgeAlone({ profile, excursions: assessment.excursions, tabOutcome: assessment.verdict.outcome }),
+  alone: judgeAlone({ profile, excursions: assessment.excursions, tabOutcome: assessment.verdict.outcome, tabRule: assessment.verdict.rule }),
   quality: checkQuality({ readings, rawCount, appliedAt, gaps: assessment.gaps, excursions: assessment.excursions, custody: assessment.custody, legCount }),
 });
 

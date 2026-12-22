@@ -235,7 +235,7 @@ const Impact = ({ impact }) => (
     <Stats
       stats={[
         { label: 'Files assessed', value: String(impact.files), hint: `${impact.byOutcome.release} release, ${impact.byOutcome.hold} hold, ${impact.byOutcome.reject} reject` },
-        { label: 'Caught by the tab', value: String(impact.caughtByTab), hint: 'Every incident passed alone; the tab said hold or reject', tone: impact.caughtByTab ? 'warn' : 'neutral' },
+        { label: 'Caught by the tab', value: String(impact.caughtByTab), hint: 'Every incident passed alone; earlier warm time made it hold or reject', tone: impact.caughtByTab ? 'warn' : 'neutral' },
         { label: 'Median time to decision', value: impact.medianDecisionMinutes == null ? 'None yet' : fmtMinutes(impact.medianDecisionMinutes), hint: `Over ${impact.decisions} signed decision${impact.decisions === 1 ? '' : 's'}`, tone: 'info' },
         { label: 'Data quality flagged', value: String(impact.qualityFlagged), hint: 'Files to review or suspect', tone: impact.qualityFlagged ? 'warn' : 'good' },
       ]}
@@ -422,13 +422,9 @@ export const Hub = () => {
       <Tabs id="coldtab-hub">
         <TabList>
           <Tab>Batches</Tab>
-          <Tab>Incidents</Tab>
-          <Tab>Routes</Tab>
           <Tab>Dispatch plan</Tab>
-          <Tab>Pre-ship check</Tab>
           <Tab>Logger recheck</Tab>
           <Tab>Impact</Tab>
-          <Tab>Saved loss</Tab>
           <Tab>Product profiles</Tab>
         </TabList>
         <TabPanel>
@@ -448,29 +444,28 @@ export const Hub = () => {
               }))}
               emptyView={<Text>No batches yet. Create one below, or ask a Jira admin to load the sample data.</Text>}
             />
+            <Heading size="small">Incidents</Heading>
+            <DynamicTable
+              head={head('Batch', 'Ticket', 'File', 'Added', 'Left after', 'Verdict')}
+              rows={view.batches.flatMap((b) => b.history.map((h, i) => ({
+                key: `${b.id}-${i}`,
+                cells: cells(b.id, <Link href={`/browse/${h.ticketKey}`}>{h.ticketKey}</Link>, h.filename, fmtMinutes(h.addedMinutes), fmtMinutes(h.balanceMinutes), <Outcome outcome={h.outcome} />),
+              })))}
+              rowsPerPage={20}
+              emptyView={<Text>No incidents recorded yet.</Text>}
+            />
             <NewBatch profiles={view.profiles} busy={busy} act={act} />
             <Split view={view} busy={busy} act={act} />
           </Stack>
         </TabPanel>
         <TabPanel>
-          <DynamicTable
-            head={head('Batch', 'Ticket', 'File', 'Added', 'Left after', 'Verdict')}
-            rows={view.batches.flatMap((b) => b.history.map((h, i) => ({
-              key: `${b.id}-${i}`,
-              cells: cells(b.id, <Link href={`/browse/${h.ticketKey}`}>{h.ticketKey}</Link>, h.filename, fmtMinutes(h.addedMinutes), fmtMinutes(h.balanceMinutes), <Outcome outcome={h.outcome} />),
-            })))}
-            rowsPerPage={20}
-            emptyView={<Text>No incidents recorded yet.</Text>}
-          />
-        </TabPanel>
-        <TabPanel>
-          <Routes view={view} />
-        </TabPanel>
-        <TabPanel>
-          <Dispatch plan={view.dispatch} />
-        </TabPanel>
-        <TabPanel>
-          <PreShip view={view} busy={busy} act={act} />
+          <Stack space="space.300">
+            <Dispatch plan={view.dispatch} />
+            <Heading size="small">Pre-ship check</Heading>
+            <PreShip view={view} busy={busy} act={act} />
+            <Heading size="small">Routes</Heading>
+            <Routes view={view} />
+          </Stack>
         </TabPanel>
         <TabPanel>
           <Recheck view={view} busy={busy} act={act} />
@@ -478,11 +473,10 @@ export const Hub = () => {
         <TabPanel>
           <Stack space="space.300">
             <Impact impact={view.impact} />
+            <Heading size="small">Saved loss</Heading>
+            <SavedLoss saved={view.savedLoss} />
             <Searches jql={view.jql} />
           </Stack>
-        </TabPanel>
-        <TabPanel>
-          <SavedLoss saved={view.savedLoss} />
         </TabPanel>
         <TabPanel>
           <DynamicTable

@@ -23,11 +23,14 @@ const profile = { lowC: 2, highC: 8, budgetMinutes: 720, singleExcursionMaxMinut
 const warm = (minutes, peakC = 10) => ({ direction: 'warm', start: Date.UTC(2026, 11, 1), minutes, peakC });
 
 test('judged alone: each incident against its own limits, and the tab can be stricter', () => {
-  const passing = judgeAlone({ profile, excursions: [warm(60), warm(90)], tabOutcome: 'hold' });
+  const passing = judgeAlone({ profile, excursions: [warm(60), warm(90)], tabOutcome: 'hold', tabRule: 'low-balance' });
   assert.deepEqual(passing.each.map((x) => x.outcome), ['pass', 'pass']);
   assert.equal(passing.allPassedAlone, true);
   assert.equal(passing.tabStricter, true);
   assert.match(passing.summary, /all 2 incidents pass.*recommendation is hold/);
+  const gap = judgeAlone({ profile, excursions: [warm(60)], tabOutcome: 'hold', tabRule: 'data-gap' });
+  assert.equal(gap.tabStricter, false, 'a hold for missing readings is not the tab\'s doing');
+  assert.match(gap.summary, /other than the batch's warm time/);
 
   assert.equal(judgeAlone({ profile, excursions: [warm(300)], tabOutcome: 'hold' }).worst, 'hold');
   assert.equal(judgeAlone({ profile, excursions: [warm(30, 30)], tabOutcome: 'reject' }).worst, 'reject');
@@ -196,6 +199,14 @@ test('batch split: sub-lots inherit the warm time used, and the parent takes no 
   await assert.rejects(splitBatch(io, { batchId: 'NOPE', children: ['A', 'B'] }), /does not exist/);
   await assert.rejects(splitBatch(io, { batchId: 'LOT-1', children: ['LOT-1A', 'LOT-1B'], values: { 'LOT-1B': -1 } }), /must be a number/);
   assert.equal(await io.kv.get(keys.batch('LOT-1A')), undefined, 'invalid child values write no children');
+  const { commit } = io.kv;
+  io.kv.commit = async () => { throw new Error('storage failed'); };
+  await assert.rejects(splitBatch(io, { batchId: 'LOT-1', children: ['LOT-1A', 'LOT-1B'] }), /storage failed/);
+  io.kv.commit = commit;
+  assert.equal(await io.kv.get(keys.batch('LOT-1A')), undefined, 'a failed split leaves no sub-lot behind');
+  await io.kv.tryLock(keys.evidenceLock('LOT-1'));
+  await assert.rejects(splitBatch(io, { batchId: 'LOT-1', children: ['LOT-1A', 'LOT-1B'] }), /being assessed/);
+  await io.kv.delete(keys.evidenceLock('LOT-1'));
   const split = await splitBatch(io, { batchId: 'LOT-1', children: 'LOT-1A, LOT-1B', values: { 'LOT-1A': '500' } });
   assert.equal(split.inheritedMinutes, 120);
   assert.deepEqual(split.children.map((c) => [c.id, c.priorMinutes, c.budgetMinutes, c.parentId, c.value]),
