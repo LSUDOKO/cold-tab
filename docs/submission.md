@@ -120,7 +120,11 @@ Write the team's own account here after the new live acceptance session.
 - Add more reviewed product sources and, if needed, a real transport-provider connector.
 - Prepare Marketplace review assets.
 
-## Demo video shot list
+## Demo video
+
+[English narrated demo](media/cold-tab-judge-demo.mp4), 85 seconds. The video identifies recorded Jira footage and executable sample replay. The final Devpost entry needs a public YouTube URL.
+
+### Additional footage
 
 The earlier script is in [`plan/06-judging-and-submission.md`](../plan/06-judging-and-submission.md). The following stills belong to the earlier live build; ticket keys are that development site's examples, not universal installation keys.
 

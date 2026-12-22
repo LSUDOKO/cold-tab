@@ -58,6 +58,8 @@ Vaccines and biologics may spend a limited number of hours outside 2–8 °C ove
 
 Cold Tab adds the time across files and tickets, then recommends release, hold or reject with the rule that fired. A qualified person signs off.
 
+**What difference does batch history make?** In the [five-file sample replay](docs/proof/output/15-single-ticket-comparison.json), the same rules change three file recommendations across two batches when they include earlier exposure. A reviewer can also inspect the [late-file replay](docs/proof/output/12-late-evidence-release-review.json) to see how much time would remain if one file were absent. Overlapping coverage from other loggers still counts.
+
 ## What only a running tab makes possible
 
 **1. A verdict that knows how sure it is.** Every logger has an error. WHO asks for [±0.5 °C or better](https://extranet.who.int/prequal/sites/default/files/document_files/PQS_E006_TR05.1.pdf). Cold Tab re-runs its nine rules with every reading moved in steps as small as 0.01 °C and reports the smallest error that would change the recommendation. In the sample near miss, the box sat at 7.8 °C for five hours. No reading left 2–8 °C, so an alarm stays silent. If the logger read 0.21 °C low, the answer is Hold. Cold Tab marks it **Sensitive** and refuses to close it by rule. [Output](docs/proof/output/13-stress-test-near-miss.json)
@@ -74,6 +76,8 @@ Cold Tab adds the time across files and tickets, then recommends release, hold o
 These figures describe the problem. They are not a claim about what Cold Tab saves; the **Impact** tab counts that from a site's own records.
 
 ## For judges (start here)
+
+[Watch the 85-second narrated demo](https://cold-tab.adoranto737.workers.dev/video/cold-tab-judge-demo.mp4) or [replay the same sample batch](https://cold-tab.adoranto737.workers.dev/get-started#release-review).
 
 **Install it:** [open the installation link](https://developer.atlassian.com/console/install/7ee0466e-850d-4dc5-95d4-ecb37be1cc23?signature=AYABeEilAkrfwGdOws8w8xUelfQAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBnE6NFW3OKv%2FMjcMs9lP0EAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDOCPavY1rxt3KqbShwIBEIA7YfOFpCfr3jC3AAWsk3vcGISRJppzjFqibp4IeMiS4nNa7YECYrzTCQSFK2P0RGC%2BtpdrewCCNOEeXM4AB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgHLwl2ASsMgrSy%2FBGywKDxjAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMg25rwSUzSn34ZLHKAgEQgDtI%2BWdJDv5brei4ci8zApQ6ThRD0dMHsbvLsdAy1LAVjhDDCYpbWYDcVV9F5mRX5Zzhd2aLRPxTg9pRwQAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAeEansp1eS%2F70EHTZyoCQjgAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAy1ab07XG4lPLEg2zUCARCAOx7bE4wpEmdMbKxLEPnSPm4emhbCz9URHFcjYgemxVSiZNbVrug%2BxAD1mZ5sAdxLTFlB42DLyePqBKEwAgAAAAAMAAAQAAAAAAAAAAAAAAAAAF1xhKAao36jiLc8IPrmYbX%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJO5t2bTq1nAPcOnV%2FrnoyQps57msemC%2Fks7w4gahk1nen5uNdfrSF5BdEpY1TnhDAXY1JK6Erf9W0izUrIgYNs%2B3Q%3D&product=jira&product=confluence) as an organization admin of your Jira site, then choose **Load sample data** in Cold Tab settings.
 

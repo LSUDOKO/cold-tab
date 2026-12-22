@@ -13,4 +13,5 @@ cp ../docs/proof/*.jpg dist/proof/
 mkdir -p dist/samples
 cp ../docs/samples/sample-late-logger.csv dist/samples/
 cp video/* dist/video/
+cp ../docs/media/cold-tab-judge-demo.mp4 dist/video/
 mkdir -p dist/vendor && cp vendor/lenis.min.js dist/vendor/
