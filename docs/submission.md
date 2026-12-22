@@ -44,26 +44,30 @@ Cold Tab is a release desk for temperature-sensitive medicine, inside Jira. It a
 
 ![Recording from live Jira: a late file adds 120 minutes, the signed release needs review, and Jira refuses the transition](https://cold-tab.adoranto737.workers.dev/devpost/late-file.gif)
 
-1. **Two incidents, two passes.** A batch warmed for 140 minutes at an airport and 42 minutes in a van. Each incident passes alone. Cold Tab knows that earlier trips used 8 of its 12 hours, so only 58 minutes are left, and recommends Hold.
-2. **A person decides.** The quality lead releases it with a written reason. The signature covers exactly the evidence on file.
-3. **A late logger file arrives on another ticket.** The batch is now 62 minutes over its limit.
-4. **The signature expires.** The signed ticket returns to the top of the list as "Review required", and Jira refuses to move it.
-5. **The person decides again,** and rejects the batch on both files.
-6. **A logger fails its calibration.** Cold Tab replays every decision that relied on it. One past release becomes a Hold and is reopened. Three others stand.
+1. **Two incidents, two passes.** A batch warmed for 140 minutes at an airport and 42 minutes in a van. Each incident passes alone. Earlier trips used 8 of its 12 hours, so only 58 minutes are left, and Cold Tab recommends Hold.
+2. **A person decides** to release it, with a written reason. The signature covers exactly the evidence on file. [Proof](https://github.com/LSUDOKO/cold-tab/blob/main/docs/proof/51-release-signed-beside-verdict.jpg)
+3. **A late logger file arrives on another ticket.** The batch is now 62 minutes over. [Proof](https://github.com/LSUDOKO/cold-tab/blob/main/docs/proof/52-late-file-reopens-release.jpg)
+4. **The signature expires.** The ticket needs review, and Jira refuses to move it. [Proof](https://github.com/LSUDOKO/cold-tab/blob/main/docs/proof/49-stale-release-blocked-in-jira.jpg)
+5. **The person decides again,** and rejects the batch on both files. [Proof](https://github.com/LSUDOKO/cold-tab/blob/main/docs/proof/54-rejected-on-both-files.jpg)
+6. **A logger fails its calibration.** One past release becomes a Hold and is reopened. Three others stand. [Proof](https://github.com/LSUDOKO/cold-tab/blob/main/docs/proof/55-logger-recheck-release-at-risk.jpg)
 
-This session ran on our own Jira Cloud site with sample tickets. Every step has a [live screenshot](https://github.com/LSUDOKO/cold-tab/blob/main/docs/proof/README.md).
+This session ran on our own Jira Cloud site with sample tickets.
 
-## Impact: a decision that affects real patients
+## Impact: the size of the problem
 
-Medicine that got warm leaves someone with a decision: use it, or throw it away.
+Medicine that got warm leaves someone with a decision: use it, or throw it away. Both mistakes are expensive.
 
 ![Published cases: 398,336 doses in Brazil, 23,000 people in Ventura County, 3.4 million pounds of vaccine in England, a 384 billion dollar market](https://cold-tab.adoranto737.workers.dev/devpost/problem.jpg)
 
-- In [one region of Brazil](https://doi.org/10.1590/0034-7167-2019-0762), that decision covered **398,336 vaccine doses**. 58.6% were given to patients and 41.4% were lost.
-- [Ventura County, California](https://www.vcstar.com/story/news/local/2019/03/14/more-than-16-000-people-not-vaccinated-massive-revaccination-effort/2956001002/) offered **23,000 people** repeat vaccination after 13 months of deliveries at the wrong temperature.
-- [US inspectors](https://oig.hhs.gov/reports/all/2012/vaccines-for-children-program-vulnerabilities-in-vaccine-management/) measured 45 vaccine providers for two weeks. **76%** had kept vaccines at wrong temperatures for at least 5 hours in total. The programme they belong to has about [38,000 sites](https://www.cdc.gov/vaccines-for-children/media/pdfs/2025/07/vfc-ops-guide-508.pdf).
+- **398,336 vaccine doses** had a temperature change in [one region of Brazil](https://doi.org/10.1590/0034-7167-2019-0762). 58.6% were given to patients and 41.4% were lost.
+- **23,000 people** were offered repeat vaccination in [Ventura County, California](https://www.vcstar.com/story/news/local/2019/03/14/more-than-16-000-people-not-vaccinated-massive-revaccination-effort/2956001002/), after 13 months of deliveries at the wrong temperature. The estimate for everyone was **$1.355 million**.
+- **3,823 young patients** at [a California clinic](https://doi.org/10.1016/j.vaccine.2020.07.073) had suspect vaccines, and 2,547 repeat vaccinations were given.
+- **£3.4 million** of vaccine was lost in reported primary care incidents in [England](https://assets.publishing.service.gov.uk/media/5a7f4240e5274a2e87db4c2c/PHE_9750_VU_242_March_2016_03_web.pdf) in one year, most of it avoidable.
+- **76% of 45 providers** measured by [US inspectors](https://oig.hhs.gov/reports/all/2012/vaccines-for-children-program-vulnerabilities-in-vaccine-management/) kept vaccines at wrong temperatures for at least 5 hours in total over two weeks.
+- **38,000 provider sites** and about **73 million doses** a year belong to [that one US programme](https://www.cdc.gov/vaccines-for-children/media/pdfs/2025/07/vfc-ops-guide-508.pdf).
+- **$384 billion** was the [cold chain medicine market](https://www.iqvia.com/-/media/iqvia/pdfs/library/white-papers/iqvia-pharmas-frozen-assets%5Ffinal.pdf) in 2021.
 
-**The gap is structural.** Real labels limit the total: in the US, [Gardasil 9](https://www.merck.com/product/usa/pi_circulars/g/gardasil_9/gardasil_9_pi.pdf) allows 72 hours out of the refrigerator, [Prevnar 20](https://www.pfizermedical.com/prevnar-20/storage-handling) 96 and [Comirnaty syringes](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=48c86164-de07-4041-b9dc-f2b5744714e5) 12. But each incident gets its own ticket, and no ticket shows the total.
+**The gap is structural.** US labels limit the total time out of the refrigerator: [Gardasil 9](https://www.merck.com/product/usa/pi_circulars/g/gardasil_9/gardasil_9_pi.pdf) 72 hours, [Prevnar 20](https://www.pfizermedical.com/prevnar-20/storage-handling) 96, [Comirnaty syringes](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=48c86164-de07-4041-b9dc-f2b5744714e5) 12. But each incident gets its own ticket, and no ticket shows the total.
 
 **Who gains**
 
@@ -88,7 +92,7 @@ We ran Cold Tab on public recordings from [vaccine carriers in Nepal](https://do
 
 Stability budgets already exist, on platforms such as Controlant, ExcurSure, ELPRO and Sensitech. Cold Tab starts from a question we did not see answered on their public pages: **signed against what?** Once every signature names its evidence, four things become possible.
 
-**1. A release that expires.** The signature is tied to one revision of the batch's evidence. A new file anywhere in Jira changes the revision, and the old signature stops counting. [See Jira refuse it](https://github.com/LSUDOKO/cold-tab/blob/main/docs/proof/49-stale-release-blocked-in-jira.jpg)
+**1. A release that expires.** The signature is tied to one revision of the batch's evidence. A new file on any ticket for that batch changes the revision, and the old signature stops counting.
 
 **2. A failed logger traced through past decisions.** Enter its serial and error. Every batch it touched is replayed, including split batches, and stored readings are never rewritten.
 
@@ -98,13 +102,15 @@ Stability budgets already exist, on platforms such as Controlant, ExcurSure, ELP
 
 ![Live ticket: the decision stress test says a 0.21 degree logger error changes Release into Hold](https://cold-tab.adoranto737.workers.dev/devpost/stress-test.jpg)
 
-**4. Warm time planned like stock.** The dispatch plan matches the time each batch has left with the routes it can still survive. [See the plan](https://github.com/LSUDOKO/cold-tab/blob/main/docs/proof/47-hub-dispatch-plan.jpg)
+**4. Warm time planned like stock.** The dispatch plan matches the time each batch has left with the routes it can still survive.
+
+![Live overview: the dispatch plan suggests a batch for each route](https://cold-tab.adoranto737.workers.dev/devpost/dispatch-plan.jpg)
 
 ## Design: built for the moment of signing
 
 ![Live overview: Needs a decision, with the most urgent ticket first and a reason for each](https://cold-tab.adoranto737.workers.dev/devpost/overview.jpg)
 
-A quality lead has four questions. The ticket answers them in that order, before any tab is opened:
+The ticket answers a quality lead's four questions in order, before any tab is opened:
 
 1. **What do the rules say?** The recommendation, and the rule that decided.
 2. **What is left?** One balance for the whole batch.
@@ -113,14 +119,12 @@ A quality lead has four questions. The ticket answers them in that order, before
 
 ![Live ticket: both incidents pass alone, while the running tab says hold](https://cold-tab.adoranto737.workers.dev/devpost/judged-alone.jpg)
 
-- **One queue.** The overview opens on "Needs a decision", most urgent first, each with its reason.
-- **Warnings never hide.** New evidence, a failed logger or a fragile answer stays above the sign-off.
+- **One queue.** "Needs a decision" shows the most urgent ticket first, with its reason.
+- **Warnings never hide.** New evidence or a fragile answer stays above the sign-off.
 - **Clear without colour.** Every status has a word, and the chart is followed by a table.
 - **No new tool to learn.** Every control is native Atlassian UI Kit.
 
 ## Teamwork Graph: it decides who acts
-
-Cold Tab knows how much warm time is left. The Teamwork Graph knows the people. Together they turn a result into an action.
 
 - **The right person signs.** `confluencePageOwners` finds the owner of the product's procedure page. That person becomes the approver, and Jira assigns them the ticket.
 - **The right team fixes the route.** After three incidents in 60 days, Cold Tab opens one corrective ticket. `atlassianUserInTeams` and `atlassianTeamMembers` find who should own it.
@@ -128,7 +132,7 @@ Cold Tab knows how much warm time is left. The Teamwork Graph knows the people. 
 
 ![Live ticket: COLD-2 assigned to the owner of the product's procedure page](https://raw.githubusercontent.com/LSUDOKO/cold-tab/main/docs/proof/09-ticket-assigned-to-page-owner.jpg)
 
-Every read runs as the person at the screen, so nobody sees more than they may. If no owner is found, the default approver takes over and the ticket says so. [Graph code](https://github.com/LSUDOKO/cold-tab/blob/main/src/core/graph.js) · [Graph tests](https://github.com/LSUDOKO/cold-tab/blob/main/test/graph.test.mjs)
+Every read runs as the person at the screen, so nobody sees more than they may. [Graph code](https://github.com/LSUDOKO/cold-tab/blob/main/src/core/graph.js) · [Graph tests](https://github.com/LSUDOKO/cold-tab/blob/main/test/graph.test.mjs)
 
 ## Rovo explains, a person decides
 
@@ -142,18 +146,21 @@ The Excursion Analyst has eight read-only actions and two skills. It walks throu
 
 Everything runs on Forge: 15 functions across Jira, Jira Service Management, Confluence, Rovo and the Teamwork Graph, with no outside backend and no outbound access. [Manifest](https://github.com/LSUDOKO/cold-tab/blob/main/manifest.yml)
 
-- **A deterministic engine.** Nine ordered rules cover peak, freezing, total budget, one-time allowances, gaps, single excursions, remaining time and mean kinetic temperature. The same files run in Jira, in the tests and [in your browser](https://cold-tab.adoranto737.workers.dev/try). [Rules](https://github.com/LSUDOKO/cold-tab/blob/main/src/engine/verdict.js)
+- **A deterministic engine.** Nine ordered rules cover peak, freezing, total budget, one-time allowances, gaps, single excursions, remaining time and mean kinetic temperature. [Rules](https://github.com/LSUDOKO/cold-tab/blob/main/src/engine/verdict.js)
 - **Each minute counted once.** Overlapping loggers are merged as time intervals, and a fingerprint stops the same file from counting twice.
-- **Versioned evidence under a lock.** A new file, its result and the revision are saved together. The signature, the workflow validator, the Confluence report and Rovo all check that one revision. [Intake](https://github.com/LSUDOKO/cold-tab/blob/main/src/core/intake.js)
-- **Deep Jira integration.** An attachment trigger, issue panel, sidebar card, workflow validator and 11 JQL fields, so `coldTabMinutesLeft < 120` works on any board.
+- **Versioned evidence under a lock.** A new file, its result and the revision are saved together. The signature, the workflow validator, the Confluence report and Rovo all check that revision. [Intake](https://github.com/LSUDOKO/cold-tab/blob/main/src/core/intake.js)
+- **Deep Jira integration.** An attachment trigger, issue panel, sidebar card, workflow validator and 11 JQL fields.
 - **Private by design.** Tickets a person may not open stay hidden on every screen and in every Rovo answer.
 - **193 automated tests** run on Node 22 and 24 for every change. [Tests](https://github.com/LSUDOKO/cold-tab/tree/main/test)
 
-## What building it taught us
+## All the proof in one place
 
-- **"Signed" needs an object.** Late files, failed loggers and split batches turned out to be one problem, with one rule: does the signature still match the evidence?
-- **The approver was already in the graph.** A procedure page has an owner, so nobody needs to keep a second list.
-- **An agent is safest when it has nothing dangerous to press.** Read-only tools do what a prompt can only ask for.
+- **Live Jira:** [59 dated screenshots](https://github.com/LSUDOKO/cold-tab/blob/main/docs/proof/README.md)
+- **Real data:** [526 recordings, every result](https://github.com/LSUDOKO/cold-tab/blob/main/docs/real-data.md)
+- **Confluence:** [decision report](https://github.com/LSUDOKO/cold-tab/blob/main/docs/proof/17-confluence-decision-report.jpg)
+- **Rovo:** [pre-ship clearance](https://github.com/LSUDOKO/cold-tab/blob/main/docs/proof/36-rovo-pre-ship-clearance.jpg)
+- **Teamwork Graph:** [goal and drafted update](https://github.com/LSUDOKO/cold-tab/blob/main/docs/proof/20-ticket-goal-and-drafted-update.jpg)
+- **Code:** [public repository](https://github.com/LSUDOKO/cold-tab)
 
 ## What's next
 
