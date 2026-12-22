@@ -11,7 +11,7 @@
 
 <p align="center">
   <img alt="Atlassian Forge" src="https://img.shields.io/badge/Atlassian%20Forge-live%20on%20Jira%20%2B%20Confluence-0b3d2a?style=for-the-badge&labelColor=000000">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-189%20passing-17744f?style=for-the-badge&labelColor=000000">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-192%20passing-17744f?style=for-the-badge&labelColor=000000">
   <img alt="Rovo agent and MCP" src="https://img.shields.io/badge/Rovo%20%2B%20MCP-8%20tools-3dbb82?style=for-the-badge&labelColor=000000">
   <img alt="Codegeist 2026" src="https://img.shields.io/badge/Codegeist-2026-b8e6cc?style=for-the-badge&labelColor=000000">
   <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-0b3d2a?style=for-the-badge&labelColor=000000">
@@ -46,7 +46,7 @@ Built for [Atlassian Codegeist 2026](https://codegeist2026.devpost.com/), Apps f
 | Logger error changes decisions too | Of 239 real eight-hour trips that our sample limits would release, 14 change with an error inside ±0.5 °C | [Study](docs/real-data.md) |
 | A signed release expires when evidence arrives | Done on the live Jira site: signed, overtaken by a late file, then rejected on both files | [Step by step](#what-happened-on-the-live-site) |
 | A failed logger is traced to past decisions | Done on the live site: one release at risk, three that stand | [Step by step](#what-happened-on-the-live-site) |
-| The code is tested | 189 of 189 automated tests pass; CI also refuses sample outputs that no longer match the code | [Tests](test/), [CI](.github/workflows/ci.yml) |
+| The code is tested | 192 of 192 automated tests pass; CI also refuses sample outputs that no longer match the code | [Tests](test/), [CI](.github/workflows/ci.yml) |
 | You can try it now | The same engine files run in your browser, on sample cases or on your own logger file | [Try page](https://cold-tab.adoranto737.workers.dev/try) |
 
 ## The proof, in words
@@ -97,7 +97,7 @@ We ran the app's own parser and rules on public logger files from vaccine carrie
 
 **Read this with care.** The temperatures and their order are real. That one batch went on every trip is our assumption, because the files do not say what was inside, and the carriers did not hold these products. The label rows were added after we saw the last row; their method was committed before they were run, and all nine results are here. [Method, limits and how to repeat it](docs/real-data.md).
 
-### What the 189 tests cover
+### What the 192 tests cover
 
 | Area | Tests | Examples of what must hold |
 | --- | --- | --- |
