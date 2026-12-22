@@ -11,7 +11,7 @@
 
 <p align="center">
   <img alt="Atlassian Forge" src="https://img.shields.io/badge/Atlassian%20Forge-live%20on%20Jira%20%2B%20Confluence-0b3d2a?style=for-the-badge&labelColor=000000">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-166%20passing-17744f?style=for-the-badge&labelColor=000000">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-183%20passing-17744f?style=for-the-badge&labelColor=000000">
   <img alt="Rovo agent and MCP" src="https://img.shields.io/badge/Rovo%20%2B%20MCP-8%20tools-3dbb82?style=for-the-badge&labelColor=000000">
   <img alt="Codegeist 2026" src="https://img.shields.io/badge/Codegeist-2026-b8e6cc?style=for-the-badge&labelColor=000000">
   <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-0b3d2a?style=for-the-badge&labelColor=000000">
@@ -102,7 +102,7 @@ Codegeist weighs five criteria equally. Each row links to evidence a judge can o
 
 | Criterion | What Cold Tab does | Evidence |
 | --- | --- | --- |
-| **Technological implementation** | A deterministic engine with nine ordered rules, replayed three ways: across files, across logger error and across a failed calibration. A batch has one evidence record with a lock and a revision; signatures, the Jira workflow validator, reports and agents all check that same revision. Eight read-only Rovo/MCP tools. 166 automated cases, and CI refuses proof files that no longer match the code | [Recheck](src/core/replay.js), [release review](src/core/release-review.js), [tests](test/), [manifest](manifest.yml) |
+| **Technological implementation** | A deterministic engine with nine ordered rules, replayed three ways: across files, across logger error and across a failed calibration. A batch has one evidence record with a lock and a revision; signatures, the Jira workflow validator, reports and agents all check that same revision. Eight read-only Rovo/MCP tools. 183 automated cases, and CI refuses proof files that no longer match the code | [Recheck](src/core/replay.js), [release review](src/core/release-review.js), [tests](test/), [manifest](manifest.yml) |
 | **Design** | The overview opens on the decisions that wait for a person, most urgent first. A ticket shows the recommendation, the rule, what is left on the batch and one place to sign. Native UI Kit, so it looks and behaves like Jira | [Walkthrough](JUDGES.md), [live ticket](docs/proof/27-ticket-verdict-and-data-quality.jpg), [live overview](docs/proof/46-hub-needs-a-decision.jpg) |
 | **Potential impact** | The person who signs sees exposure that single tickets hide, and finds the earlier releases that new evidence puts in doubt. Tested on real vaccine carrier recordings, with the limits stated | [Real data](docs/real-data.md), [why it matters](#why-it-matters) |
 | **Innovation** | The verdict says how much logger error it can take. A signature covers a named set of evidence and expires when that changes. A failed calibration is traced back through past decisions | [Stress test](docs/proof/output/13-stress-test-near-miss.json), [late file](docs/proof/output/12-late-evidence-release-review.json), [recheck](docs/proof/output/16-logger-recheck.json) |
