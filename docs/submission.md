@@ -44,7 +44,7 @@ Paste from here to "Built with".
 
 - **The problem.** Medicine may be warm for a limited total time. Each incident gets its own ticket, and nobody adds them up.
 - **The answer.** Cold Tab keeps one balance per batch across every ticket, and nine fixed rules recommend release, hold or reject.
-- **The new part.** A signature covers exactly the evidence that existed when it was made. If a late file or a failed calibration changes that evidence, the signature stops counting and Jira refuses the release.
+- **The new part.** A signature covers exactly the evidence that existed when it was made. If a late file or a failed calibration changes that evidence, the signature stops counting, and with our workflow check in place Jira refuses the release.
 - **The Teamwork Graph** decides who must sign, who must fix a bad route and which goal a saved batch supports.
 - **Rovo** explains the result from stored numbers. It cannot decide, and it cannot sign.
 - **Proof.** It works on a live Jira site, 193 tests pass, and we ran it on 526 real temperature recordings.
@@ -87,9 +87,7 @@ Cold Tab is for the quality lead who has to sign.
 
 ### 1. It keeps the tab
 
-Attach a logger file to a ticket. Its warm time is counted once against the batch, across every ticket. Nine fixed rules, always in the same order, recommend release, hold or reject and name the rule that decided. They check for a hard maximum, freezing, an overdrawn budget, a repeat of a one-time allowance, gaps in the data, one long excursion and a low balance, among others.
-
-These are the nine rules. The first one that matches decides:
+Attach a logger file to a ticket. Its warm time is counted once against the batch, across every ticket. Nine fixed rules, always in the same order, recommend release, hold or reject. The first one that matches decides:
 
 1. The peak is above the product's absolute maximum: **reject**
 2. A freeze-sensitive product went below its freeze limit: **reject**
@@ -145,7 +143,7 @@ This is our bonus prize entry. Cold Tab can work out how much warm time is left.
 
 ### The right person signs
 
-A quality team already has a procedure page for each product, and that page has an owner. An admin links the page to the product once. When someone opens a ticket with a new logger file, Cold Tab asks `confluencePageOwners`. The owner becomes the approver, Jira assigns them the ticket, and a comment says why and links the page. Only that person or the default approver can sign.
+A procedure page in Confluence has an owner. An admin links that page to the product once. When someone opens a ticket with a new logger file, Cold Tab asks `confluencePageOwners`. The owner becomes the approver, Jira assigns them the ticket, and a comment says why and links the page. Only that person or the default approver can sign.
 
 ![Live ticket: COLD-2 assigned to the owner of the product's procedure page](https://raw.githubusercontent.com/LSUDOKO/cold-tab/main/docs/proof/09-ticket-assigned-to-page-owner.jpg)
 
@@ -205,8 +203,8 @@ A tab is only as good as its limit, so every profile says where its numbers come
 
 - **Three US labels that limit the total time** between 8 and 25 °C: Gardasil 9, Prevnar 20 and the Comirnaty prefilled syringe.
 - **Two WHO one-time allowances,** for Gardasil 9 and MenFive. They allow one trip outside the cold chain just before use, so a second one is held.
-- **Sample limits** for the demo batches, with a badge on every screen.
-- **Your own limits.** An admin adds a product with its source. Each version is kept, and a batch keeps the version it started with, so a later edit cannot change an old decision.
+- **Sample limits** for the demo batches, with a badge.
+- **Your own limits.** An admin adds a product with its source. Each version has a number, and a batch keeps the version it started with, so a later edit cannot change an old decision.
 
 Each built-in label also states what Cold Tab does not track. For example, the WHO-listed Gardasil 9 insert allows 72 hours at 0 to 2 °C, and the ticket says that this allowance is not counted.
 
@@ -308,7 +306,7 @@ The engine is plain JavaScript with no Forge imports, so the same files run in t
 - **Sidebar card:** the result and the time left, without opening the panel
 - **Attachment trigger:** a logger file is assessed when it is attached, with no button to press
 - **Workflow validator:** an admin adds it to the release step. It checks for a current signature by a person and for unread logger files
-- **11 search fields:** for example `coldTabVerdict = "hold"` or `coldTabMinutesLeft < 120`, for boards, filters and automation
+- **11 search fields:** for example `coldTabVerdict = "hold"` or `coldTabMinutesLeft < 120`, for boards and filters
 - **Jira Service Management:** a customer attaches a file to a request and gets an answer in plain words, without internal details
 
 ![Live Jira: moving an unsigned ticket to Done is refused with Cold Tab's message](https://raw.githubusercontent.com/LSUDOKO/cold-tab/main/docs/proof/40-workflow-validator-blocks-done.jpg)
@@ -317,8 +315,8 @@ The engine is plain JavaScript with no Forge imports, so the same files run in t
 
 - **Counting each minute once.** Two loggers in one box overlap, and people attach the same file twice. Warm time is the union of the time intervals, and each file has a fingerprint, so a repeat on another ticket adds nothing.
 - **One evidence record per batch.** A new file, its result and the batch's revision are saved together under a lock. A signature stores the revision it saw. If the numbers differ, it no longer counts.
-- **A stress test that cannot skip a flip.** An answer can change and change back between two coarse steps. We move the readings in steps of 0.01 °C up to ±0.5 °C, then in 0.1 °C steps up to 2 °C.
-- **Replaying the past without rewriting it.** A calibration error is corrected in memory, and each batch is replayed in order, including sub-lots that inherited time. Stored readings stay as they were. If readings are missing, the ticket says "Check by hand" and never "Stands".
+- **A stress test with small steps.** An answer can change and change back between two coarse steps. We move the readings in steps of 0.01 °C up to ±0.5 °C, then in 0.1 °C steps up to 2 °C.
+- **Replaying the past without rewriting it.** A calibration error is corrected in memory, and each batch is replayed in order, including sub-lots that inherited time. Stored readings stay as they were. If readings are missing, the result says "Check by hand" and never "Stands".
 - **Work that stops halfway.** A button pressed twice, or a run that dies, picks up where it stopped and does not create a second ticket.
 
 ### Privacy and safety
@@ -326,11 +324,11 @@ The engine is plain JavaScript with no Forge imports, so the same files run in t
 - Forge hosts the code, the storage and the screens. The app sends nothing to an outside server.
 - Tickets a person may not open stay hidden on every screen and in every Rovo answer. A hidden ticket and one that does not exist get the same reply.
 - Transport systems can send files in through a web trigger that needs a secret and has limits on size and rate. Our tests show that a wrong secret is refused. A live accepted call is still to be done.
-- A person may decide against the recommendation. They must give a reason, and it is recorded as an override.
+- Every signature needs a written reason. A release against the recommendation is recorded as an override.
 
 ### Tested
 
-193 automated tests run on Node 22 and 24 for every change. They cover the rules, overlapping files, late evidence, split batches, failed loggers, hidden tickets, graph fallbacks, the customer portal and the transport feed. The [proof folder](https://github.com/LSUDOKO/cold-tab/blob/main/docs/proof/README.md) holds 59 live screenshots, each with its version and what it does not prove.
+193 automated tests run on Node 22 and 24 for every change. They cover the rules, overlapping files, late evidence, split batches, failed loggers, hidden tickets, graph fallbacks, the customer portal and the transport feed. The [proof folder](https://github.com/LSUDOKO/cold-tab/blob/main/docs/proof/README.md) holds 59 live screenshots, with the version they show and what they do not prove.
 
 ## Challenges we ran into
 
