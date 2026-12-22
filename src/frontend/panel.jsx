@@ -1,9 +1,12 @@
 import React, { useState } from 'react';
 import {
-  Button, DynamicTable, Heading, Inline, Label, LineChart, Link, LoadingButton, Lozenge, ProgressBar,
-  SectionMessage, Select, Spinner, Stack, Text, TextArea, Textfield, User,
+  Box, Button, DynamicTable, Heading, Inline, Label, LineChart, Link, LoadingButton, Lozenge, ProgressBar,
+  SectionMessage, Select, Spinner, Stack, Tab, TabList, TabPanel, Tabs, Text, TextArea, Textfield, User, xcss,
 } from '@forge/react';
 import { cells, ErrorNote, field, fmtMinutes, head, Outcome, Stats, useScreen, when } from './shared';
+
+const tabBody = xcss({ width: '100%', paddingBlockStart: 'space.200' });
+const files = (n) => `${n} logger file${n === 1 ? '' : 's'}`;
 
 const STATES = {
   quarantined: ['default', 'Quarantined'],
@@ -132,31 +135,37 @@ const Logger = ({ logger, fileHash, busy, act }) => {
   );
 };
 
-const Tab = ({ view }) => {
-  const { tab, history, batch } = view;
+const Balance = ({ view }) => {
+  const { tab, batch } = view;
   const share = Math.min(1, Math.max(0, tab.balanceMinutes / tab.budgetMinutes));
   return (
     <Stack space="space.100">
-      <Heading size="small">Batch tab: {batch.id}</Heading>
+      <Heading size="small">Whole batch now: {batch.id}</Heading>
       <ProgressBar ariaLabel={`${fmtMinutes(tab.balanceMinutes)} left of ${fmtMinutes(tab.budgetMinutes)}`} value={share} appearance={share >= 0.25 ? 'success' : 'default'} />
       <Text>
-        {tab.balanceMinutes < 0 ? `Over by ${fmtMinutes(-tab.balanceMinutes)}` : `${fmtMinutes(tab.balanceMinutes)} left`} of {fmtMinutes(tab.budgetMinutes)}. Used so far: {fmtMinutes(tab.usedMinutes)}.
+        {tab.balanceMinutes < 0 ? `${fmtMinutes(-tab.balanceMinutes)} over the ${fmtMinutes(tab.budgetMinutes)} budget` : `${fmtMinutes(tab.balanceMinutes)} left of ${fmtMinutes(tab.budgetMinutes)}`}. Used so far, all files: {fmtMinutes(tab.usedMinutes)}.
       </Text>
       {tab.priorMinutes > 0 && <Text size="small">Includes {fmtMinutes(tab.priorMinutes)} recorded earlier. {batch.priorNote}</Text>}
       {batch.parentId ? <Text size="small">Sub-lot of batch {batch.parentId}: it started with the parent's warm time already used.</Text> : null}
       {batch.children?.length ? <Text size="small">This batch was split into {batch.children.join(', ')}. New files go on the sub-lots.</Text> : null}
-      <DynamicTable
-        head={head('Ticket', 'File', 'Added', 'Left after', 'Verdict')}
-        rows={history.map((h) => ({
-          key: h.fileHash,
-          isHighlighted: h.mine,
-          cells: cells(<Link href={`/browse/${h.ticketKey}`}>{h.ticketKey}</Link>, h.filename, fmtMinutes(h.addedMinutes), fmtMinutes(h.balanceMinutes), <Outcome outcome={h.outcome} />),
-        }))}
-        emptyView={<Text>No incidents on this batch yet.</Text>}
-      />
     </Stack>
   );
 };
+
+const History = ({ history }) => (
+  <Stack space="space.100">
+    <Heading size="small">Every file on this batch</Heading>
+    <DynamicTable
+      head={head('Ticket', 'File', 'Added', 'Left after', 'Verdict')}
+      rows={history.map((h) => ({
+        key: h.fileHash,
+        isHighlighted: h.mine,
+        cells: cells(<Link href={`/browse/${h.ticketKey}`}>{h.ticketKey}</Link>, h.filename, fmtMinutes(h.addedMinutes), fmtMinutes(h.balanceMinutes), <Outcome outcome={h.outcome} />),
+      }))}
+      emptyView={<Text>No incidents on this batch yet.</Text>}
+    />
+  </Stack>
+);
 
 const Excursions = ({ latest }) => (
   <Stack space="space.100">
@@ -255,6 +264,14 @@ const Quality = ({ quality }) => {
     </SectionMessage>
   );
 };
+
+/** Checks that found nothing take one line here. Their detail stays in the Evidence tab. */
+const Calm = ({ latest: { stress, quality } }) => (
+  <Stack space="space.050">
+    {stress && stress.status !== 'sensitive' ? <Inline space="space.100" alignBlock="center"><Lozenge>Stress test</Lozenge><Text>{stress.headline}</Text></Inline> : null}
+    {quality?.status === 'clean' ? <Inline space="space.100" alignBlock="center"><Lozenge appearance="success">Data quality</Lozenge><Text>Clean</Text></Inline> : null}
+  </Stack>
+);
 
 /** The file states no unit. Who said it is in °C, and how they know. */
 const UnitConfirmed = ({ confirmed }) => (confirmed ? (
@@ -462,16 +479,18 @@ const Goals = ({ goals, goalUpdate }) => {
   );
 };
 
-const EvidenceReview = ({ review }) => {
+const EvidenceReview = ({ review, findings }) => {
   if (review.status === 'split') return <SectionMessage appearance="warning" title="Review the sub-lot"><Text>This batch was split. Record the next decision on the applicable sub-lot.</Text></SectionMessage>;
   if (review.status !== 'changed' && review.status !== 'unverified') return null;
   const balance = (minutes) => minutes < 0 ? `${fmtMinutes(-minutes)} over budget` : `${fmtMinutes(minutes)} left`;
   const { previous, signed, newFileCount, newFiles } = review;
+  const sameNumbers = signed && signed.fileCount === review.fileCount && signed.balanceMinutes === review.balanceMinutes;
   return (
     <SectionMessage appearance="warning" title="Batch release needs fresh review">
-      {signed ? <Text>When signed, {signed.fileCount} logger file(s) were assessed and the batch had {balance(signed.balanceMinutes)}. It now has {review.fileCount} file(s) and {balance(review.balanceMinutes)}.</Text>
+      {sameNumbers && findings.length ? <Text>The files are the same as when it was signed. The logger finding below is why the signature no longer counts.</Text>
+        : signed ? <Text>When signed: {files(signed.fileCount)}, {balance(signed.balanceMinutes)}. Now: {files(review.fileCount)}, {balance(review.balanceMinutes)}.</Text>
         : <Text>The earlier decision predates the current evidence record. Review the batch before signing again.</Text>}
-      {newFileCount > 0 ? <Text>{newFileCount} logger file(s) assessed after sign-off.</Text> : null}
+      {newFileCount > 0 ? <Text>{files(newFileCount)} assessed after sign-off.</Text> : null}
       {newFiles.length ? <Text>What changed the balance? Each comparison keeps every other logger file in the batch.</Text> : null}
       {newFiles.map((file, i) => <Text key={`${file.ticketKey}-${i}`}><Link href={`/browse/${file.ticketKey}`}>{file.ticketKey}</Link> · {file.filename} · {file.recommendation}. Without this file: {balance(file.balanceWithoutFile)}. {file.balanceWithoutFile === review.balanceMinutes ? 'This file changes no counted warm minutes.' : null}</Text>)}
       {previous && !previous.auto ? <><Text size="small">Earlier decision: {previous.decision}, {when(previous.at)}. {previous.reason}</Text><User accountId={previous.by} /></> : null}
@@ -494,7 +513,7 @@ const SignOff = ({ view, busy, act }) => {
           {signoff.auto ? 'Closed by rule, no review needed' : 'Signed off'} on {when(signoff.at)}.{signoff.override ? ' This overrides the recommendation.' : ''}
           {view.ticket.decisionMinutes != null ? ` Decided ${fmtMinutes(view.ticket.decisionMinutes)} after the file was assessed.` : ''}
         </Text>
-        <Text size="small">Signed against {review.signed.fileCount} logger file(s) on this batch.</Text>
+        <Text size="small">Signed against {files(review.signed.fileCount)} on this batch.</Text>
       </SectionMessage>
     );
   }
@@ -503,8 +522,8 @@ const SignOff = ({ view, busy, act }) => {
       <Heading size="small">Sign-off</Heading>
       <Approver approver={view.ticket.approver} />
       {review.status === 'automatic' ? <Text>Cold Tab closed the assessment by rule. A person still signs off before the protected Jira release transition.</Text> : null}
-      <Text>Your decision covers {review.fileCount} assessed logger file(s) on this batch.</Text>
-      {review.rejectCount || review.holdCount ? <Text>Across the batch, {review.holdCount} file(s) recommended hold and {review.rejectCount} recommended reject. Review them before signing.</Text> : null}
+      <Text>Your decision covers {files(review.fileCount)} assessed on this batch.</Text>
+      {review.rejectCount || review.holdCount ? <Text>Recommendations across the batch: {review.holdCount} hold, {review.rejectCount} reject. Review them before signing.</Text> : null}
       <Label labelFor="decision">Decision</Label>
       <Select inputId="decision" placeholder="Choose a decision" options={DECISIONS} onChange={(option) => setDecision(option?.value ?? null)} />
       <Label labelFor="reason">Reason</Label>
@@ -584,6 +603,8 @@ export const Panel = () => {
   }
   const [appearance, label] = STATES[view.state];
   const { latest, profile } = view;
+  const sensitive = latest?.stress?.status === 'sensitive';
+  const clean = latest?.quality?.status === 'clean';
   return (
     <Stack space="space.300">
       <ErrorNote error={error} />
@@ -602,35 +623,62 @@ export const Panel = () => {
       )))}
       {latest ? (
         <>
-          <EvidenceReview review={view.review} />
+          <EvidenceReview review={view.review} findings={view.findings} />
           <Findings findings={view.findings} />
           <Verdict latest={latest} />
-          <StressTest stress={latest.stress} />
-          <Quality quality={latest.quality} />
-          <UnitConfirmed confirmed={latest.unitConfirmed} />
-          <Tab view={view} />
+          <Balance view={view} />
+          {latest.alone?.tabStricter ? <Text weight="medium">Every incident on this ticket passed on its own. The batch did not.</Text> : null}
+          {sensitive ? <StressTest stress={latest.stress} /> : null}
+          {clean ? null : <Quality quality={latest.quality} />}
+          <Calm latest={latest} />
           <SignOff key={view.review.revision} view={view} busy={busy} act={act} />
           {['current', 'automatic'].includes(view.review.status) ? <FollowUp view={view} busy={busy} act={act} /> : null}
-          <Heading size="medium">Evidence</Heading>
-          <Logger key={latest.fileHash} logger={latest.logger} fileHash={latest.fileHash} busy={busy} act={act} />
-          <LineChart data={view.chart} xAccessor={0} yAccessor={1} colorAccessor={2} title="Temperature (°C)" height={280} />
-          <Excursions latest={latest} />
-          <Alone latest={latest} />
-          <Timeline timeline={view.timeline} />
-          <Similar similar={view.similar} />
-          <Custody view={view} busy={busy} act={act} />
-          <Checklist checklist={view.checklist} />
-          <Report view={view} busy={busy} act={act} />
-          <Text size="small">
-            Mean kinetic temperature {latest.mktC} °C over {latest.stats.count} readings ({latest.stats.minC} to {latest.stats.maxC} °C). Engine {latest.engineVersion}, profile version {latest.profileVersion}, file fingerprint {latest.fileHash.slice(0, 16)}.
-          </Text>
+          <Tabs id="coldtab-ticket">
+            <TabList>
+              <Tab>Evidence</Tab>
+              <Tab>Batch history</Tab>
+              <Tab>Handovers</Tab>
+              <Tab>Record</Tab>
+            </TabList>
+            <TabPanel><Box xcss={tabBody}>
+              <Stack space="space.300">
+                <Alone latest={latest} />
+                <LineChart data={view.chart} xAccessor={0} yAccessor={1} colorAccessor={2} title="Temperature (°C)" height={280} />
+                <Excursions latest={latest} />
+                {sensitive ? null : <StressTest stress={latest.stress} />}
+                {clean ? <Quality quality={latest.quality} /> : null}
+              </Stack>
+            </Box></TabPanel>
+            <TabPanel><Box xcss={tabBody}>
+              <Stack space="space.300">
+                <History history={view.history} />
+                <Timeline timeline={view.timeline} />
+                <Similar similar={view.similar} />
+              </Stack>
+            </Box></TabPanel>
+            <TabPanel><Box xcss={tabBody}>
+              <Custody view={view} busy={busy} act={act} />
+            </Box></TabPanel>
+            <TabPanel><Box xcss={tabBody}>
+              <Stack space="space.300">
+                <Checklist checklist={view.checklist} />
+                <Report view={view} busy={busy} act={act} />
+                <UnitConfirmed confirmed={latest.unitConfirmed} />
+                <Logger key={latest.fileHash} logger={latest.logger} fileHash={latest.fileHash} busy={busy} act={act} />
+                <Text size="small">
+                  Mean kinetic temperature {latest.mktC} °C over {latest.stats.count} readings ({latest.stats.minC} to {latest.stats.maxC} °C). Engine {latest.engineVersion}, profile version {latest.profileVersion}, file fingerprint {latest.fileHash.slice(0, 16)}.
+                </Text>
+              </Stack>
+            </Box></TabPanel>
+          </Tabs>
         </>
       ) : (
         <>
           <SectionMessage appearance="information" title="No logger file assessed yet">
             <Text>Attach the logger's CSV file to this ticket. It is assessed automatically; that can take a few minutes.</Text>
           </SectionMessage>
-          <Tab view={view} />
+          <Balance view={view} />
+          <History history={view.history} />
         </>
       )}
       <Inline>

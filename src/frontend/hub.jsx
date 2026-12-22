@@ -182,7 +182,7 @@ const Recheck = ({ view, busy, act }) => {
       {result ? (
         <Stack space="space.150">
           <SectionMessage appearance={doubtful || unclear ? 'warning' : result.reviews ? 'information' : 'success'} title={doubtful ? `${result.atRisk} release(s) at risk, ${result.inDoubt} rejection(s) in doubt` : unclear ? 'Not every decision could be checked' : result.reviews ? 'Decisions with the corrected readings' : 'No signed decision is in doubt'}>
-            <Text>{result.finding.text}. {result.filesCorrected} file(s) corrected, {result.batches} batch(es) replayed. Stored readings and verdicts are unchanged.</Text>
+            <Text>{result.finding.text}. Files corrected: {result.filesCorrected}. Batches replayed: {result.batches}. Stored readings and verdicts are unchanged.</Text>
             {result.hidden ? <Text>{result.hidden} more ticket(s) are affected or checked that you cannot open.</Text> : null}
             {result.unreadable ? <Text>{result.unreadable} batch(es) could not be fully replayed because stored readings are missing. Check them by hand.</Text> : null}
           </SectionMessage>

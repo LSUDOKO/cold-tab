@@ -52,6 +52,9 @@ One session on the development build of commit `44878ce`, in the order the pictu
 | [54](54-rejected-on-both-files.jpg) | The same person rejects the batch, this time signing against both files |
 | [55](55-logger-recheck-release-at-risk.jpg) | Logger recheck: SAMPLE-LOG-1 read 0.3 °C low. The COLD-8 release is at risk (12 h left becomes 6 h 55 min); three others stand |
 | [56](56-logger-finding-reopens-release.jpg) | After the finding is recorded, COLD-8 needs a fresh signature. Both results are in view and the stored verdict is unchanged |
+| [57](57-one-screen-decision.jpg) | Version 4.18.0, COLD-16. The new ticket layout: what is left, the stress test and the sign-off on one screen |
+| [58](58-sign-off-and-four-tabs.jpg) | The same ticket. The evidence, batch history, handovers and record sit in four tabs under the sign-off |
+| [59](59-signed-ticket-told-about-late-file.jpg) | COLD-15. After the late file, the signed ticket got a comment: the release no longer covers the batch, now 1 h 2 min over |
 
 The session also exposed two faults, fixed the same day: a release overtaken by new evidence was still counted as a batch kept from scrap, and the recheck said "No signed decision is in doubt" right after opening a review.
 
