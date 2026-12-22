@@ -11,7 +11,7 @@
 
 <p align="center">
   <img alt="Atlassian Forge" src="https://img.shields.io/badge/Atlassian%20Forge-live%20on%20Jira%20%2B%20Confluence-0b3d2a?style=for-the-badge&labelColor=000000">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-183%20passing-17744f?style=for-the-badge&labelColor=000000">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-186%20passing-17744f?style=for-the-badge&labelColor=000000">
   <img alt="Rovo agent and MCP" src="https://img.shields.io/badge/Rovo%20%2B%20MCP-8%20tools-3dbb82?style=for-the-badge&labelColor=000000">
   <img alt="Codegeist 2026" src="https://img.shields.io/badge/Codegeist-2026-b8e6cc?style=for-the-badge&labelColor=000000">
   <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-0b3d2a?style=for-the-badge&labelColor=000000">
@@ -20,6 +20,7 @@
 <p align="center">
   <a href="https://cold-tab.adoranto737.workers.dev"><b>Website</b></a> ·
   <a href="https://developer.atlassian.com/console/install/7ee0466e-850d-4dc5-95d4-ecb37be1cc23?signature=AYABeEilAkrfwGdOws8w8xUelfQAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBnE6NFW3OKv%2FMjcMs9lP0EAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDOCPavY1rxt3KqbShwIBEIA7YfOFpCfr3jC3AAWsk3vcGISRJppzjFqibp4IeMiS4nNa7YECYrzTCQSFK2P0RGC%2BtpdrewCCNOEeXM4AB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgHLwl2ASsMgrSy%2FBGywKDxjAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMg25rwSUzSn34ZLHKAgEQgDtI%2BWdJDv5brei4ci8zApQ6ThRD0dMHsbvLsdAy1LAVjhDDCYpbWYDcVV9F5mRX5Zzhd2aLRPxTg9pRwQAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAeEansp1eS%2F70EHTZyoCQjgAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAy1ab07XG4lPLEg2zUCARCAOx7bE4wpEmdMbKxLEPnSPm4emhbCz9URHFcjYgemxVSiZNbVrug%2BxAD1mZ5sAdxLTFlB42DLyePqBKEwAgAAAAAMAAAQAAAAAAAAAAAAAAAAAF1xhKAao36jiLc8IPrmYbX%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJO5t2bTq1nAPcOnV%2FrnoyQps57msemC%2Fks7w4gahk1nen5uNdfrSF5BdEpY1TnhDAXY1JK6Erf9W0izUrIgYNs%2B3Q%3D&amp;product=jira&amp;product=confluence"><b>Install on your Jira site</b></a> ·
+  <a href="https://cold-tab.adoranto737.workers.dev/try"><b>Try it in your browser</b></a> ·
   <a href="#for-judges-start-here">For judges</a> ·
   <a href="docs/proof/">Live proof (56 screenshots, 9 recordings)</a> ·
   <a href="docs/features.md">All features</a> ·
@@ -102,7 +103,7 @@ Codegeist weighs five criteria equally. Each row links to evidence a judge can o
 
 | Criterion | What Cold Tab does | Evidence |
 | --- | --- | --- |
-| **Technological implementation** | A deterministic engine with nine ordered rules, replayed three ways: across files, across logger error and across a failed calibration. A batch has one evidence record with a lock and a revision; signatures, the Jira workflow validator, reports and agents all check that same revision. Eight read-only Rovo/MCP tools. 183 automated cases, and CI refuses proof files that no longer match the code | [Recheck](src/core/replay.js), [release review](src/core/release-review.js), [tests](test/), [manifest](manifest.yml) |
+| **Technological implementation** | A deterministic engine with nine ordered rules, replayed three ways: across files, across logger error and across a failed calibration. A batch has one evidence record with a lock and a revision; signatures, the Jira workflow validator, reports and agents all check that same revision. Eight read-only Rovo/MCP tools. 186 automated cases, and CI refuses proof files that no longer match the code | [Recheck](src/core/replay.js), [release review](src/core/release-review.js), [tests](test/), [manifest](manifest.yml) |
 | **Design** | The overview opens on the decisions that wait for a person, most urgent first. A ticket shows the recommendation, the rule, what is left on the batch and one place to sign. Native UI Kit, so it looks and behaves like Jira | [Walkthrough](JUDGES.md), [live ticket](docs/proof/27-ticket-verdict-and-data-quality.jpg), [live overview](docs/proof/46-hub-needs-a-decision.jpg) |
 | **Potential impact** | The person who signs sees exposure that single tickets hide, and finds the earlier releases that new evidence puts in doubt. Tested on real vaccine carrier recordings, with the limits stated | [Real data](docs/real-data.md), [why it matters](#why-it-matters) |
 | **Innovation** | The verdict says how much logger error it can take. A signature covers a named set of evidence and expires when that changes. A failed calibration is traced back through past decisions | [Stress test](docs/proof/output/13-stress-test-near-miss.json), [late file](docs/proof/output/12-late-evidence-release-review.json), [recheck](docs/proof/output/16-logger-recheck.json) |
