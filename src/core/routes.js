@@ -49,8 +49,8 @@ export function tripOf(shipment, entries) {
  * ponytail: reads every entry and shipment on each call; keep per-route counters once there are thousands.
  */
 export async function routeStats(io) {
-  const shipments = (await listValues(io.kv, 'shipment:')).filter((s) => s.origin && s.destination);
-  const entries = await listValues(io.kv, 'entry:');
+  const [stored, entries] = await Promise.all([listValues(io.kv, 'shipment:'), listValues(io.kv, 'entry:')]);
+  const shipments = stored.filter((s) => s.origin && s.destination);
   const routes = new Map();
   for (const shipment of shipments) {
     const key = routeKey(shipment);

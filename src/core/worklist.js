@@ -29,9 +29,11 @@ export async function worklist(io) {
     }];
   }).sort((a, b) => ORDER[a.kind] - ORDER[b.kind] || a.since - b.since);
   const visible = [];
-  for (const item of open) {
-    if (visible.length === MAX_ROWS) break;
-    if (await io.jira.visibleToUser(item.issueKey)) visible.push(item);
+  // One page of rows at a time: quick, and Jira is not asked about every open ticket at once.
+  for (let i = 0; i < open.length && visible.length < MAX_ROWS; i += MAX_ROWS) {
+    const page = open.slice(i, i + MAX_ROWS);
+    const seen = await Promise.all(page.map((item) => io.jira.visibleToUser(item.issueKey)));
+    visible.push(...page.filter((_, n) => seen[n]));
   }
-  return visible;
+  return visible.slice(0, MAX_ROWS);
 }

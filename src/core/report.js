@@ -1,4 +1,5 @@
 // The decision report: a lasting record of one sign-off, and a re-run that shows the verdict can be repeated.
+import { findingsFor } from './replay.js';
 import { assess, fmtMinutes, LOGGER_TOLERANCE, STRESS_METHOD, stressText } from '../engine/index.js';
 import { entriesOf, evidenceOf, keys, NOTICE, unpackReadings } from './store.js';
 
@@ -71,10 +72,8 @@ export function reportHtml({ ticket, entry, batch, findings = [], history, legs,
     ]),
     ...(entry.stress ? ['<h2>Decision stress test</h2>', `<p><strong>${esc(stressText(entry.stress).headline)}.</strong> ${esc([...stressText(entry.stress).lines, stressText(entry.stress).settle].filter(Boolean).join(' '))}</p>`,
       `<p>${esc(STRESS_METHOD)} Tolerance from <a href="${esc(LOGGER_TOLERANCE.url)}">${esc(LOGGER_TOLERANCE.title)}</a>.</p>`] : []),
-    ...(findings.length ? ['<h2>Calibration findings known at the decision</h2>', table(['Logger', 'Error found', 'This file with corrected readings', 'Recorded at'], findings.map((f) => {
-      const own = f.files.find((x) => x.fileHash === entry.fileHash);
-      return [esc(f.logger), `${esc(Math.abs(f.errorC))} °C ${f.errorC < 0 ? 'low' : 'high'}`, own ? `${esc(own.now)} (recorded: ${esc(own.was)})` : 'Not affected', esc(when(f.at))];
-    }))] : []),
+    ...(findings.length ? ['<h2>Calibration findings known at the decision</h2>', table(['Logger', 'Error found', 'This file with corrected readings', 'Recorded at'], findings.map((f) =>
+      [esc(f.logger), `${esc(Math.abs(f.errorC))} °C ${f.errorC < 0 ? 'low' : 'high'}`, f.own ? `${esc(f.own.now)} (recorded: ${esc(f.own.was)})` : f.unreadable ? 'Could not be replayed' : 'Not affected', esc(when(f.at))]))] : []),
     '<h2>Numbers</h2>',
     facts([
       ['Batch', esc(batch.id)],
@@ -205,7 +204,7 @@ export async function ensureReport(io, ticket, entry, { force = false } = {}) {
     } else {
       const batch = await io.kv.get(keys.batch(entry.batchId));
       const { index, entries: all } = await evidenceOf(io.kv, entry.batchId);
-      const findings = (index?.findings ?? []).filter((f) => f.at <= ticket.signoff.at);
+      const findings = (await findingsFor(io, batch, index, entry.fileHash)).filter((f) => f.at <= ticket.signoff.at);
       const history = all.slice(0, ticket.signoff.evidence?.fileCount ?? (all.findIndex((e) => e.fileHash === entry.fileHash) + 1));
       const shipment = ticket.shipmentId ? await io.kv.get(keys.shipment(ticket.shipmentId)) : null;
       const packed = await io.kv.get(keys.readings(entry.batchId, entry.fileHash));

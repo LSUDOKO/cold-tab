@@ -3,7 +3,7 @@
     "found": true,
     "finding": "Logger SAMPLE-LOG-1 was found to read 0.3 °C low",
     "filesCorrected": 2,
-    "batchesReplayed": 2,
+    "batchesReplayed": 4,
     "releasesAtRisk": 1,
     "rejectionsInDoubt": 0,
     "ticketsYouCannotOpen": 0,
@@ -33,7 +33,7 @@
         "file": "sample-small-slip.csv",
         "decision": "released",
         "result": "split",
-        "meaning": "the batch was split: check its sub-lots",
+        "meaning": "the batch was split: its sub-lots are checked on their own",
         "recommendationWas": "release",
         "recommendationCorrected": "release",
         "leftWas": {
@@ -58,7 +58,9 @@
     "opened": [
       "CCD-108"
     ],
-    "skipped": 0
+    "skipped": 0,
+    "notEditable": 0,
+    "failed": 0
   },
   "transitionAfter": {
     "result": false,
@@ -66,6 +68,7 @@
   },
   "panelFinding": [
     {
+      "id": "88e5893e-1863-407c-9c7f-9e511914be8c",
       "logger": "SAMPLE-LOG-1",
       "errorC": -0.3,
       "since": null,
@@ -73,6 +76,7 @@
       "by": "acc-qp",
       "own": {
         "fileHash": "7c766c8911e226dafbc7bb63b2078d18f74e4049392550b840a94368f6f03eaa",
+        "ticketKey": "CCD-108",
         "filename": "sample-near-miss.csv",
         "corrected": true,
         "was": "release",
@@ -80,7 +84,8 @@
         "nowRule": "One excursion longer than allowed",
         "leftWas": 720,
         "leftNow": 415
-      }
+      },
+      "unreadable": false
     }
   ]
 }

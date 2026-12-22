@@ -3,7 +3,7 @@
 import { fmtMinutes, LOGGER_TOLERANCE, STRESS_METHOD, stressText } from '../engine/index.js';
 import { recheckLogger } from './calibration.js';
 import { dispatchPlan } from './dispatch.js';
-import { latestFor, panelView, reproduces, reviewChecklist, tabOf, tabTimeline } from './intake.js';
+import { latestFor, panelView, reproduces, tabOf, tabTimeline } from './intake.js';
 import { preShipCheck, routeStats } from './routes.js';
 import { entriesOf, keys, listValues, NOTICE, UserError } from './store.js';
 
@@ -129,7 +129,7 @@ export async function explainVerdict(io, { issueKey }) {
     judgedAlone: aloneOf(latest.alone),
     dataQuality: qualityOf(latest.quality),
     stressTest: stressView(view.latest.stress),
-    checklist: reviewChecklist({ latest, ticket: view.ticket, status: view.review.status, reproduced: same }),
+    checklist: view.checklist,
     releaseReview: { status: view.review.status, newFileCount: view.review.newFileCount, batchBalanceMinutes: view.review.balanceMinutes },
     repeatable: { engineVersion: latest.engineVersion, profileVersion: latest.profileVersion, fileFingerprint: latest.fileHash },
     notice: NOTICE,
@@ -227,16 +227,16 @@ export async function loggerRecheck(io, { logger, errorC, since }) {
   if (!r.batches) return missing(`No assessed file from logger ${r.finding.logger}${r.finding.since ? ' in that period' : ''} is recorded in Cold Tab.`);
   const meaning = {
     'release-at-risk': 'signed or closed as released, and the corrected readings give a stricter recommendation', 'reject-in-doubt': 'rejected, and the corrected readings give a milder recommendation',
-    split: 'the batch was split: check its sub-lots', 'open-changes': 'not decided yet, and the recommendation would change', 'in-review': 'already waiting for a fresh review',
+    split: 'the batch was split: its sub-lots are checked on their own', unknown: 'stored readings are missing, so it could not be replayed: check it by hand', 'open-changes': 'not decided yet, and the recommendation would change', 'in-review': 'already waiting for a fresh review',
     reviewed: 'a person already decided with this finding on record', stands: 'the recommendation does not get stricter or the decision is unaffected',
   };
   return {
     found: true, finding: r.finding.text, filesCorrected: r.filesCorrected, batchesReplayed: r.batches, releasesAtRisk: r.atRisk, rejectionsInDoubt: r.inDoubt,
     ticketsYouCannotOpen: r.hidden, batchesThatCouldNotBeReplayed: r.unreadable,
-    tickets: r.rows.slice(0, MAX_ROWS).map((x) => ({ ticket: x.issueKey, batchId: x.batchId, file: x.filename, decision: x.decision ?? 'none yet', result: x.result, meaning: meaning[x.result], recommendationWas: x.was, recommendationCorrected: x.now, leftWas: span(x.leftWas), leftCorrected: span(x.leftNow) })),
+    tickets: r.rows.slice(0, MAX_ROWS).map((x) => ({ ticket: x.issueKey, batchId: x.batchId, file: x.filename ?? 'a file on a ticket you cannot open, or one that could not be replayed', decision: x.decision ?? 'none yet', result: x.result, meaning: meaning[x.result], recommendationWas: x.was, recommendationCorrected: x.now, leftWas: x.leftWas == null ? null : span(x.leftWas), leftCorrected: x.leftNow == null ? null : span(x.leftNow) })),
     ticketsNotShown: Math.max(0, r.rows.length - MAX_ROWS),
     method: 'Every reading from this logger is corrected by the error found, and the same fixed rules replay the whole batch. Stored readings and verdicts are not changed.',
-    nextStep: r.atRisk + r.inDoubt ? 'A person can open the fresh reviews from Apps, Cold Tab, Logger recheck.' : null,
+    nextStep: r.toOpen ? 'A person can open the fresh reviews from Apps, Cold Tab, Logger recheck.' : null,
     notice: NOTICE,
   };
 }

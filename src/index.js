@@ -1,6 +1,6 @@
 // Forge entry points: a resolver per screen, the issue-context status, the attachment trigger, the agent tools and the feed.
 import Resolver from '@forge/resolver';
-import { adminView, createBatch, hubView, loadSamples, requireAdmin, splitBatch, rotateFeedSecret, saveFeedProject, savePortalProject, saveProfile, saveReportSpace, saveRouteMemory } from './core/admin.js';
+import { adminView, createBatch, hubView, loadSamples, requireAdmin, splitBatch, rotateFeedSecret, saveFeedProject, savePortalProject, saveProfile, saveReportSpace, saveRouteMemory, sendLateSample } from './core/admin.js';
 import { openReviews, recheckLogger } from './core/calibration.js';
 import { handleFeed } from './core/feed.js';
 import { ensureApprover, goalsFor, linkProcedurePage, saveDefaultApprover, saveRouteTeam } from './core/graph.js';
@@ -126,6 +126,11 @@ hubResolver.define('splitBatch', safely(async ({ payload, context }) => {
   only('jira:globalPage', context);
   const split = await splitBatch(io, payload);
   return { ...(await hubView(io)), split };
+}));
+hubResolver.define('sendLateSample', safely(async ({ context }) => {
+  only('jira:globalPage', context);
+  await sendLateSample(io);
+  return hubView(io);
 }));
 // Answers with the check alone; the screen keeps its view.
 hubResolver.define('preShip', safely(({ payload, context }) => (only('jira:globalPage', context), preShipCheck(io, { batchId: payload.batchId, routeKey: payload.routeKey }))));

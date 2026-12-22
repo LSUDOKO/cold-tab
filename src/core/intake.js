@@ -4,6 +4,7 @@ import { assess, checkQuality, classifyExcursions, cleanLogger, EngineError, fmt
 import { answerCustomer, batchForRequest, decisionAnswer, firstAnswer, unreadableAnswer } from './portal.js';
 import { claimPackHtml, ensureReport, recalculate } from './report.js';
 import { hasUnassessedFiles, isLoggerFile, needsReview, releaseReview, reviewStatus, revisionOf } from './release-review.js';
+import { findingsFor } from './replay.js';
 import { checkRouteSafely, correctiveFor, routeName, tabOf } from './routes.js';
 import { clearSavedConfirmation, confirmSaved, noteReject, noteRelease } from './savings.js';
 import { similarIncidents } from './similar.js';
@@ -494,14 +495,27 @@ export async function recordOutcome(io, issue, accountId, { outcome, note }) {
   return ticket.outcome;
 }
 
-/** The logger that made this ticket's file, so a failed calibration can be traced to it. Changes no number. */
-export async function setLogger(io, issue, accountId, { serial }) {
+/**
+ * The logger that made this ticket's file, so a failed calibration can be traced to it. Changes no number. On a batch
+ * with a finding for that logger it does change what the evidence means, so earlier signatures need a fresh look.
+ */
+export async function setLogger(io, issue, accountId, { serial, fileHash }) {
   const logger = cleanLogger(serial);
   if (!logger) throw new UserError('A logger serial has 2 to 40 letters, digits, dots, dashes, slashes or underscores.');
-  const { ticket, latest } = await latestOf(io, issue);
-  await io.kv.set(keys.entry(latest.batchId, latest.fileHash), { ...latest, logger });
-  ticket.log.push({ at: io.now(), type: 'logger', fileHash: latest.fileHash, from: latest.logger ?? null, to: logger, by: accountId });
-  await saveTicket(io, ticket);
+  const { batchId } = await getTicket(io, issue);
+  const lock = batchId && keys.evidenceLock(batchId);
+  if (!lock || !(await io.kv.tryLock(lock))) throw new UserError(lock ? 'Another file is being assessed for this batch. Try again shortly.' : 'Choose a batch for this ticket first.');
+  try {
+    const entryKey = keys.entry(batchId, String(fileHash));
+    const [entry, index] = await Promise.all([io.kv.get(entryKey), io.kv.get(keys.evidence(batchId))]);
+    if (entry?.issueId !== issue.id) throw new UserError('The file on this ticket changed. Reload the panel and try again.');
+    const from = entry.logger ?? null;
+    const writes = [[entryKey, { ...entry, logger, loggerLog: [...(entry.loggerLog ?? []), { at: io.now(), by: accountId, from, to: logger }] }]];
+    if (index?.findings?.some((f) => f.logger === logger || f.logger === from)) writes.push([keys.evidence(batchId), { ...index, revision: randomUUID() }]);
+    await io.kv.commit(writes);
+  } finally {
+    await io.kv.delete(lock);
+  }
 }
 
 const latestOf = async (io, issue) => {
@@ -589,7 +603,7 @@ export async function panelView(io, issue) {
   const review = releaseReview(batch, ticket, evidence, tab);
   review.newFiles = (await Promise.all(review.newFiles.map(async (file) =>
     file.ticketKey === issue.key || await io.jira.visibleToUser(file.ticketKey) ? file : null))).filter(Boolean);
-  const findings = (evidence.index?.findings ?? []).map(({ files, ...f }) => ({ ...f, own: files.find((x) => x.fileHash === latest?.fileHash) ?? null }));
+  const findings = await findingsFor(io, batch, evidence.index, latest?.fileHash);
   const shipment = ticket.shipmentId ? await io.kv.get(keys.shipment(ticket.shipmentId)) : null;
   const packed = latest && (await io.kv.get(keys.readings(latest.batchId, latest.fileHash)));
   const profile = latest?.profile ?? (await io.kv.get(keys.profile(batch.productProfileId)));

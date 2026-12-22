@@ -53,14 +53,14 @@ export async function clearSavedConfirmation(io, batchId, ticketKey) {
 
 /** The saved-loss figure. */
 export async function savedLoss(io) {
-  const settings = (await io.kv.get(keys.settings)) ?? {};
-  const items = (await listValues(io.kv, 'saved:')).sort((a, b) => a.at - b.at);
+  const [settings, items] = await Promise.all([io.kv.get(keys.settings), listValues(io.kv, 'saved:')]);
+  items.sort((a, b) => a.at - b.at);
   return {
     batches: items.length,
     confirmed: items.filter((i) => i.confirmed).length,
     value: items.reduce((sum, i) => sum + (i.value ?? 0), 0),
     withoutValue: items.filter((i) => i.value == null).length,
-    currency: settings.currency ?? '',
+    currency: settings?.currency ?? '',
     rule: blanketOf(settings),
     items,
   };

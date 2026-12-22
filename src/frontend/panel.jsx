@@ -110,14 +110,14 @@ const left = (minutes) => (minutes < 0 ? `${fmtMinutes(-minutes)} over budget` :
 /** A logger used on this batch failed its calibration. The stored verdict stays; the corrected one stands beside it. */
 const Findings = ({ findings }) => findings.map((f) => (
   <SectionMessage key={`${f.logger}-${f.at}`} appearance="warning" title={`Logger ${f.logger} was found to read ${Math.abs(f.errorC)} °C ${f.errorC < 0 ? 'low' : 'high'}`}>
-    {f.own ? <Text>With corrected readings this file gives {VERDICTS[f.own.now][1]} and leaves the batch {left(f.own.leftNow)}. As recorded it gave {VERDICTS[f.own.was][1]}, with {left(f.own.leftWas)}.</Text> : <Text>This ticket's file is not affected, but another file on the same batch is.</Text>}
+    {f.own ? <Text>With corrected readings this file gives {VERDICTS[f.own.now][1]} and leaves the batch {left(f.own.leftNow)}. As recorded it gave {VERDICTS[f.own.was][1]}, with {left(f.own.leftWas)}.</Text> : <Text>{f.unreadable ? 'This file could not be replayed because stored readings are missing. Check it by hand.' : 'This ticket\'s file is not affected, but another file on the same batch is.'}</Text>}
     <Text size="small">The stored readings and verdict are unchanged. A person decides with both results in view.</Text>
     <Inline space="space.100" alignBlock="center"><Text size="small">Recorded on {when(f.at)} by</Text><User accountId={f.by} /></Inline>
   </SectionMessage>
 ));
 
 /** Which logger made the file. A serial written in the file fills this in by itself. */
-const Logger = ({ logger, busy, act }) => {
+const Logger = ({ logger, fileHash, busy, act }) => {
   const [serial, setSerial] = useState('');
   if (logger) return <Text size="small">Logger serial: {logger}</Text>;
   return (
@@ -126,7 +126,7 @@ const Logger = ({ logger, busy, act }) => {
       <Text size="small">With it, Cold Tab can find this decision again if the logger later fails its calibration.</Text>
       <Inline space="space.100">
         <Textfield id="logger-serial" placeholder="For example TT-004512" defaultValue={serial} onChange={field(setSerial)} />
-        <LoadingButton isLoading={busy} isDisabled={serial.trim().length < 2} onClick={() => act('setLogger', { serial })}>Save the serial</LoadingButton>
+        <LoadingButton isLoading={busy} isDisabled={serial.trim().length < 2} onClick={() => act('setLogger', { serial, fileHash })}>Save the serial</LoadingButton>
       </Inline>
     </Stack>
   );
@@ -570,7 +570,7 @@ export const Panel = () => {
           <Verdict latest={latest} />
           <StressTest stress={latest.stress} />
           <Quality quality={latest.quality} />
-          <Logger logger={latest.logger} busy={busy} act={act} />
+          <Logger key={latest.fileHash} logger={latest.logger} fileHash={latest.fileHash} busy={busy} act={act} />
           <Tab view={view} />
           <LineChart data={view.chart} xAccessor={0} yAccessor={1} colorAccessor={2} title="Temperature (°C)" height={280} />
           <Excursions latest={latest} />

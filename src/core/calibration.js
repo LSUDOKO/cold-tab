@@ -1,10 +1,11 @@
 // The logger recheck: a logger fails its calibration, so which past decisions relied on it and would now be different?
 // The same rules re-run on corrected readings. Stored readings, tabs and verdicts are never rewritten.
 import { randomUUID } from 'node:crypto';
-import { assess, cleanLogger, fmtMinutes, shiftReadings } from '../engine/index.js';
+import { cleanLogger, fmtMinutes } from '../engine/index.js';
 import { latestFor, publish } from './intake.js';
 import { needsReview, reviewStatus } from './release-review.js';
-import { evidenceOf, keys, listValues, NOTICE, unpackReadings, UserError } from './store.js';
+import { replayBatch, usesLogger } from './replay.js';
+import { keys, listValues, NOTICE, UserError } from './store.js';
 
 const MAX_ERROR_C = 5;
 const RANK = { release: 0, hold: 1, reject: 2 };
@@ -26,125 +27,145 @@ export function cleanFinding({ logger, errorC, since }) {
 export const errorText = ({ logger, errorC }) => `Logger ${logger} was found to read ${Math.abs(errorC)} °C ${errorC < 0 ? 'low' : 'high'}`;
 const sameFinding = (a, b) => a.logger === b.logger && a.errorC === b.errorC && (a.since ?? null) === (b.since ?? null);
 
-/** Replays one batch in order with the logger's files corrected. A later file is judged against the corrected tab too. */
-async function replay(io, batch, entries, finding) {
-  const uses = (e) => e.logger === finding.logger && (finding.since == null || e.stats.lastAt >= finding.since);
-  const first = entries.findIndex(uses);
-  const before = entries.slice(0, first);
-  const files = [];
-  for (const e of entries.slice(first)) {
-    const packed = await io.kv.get(keys.readings(batch.id, e.fileHash));
-    if (!packed) return { files, missing: e.filename };
-    const corrected = uses(e) ? shiftReadings(unpackReadings(packed), e.observed, -finding.errorC) : { readings: unpackReadings(packed), observed: e.observed ?? {} };
-    const now = assess({ ...corrected, fileHash: e.fileHash, profile: e.profile, batch: { budgetMinutes: batch.budgetMinutes, priorMinutes: batch.priorMinutes }, entries: before });
-    before.push(now);
-    files.push({
-      fileHash: e.fileHash, issueId: e.issueId, filename: e.filename, corrected: uses(e),
-      was: e.verdict.outcome, now: now.verdict.outcome, nowRule: now.verdict.ruleName, leftWas: e.tab.balanceMinutes, leftNow: now.tab.balanceMinutes,
-    });
-  }
-  return { files, missing: null };
-}
+/** Results a person has to act on. */
+const ACT = ['release-at-risk', 'reject-in-doubt', 'open-changes'];
+const ORDER = [...ACT, 'unknown', 'split', 'in-review', 'reviewed', 'stands'];
 
-/** What the corrected numbers mean for one ticket on the batch. */
-function resultFor({ batch, ticket, entries, files, index, finding }) {
-  if (batch.splitAt) return 'split';
+/** What the corrected numbers do to one ticket's decision, and the file that shows it. */
+function effectOn(ticket, { entries, files, lost }) {
   const signoff = ticket.signoff ?? ticket.previousSignoff;
-  const own = files.filter((f) => f.issueId === ticket.issueId);
-  if (!signoff) return own.some((f) => f.now !== f.was) ? 'open-changes' : 'stands';
-  if (needsReview(reviewStatus(batch, ticket, index))) return 'in-review';
-  if ((index?.findings ?? []).some((f) => sameFinding(f, finding) && f.at <= signoff.at)) return 'reviewed';
-  // A release covers every file that was on the batch when it was signed. A rejection is judged on its own ticket.
-  if (signoff.decision === 'released') {
-    const covered = new Set(entries.slice(0, signoff.evidence?.fileCount ?? entries.length).map((e) => e.fileHash));
-    return files.some((f) => covered.has(f.fileHash) && RANK[f.now] > RANK[f.was]) ? 'release-at-risk' : 'stands';
-  }
-  return own.some((f) => RANK[f.now] < RANK[f.was]) ? 'reject-in-doubt' : 'stands';
+  // A release covers every file on the batch when it was signed. A rejection rests on the file it was signed for.
+  const signedFile = entries.findIndex((e) => e.fileHash === signoff?.fileHash);
+  const [effect, scope, changed] = signoff?.decision === 'released'
+    ? ['release-at-risk', entries.slice(0, signoff.evidence?.fileCount ?? (signedFile + 1 || entries.length)), (f) => RANK[f.now] > RANK[f.was]]
+    : signoff ? ['reject-in-doubt', entries.filter((_, i) => i === signedFile), (f) => RANK[f.now] < RANK[f.was]]
+      : ['open-changes', entries.filter((e) => e.issueId === ticket.issueId), (f) => f.now !== f.was];
+  const covered = new Set(scope.map((e) => e.fileHash));
+  const file = files.findLast((f) => covered.has(f.fileHash) && changed(f));
+  if (file) return { effect, file };
+  if (scope.some((e) => lost.has(e.fileHash))) return { effect: 'unknown', file: null };
+  const latest = latestFor(entries, ticket.issueId);
+  return { effect: 'stands', file: files.find((f) => f.fileHash === latest?.fileHash) ?? null };
 }
 
-const ORDER = ['release-at-risk', 'reject-in-doubt', 'split', 'open-changes', 'in-review', 'reviewed', 'stands'];
-
-/** Every batch the logger touched, replayed. Internal: nothing is filtered by what the viewer may see. */
-async function recheckAll(io, finding) {
-  const [batches, tickets, all] = await Promise.all([listValues(io.kv, 'batch:'), listValues(io.kv, 'ticket:'), listValues(io.kv, 'entry:')]);
-  const touched = new Set(all.filter((e) => e.logger === finding.logger && (finding.since == null || e.stats.lastAt >= finding.since)).map((e) => e.batchId));
-  return Promise.all(batches.filter((b) => touched.has(b.id)).map(async (batch) => {
-    const { index, entries } = await evidenceOf(io.kv, batch.id);
-    const { files, missing } = await replay(io, batch, entries, finding);
-    const rows = tickets.filter((t) => t.batchId === batch.id).flatMap((ticket) => {
-      const own = files.filter((f) => f.issueId === ticket.issueId).at(-1);
-      const latest = latestFor(entries, ticket.issueId);
-      if (!latest) return [];
-      // A ticket whose own files came before the first corrected one can still hold a release that covers it.
-      const shown = own ?? files.at(-1);
-      const result = resultFor({ batch, ticket, entries, files, index, finding });
-      if (!own && result === 'stands') return [];
-      const signoff = ticket.signoff ?? ticket.previousSignoff;
-      return [{ issueKey: ticket.issueKey, batchId: batch.id, children: batch.children ?? [], decision: signoff?.decision ?? null, auto: Boolean(signoff?.auto), result, ...shown }];
-    });
-    return { batch, entries, index, files, missing, rows };
+/** One batch replayed, with a row for each ticket the finding matters to. Internal: not filtered by what the viewer may see. */
+async function checkBatch(io, batch, tickets, finding) {
+  const replayed = await replayBatch(io, batch, finding);
+  const record = replayed.index?.findings?.find((f) => sameFinding(f, finding));
+  const rows = await Promise.all(tickets.filter((t) => t.batchId === batch.id && latestFor(replayed.entries, t.issueId)).map(async (ticket) => {
+    const { effect, file } = effectOn(ticket, replayed);
+    const signoff = ticket.signoff ?? ticket.previousSignoff;
+    const stale = Boolean(signoff) && needsReview(reviewStatus(batch, ticket, replayed.index));
+    const result = batch.splitAt ? 'split'
+      : record && effect !== 'unknown' ? (ticket.signoff && !stale && record.at <= signoff.at ? 'reviewed' : 'in-review')
+        : stale && effect === 'stands' ? 'in-review' : effect;
+    // Something is left to do: the finding is not on the batch yet, or this ticket was never told about it.
+    const open = ACT.includes(effect) && !['split', 'reviewed'].includes(result) && !(record && (await io.kv.get(keys.told(record.id, ticket.issueId))));
+    return { issueKey: ticket.issueKey, issueId: ticket.issueId, batchId: batch.id, children: batch.children ?? [], decision: signoff?.decision ?? null, auto: Boolean(signoff?.auto), effect, result, open, file };
   }));
+  return { ...replayed, batch, record, rows: rows.filter((r) => r.file || r.result !== 'stands') };
 }
+
+/** Every batch the logger touched, and every sub-lot that inherited warm time from one. */
+async function checkAll(io, finding) {
+  const [batches, tickets, entries] = await Promise.all([listValues(io.kv, 'batch:'), listValues(io.kv, 'ticket:'), listValues(io.kv, 'entry:')]);
+  const used = new Set(entries.filter((e) => usesLogger(e, finding)).map((e) => e.batchId));
+  const byId = new Map(batches.map((b) => [b.id, b]));
+  const affected = (b) => Boolean(b) && (used.has(b.id) || affected(byId.get(b.parentId)));
+  return Promise.all(batches.filter(affected).map((b) => checkBatch(io, b, tickets, finding)));
+}
+
+const NO_FILE = { filename: null, was: null, now: null, nowRule: null, leftWas: null, leftNow: null };
 
 /** The answer a person or an agent sees. Tickets the viewer may not open are counted and not described. */
 export async function recheckLogger(io, input) {
   const finding = cleanFinding(input);
-  const checked = await recheckAll(io, finding);
+  const checked = await checkAll(io, finding);
   const all = checked.flatMap((c) => c.rows).sort((a, b) => ORDER.indexOf(a.result) - ORDER.indexOf(b.result) || a.issueKey.localeCompare(b.issueKey, 'en', { numeric: true }));
-  const seen = await Promise.all(all.map((r) => io.jira.visibleToUser(r.issueKey)));
-  const rows = all.filter((_, i) => seen[i]).map(({ fileHash, issueId, ...row }) => row);
+  const names = [...new Set(all.flatMap((r) => [r.issueKey, r.file?.ticketKey ?? r.issueKey]))];
+  const visible = new Set((await Promise.all(names.map(async (key) => ((await io.jira.visibleToUser(key)) ? key : null)))).filter(Boolean));
+  const rows = all.filter((r) => visible.has(r.issueKey)).map(({ file, issueId, effect, ...row }) => {
+    if (!file || !visible.has(file.ticketKey)) return { ...row, ...NO_FILE };
+    const { fileHash, ticketKey, ...shown } = file;
+    return { ...row, ...shown };
+  });
   return {
     finding: { ...finding, text: errorText(finding) },
     filesCorrected: checked.reduce((n, c) => n + c.files.filter((f) => f.corrected).length, 0),
     batches: checked.length,
     atRisk: rows.filter((r) => r.result === 'release-at-risk').length,
     inDoubt: rows.filter((r) => r.result === 'reject-in-doubt').length,
+    toOpen: rows.filter((r) => r.open).length,
     hidden: all.length - rows.length,
-    unreadable: checked.filter((c) => c.missing).length,
+    unreadable: checked.filter((c) => c.lost.size).length,
     rows, notice: NOTICE,
   };
 }
 
-/** The serials on record, for the picker. */
-export const loggersOf = (entries) => [...entries.reduce((map, e) => (e.logger ? map.set(e.logger, (map.get(e.logger) ?? 0) + 1) : map), new Map())]
-  .map(([serial, files]) => ({ serial, files })).sort((a, b) => a.serial.localeCompare(b.serial));
+/** The serials on record, for the picker. Only from files on tickets the viewer can open. */
+export async function loggersFor(io, entries) {
+  const known = entries.filter((e) => e.logger);
+  const tickets = [...new Set(known.map((e) => e.ticketKey))];
+  const seen = await Promise.all(tickets.map((key) => io.jira.visibleToUser(key)));
+  const visible = new Set(tickets.filter((_, i) => seen[i]));
+  const count = new Map();
+  for (const e of known) if (visible.has(e.ticketKey)) count.set(e.logger, (count.get(e.logger) ?? 0) + 1);
+  return [...count].map(([serial, files]) => ({ serial, files })).sort((a, b) => a.serial.localeCompare(b.serial));
+}
+
+/** Everyone who can open the ticket reads this, so a file from another ticket is not described. */
+const reviewComment = ({ effect, file, issueKey }, finding) => `Cold Tab: ${errorText(finding)}. ` +
+  (file.ticketKey === issueKey
+    ? `With corrected readings the recommendation for ${file.filename} is ${file.now.toUpperCase()} (it was ${file.was.toUpperCase()}), and the batch would have ${leftText(file.leftNow)}. `
+    : 'With corrected readings another logger file on this batch gets a stricter recommendation. ') +
+  `${effect === 'open-changes' ? 'Read both results before signing.' : 'The earlier decision needs a fresh review.'} The stored readings are unchanged. ${NOTICE}`;
 
 /**
- * Records the finding on every batch where it puts a release or a rejection in doubt. The batch evidence gets a new
- * revision, so the signatures on it go stale by the same rule as for a late file, and the Jira validator refuses the
- * release until a person signs again. The caller must be able to edit a doubtful ticket on the batch.
+ * Records the finding on every batch where it changes a result. The batch evidence gets a new revision, so the
+ * signatures on it go stale by the same rule as for a late file, and the Jira validator refuses the release until a
+ * person signs again. Only tickets the caller can edit are written to and named. Each ticket is told once: when Jira
+ * fails half way, running it again finishes the rest without a second revision.
  */
 export async function openReviews(io, accountId, input) {
   if (!accountId) throw new UserError('You must be signed in to open a review.');
   const finding = cleanFinding(input);
-  const doubtful = (r) => r.result === 'release-at-risk' || r.result === 'reject-in-doubt';
-  const opened = [];
-  let skipped = 0;
-  for (const { batch, rows } of await recheckAll(io, finding)) {
-    const mine = rows.filter(doubtful);
-    if (!mine.length) continue;
-    if (!(await Promise.all(mine.map((r) => io.jira.canEdit(r.issueKey)))).some(Boolean)) { skipped += mine.length; continue; }
+  const done = { opened: [], skipped: 0, notEditable: 0, failed: 0 };
+  for (const { batch, rows } of await checkAll(io, finding)) {
+    const todo = rows.filter((r) => r.open);
+    const may = await Promise.all(todo.map((r) => io.jira.canEdit(r.issueKey)));
+    const editable = new Set(todo.filter((_, i) => may[i]).map((r) => r.issueKey));
     const lock = keys.evidenceLock(batch.id);
-    if (!(await io.kv.tryLock(lock))) { skipped += mine.length; continue; }
+    if (!editable.size || !(await io.kv.tryLock(lock))) { done.skipped += todo.length; continue; }
+    let now;
+    let record;
     try {
-      // Read again under the lock: a file may have arrived since the check.
-      const { index, entries } = await evidenceOf(io.kv, batch.id);
-      const { files } = await replay(io, batch, entries, finding);
-      const record = { ...finding, at: io.now(), by: accountId, files: files.map(({ issueId, ...f }) => f) };
-      await io.kv.set(keys.evidence(batch.id), { ...index, revision: randomUUID(), files: entries.map((e) => e.fileHash), findings: [...(index?.findings ?? []), record] });
+      // Checked again under the lock: a file, a signature or the same finding may have arrived since.
+      const tickets = (await Promise.all(todo.map((r) => io.kv.get(keys.ticket(r.issueId))))).filter(Boolean);
+      now = await checkBatch(io, (await io.kv.get(keys.batch(batch.id))) ?? batch, tickets, finding);
+      record = now.record;
+      if (!record && now.rows.some((r) => r.open)) {
+        record = { id: randomUUID(), ...finding, at: io.now(), by: accountId };
+        await io.kv.set(keys.evidence(batch.id), { ...now.index, revision: randomUUID(), files: now.entries.map((e) => e.fileHash), findings: [...(now.index?.findings ?? []), record] });
+      }
     } finally {
       await io.kv.delete(lock);
     }
-    for (const row of mine) {
-      const issue = await io.jira.getIssue(row.issueKey);
-      const ticket = await io.kv.get(keys.ticket(issue.id));
-      await publish(io, ticket, latestFor((await evidenceOf(io.kv, batch.id)).entries, issue.id));
-      await io.jira.comment(row.issueKey, `Cold Tab: ${errorText(finding)}. With corrected readings the recommendation for ${row.filename} is ${row.now.toUpperCase()} (it was ${row.was.toUpperCase()}), and the batch would have ${leftText(row.leftNow)}. The earlier decision needs a fresh review. The stored readings are unchanged. ${NOTICE}`);
-      opened.push(row.issueKey);
+    for (const row of now.rows.filter((r) => r.open)) {
+      if (!editable.has(row.issueKey)) { done.notEditable += 1; continue; }
+      try {
+        await publish(io, await io.kv.get(keys.ticket(row.issueId)), latestFor(now.entries, row.issueId));
+        await io.jira.comment(row.issueKey, reviewComment(row, finding));
+        await io.kv.set(keys.told(record.id, row.issueId), io.now());
+        done.opened.push(row.issueKey);
+      } catch (error) {
+        console.warn(`Cold Tab: ${row.issueKey} was not told about the calibration finding: ${error.message}`);
+        done.failed += 1;
+      }
     }
   }
-  if (!opened.length) throw new UserError(skipped ? 'You need permission to edit the affected tickets, and no file may be in progress on their batches. Nothing was changed.' : 'No signed decision is in doubt, so there is no review to open.');
-  return { opened, skipped };
+  if (done.failed && !done.opened.length) throw new UserError('The finding is on the batch record, but Jira did not take the update on the tickets. Open the review again to finish.');
+  if (!done.opened.length) throw new UserError(done.skipped ? 'You need permission to edit the affected tickets, and no file may be in progress on their batches. Nothing was changed.' : 'No decision is in doubt, so there is no review to open.');
+  return done;
 }
 
 export const leftText = (minutes) => (minutes < 0 ? `${fmtMinutes(-minutes)} over budget` : `${fmtMinutes(minutes)} left`);

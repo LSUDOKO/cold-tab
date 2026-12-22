@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { hubView, loadSamples, saveReportSpace, splitBatch } from '../src/core/admin.js';
 import { openReviews, recheckLogger } from '../src/core/calibration.js';
-import { linkTicket, panelView, setLogger, signOff } from '../src/core/intake.js';
+import { linkTicket, panelView, processIssue, setLogger, signOff } from '../src/core/intake.js';
 import { validateRelease } from '../src/core/release-review.js';
-import { loggerRecheck } from '../src/core/tools.js';
+import { explainVerdict, loggerRecheck } from '../src/core/tools.js';
 import { worklist } from '../src/core/worklist.js';
 import { parseLoggerCsv, stressTest, stressText } from '../src/engine/index.js';
 import { SAMPLE_PROFILES } from '../src/core/sample.js';
@@ -68,7 +68,7 @@ test('opening the review makes the signature stale, stops the Jira release and k
   assert.equal((await validateRelease(io, id)).result, true);
   const entries = (d) => structuredClone([...d].filter(([k]) => /^(entry|readings):/.test(k)));
   const stored = entries(io.data);
-  assert.deepEqual(await openReviews(io, 'acc-1', LOW), { opened: [keys[3]], skipped: 0 });
+  assert.deepEqual(await openReviews(io, 'acc-1', LOW), { opened: [keys[3]], skipped: 0, notEditable: 0, failed: 0 });
   assert.deepEqual(entries(io.data), stored);
   assert.equal((await validateRelease(io, id)).result, false);
   assert.equal(io.log.properties[keys[3]].decision, null);
@@ -131,7 +131,9 @@ test('period, split batches, input checks and the serial typed on a ticket', asy
   for (const bad of [{ logger: '' }, { errorC: 0 }, { errorC: '' }, { errorC: 9 }, { errorC: 'x' }, { since: 'yesterday' }, { since: '2026-13-01' }]) {
     await assert.rejects(recheckLogger(io, { ...LOW, ...bad }), { name: 'UserError' }, JSON.stringify(bad));
   }
-  await setLogger(io, await issue(0), 'acc-1', { serial: ' new-1 ' });
+  const { fileHash } = (await panelView(io, await issue(0))).latest;
+  await assert.rejects(setLogger(io, await issue(1), 'acc-1', { serial: 'NEW-1', fileHash }), /Reload the panel/);
+  await setLogger(io, await issue(0), 'acc-1', { serial: ' new-1 ', fileHash });
   assert.deepEqual((await hubView(io)).loggers.map((l) => [l.serial, l.files]), [['NEW-1', 1], ['SAMPLE-LOG-1', 1], ['SAMPLE-LOG-2', 2]]);
   await splitBatch(io, { batchId: 'SAMPLE-LOT-D', children: ['D1', 'D2'] });
   const row = byKey(await recheckLogger(io, LOW))[keys[3]];
@@ -153,4 +155,110 @@ test('the agent tool answers from the same check and explains bad input', async 
   assert.deepEqual([t.releasesAtRisk, t.tickets[0].ticket, t.tickets[0].recommendationCorrected], [1, keys[3], 'hold']);
   assert.match((await loggerRecheck(io, { logger: 'SAMPLE-LOG-1' })).message, /error found/);
   assert.equal((await loggerRecheck(io, { logger: 'NOPE-1', errorC: 1 })).found, false);
+});
+
+/** A second ticket on a sample batch, with one file from its own logger. */
+const addFile = async (io, batchId, serial, day, { warm = 0, cool = 5, ticket } = {}) => {
+  const issue = ticket ?? await io.jira.createIssue({ projectKey: 'CCD', summary: 'Next leg' });
+  await io.jira.attach(issue.key, `${serial}.csv`, `Serial: ${serial}\n${warmCsv(warm, day).replaceAll(',5', `,${cool}`)}`);
+  if (ticket) await processIssue(io, issue.key); else await linkTicket(io, issue, { batchId });
+  return io.jira.getIssue(issue.key);
+};
+const release = async (io, issue) => signOff(io, issue, 'acc-1', { decision: 'released', reason: 'Reviewed the batch evidence.' });
+
+test('a released sub-lot is found when the failed logger was only used before the split', async () => {
+  const { io } = await samples();
+  await splitBatch(io, { batchId: 'SAMPLE-LOT-D', children: ['D1', 'D2'] });
+  const child = await addFile(io, 'D1', 'OWN-1', '2026-12-06', { warm: 120 });
+  await addFile(io, 'D1', 'OWN-2', '2026-12-07', { warm: 120, ticket: child });
+  await release(io, child);
+  const row = byKey(await recheckLogger(io, { ...LOW, errorC: -0.5 }))[child.key];
+  assert.equal(row.batchId, 'D1');
+  assert.ok(row.leftNow < row.leftWas, 'the inherited warm time grew');
+  assert.equal(row.result, 'release-at-risk');
+  assert.deepEqual((await openReviews(io, 'acc-1', { ...LOW, errorC: -0.5 })).opened, [child.key]);
+  assert.equal((await validateRelease(io, child.id)).result, false);
+  assert.ok((await panelView(io, child)).findings[0].own.leftNow < row.leftWas);
+});
+
+test('a second finding is recorded on a batch that already waits for a review', async () => {
+  const { io, keys, issue, sign } = await samples();
+  await sign(3, 'released');
+  await openReviews(io, 'acc-1', LOW);
+  const worse = { ...LOW, errorC: -0.5 };
+  assert.equal(byKey(await recheckLogger(io, worse))[keys[3]].result, 'release-at-risk');
+  assert.deepEqual((await openReviews(io, 'acc-1', worse)).opened, [keys[3]]);
+  assert.deepEqual((await panelView(io, await issue(3))).findings.map((f) => f.errorC), [-0.3, -0.5]);
+});
+
+test('a file added after the finding is shown corrected too', async () => {
+  const { io, sign } = await samples();
+  await sign(3, 'released');
+  await openReviews(io, 'acc-1', LOW);
+  const next = await addFile(io, 'SAMPLE-LOT-D', 'SAMPLE-LOG-1', '2026-12-06', { cool: 7.9 });
+  const [finding] = (await panelView(io, next)).findings;
+  assert.ok(finding.own.corrected);
+  assert.ok(finding.own.leftNow < finding.own.leftWas);
+});
+
+test('two people opening the same review record it once, and a Jira failure is finished by a retry', async () => {
+  const { io, keys, issue, sign } = await samples();
+  await sign(3, 'released');
+  const { comment } = io.jira;
+  io.jira.comment = async () => { throw new Error('Jira is down'); };
+  await assert.rejects(openReviews(io, 'acc-1', LOW), /again to finish/);
+  io.jira.comment = comment;
+  const { revision } = io.data.get('evidence:SAMPLE-LOT-D');
+  assert.equal((await validateRelease(io, (await issue(3)).id)).result, false);
+  assert.equal((await recheckLogger(io, LOW)).toOpen, 1);
+  const said = io.log.comments.length;
+  const results = await Promise.allSettled([openReviews(io, 'acc-1', LOW), openReviews(io, 'acc-2', LOW)]);
+  assert.ok(results.some((r) => r.status === 'fulfilled'));
+  assert.deepEqual([io.log.comments.length - said, io.data.get('evidence:SAMPLE-LOT-D').revision === revision, io.data.get('evidence:SAMPLE-LOT-D').findings.length], [1, true, 1]);
+  assert.equal(byKey(await recheckLogger(io, LOW))[keys[3]].result, 'in-review');
+});
+
+test('nothing from a ticket the person cannot open or edit is shown, named or written to', async () => {
+  const { io, keys, sign } = await samples();
+  const other = await addFile(io, 'SAMPLE-LOT-D', 'Z-9', '2026-12-06', { cool: 7.9 });
+  await sign(3, 'released');
+  const z9 = { logger: 'Z-9', errorC: -0.3 };
+  io.hidden = [other.key];
+  const r = await recheckLogger(io, z9);
+  assert.deepEqual([r.rows.length, r.rows[0].result, r.rows[0].filename, r.rows[0].now, r.hidden], [1, 'release-at-risk', null, null, 1]);
+  assert.ok(!JSON.stringify(r).includes('Z-9.csv'));
+  assert.ok(!(await hubView(io)).loggers.some((l) => l.serial === 'Z-9'));
+  const said = io.log.comments.length;
+  assert.deepEqual(await openReviews(io, 'acc-1', z9), { opened: [keys[3]], skipped: 0, notEditable: 1, failed: 0 });
+  assert.deepEqual(io.log.comments.slice(said).map((c) => c.key), [keys[3]]);
+  assert.doesNotMatch(io.log.comments.at(-1).text, /Z-9\.csv/);
+});
+
+test('a rejection is judged on the file it was signed for', async () => {
+  const { io, keys, issue, sign } = await samples();
+  await addFile(io, 'SAMPLE-LOT-C', 'COLD-1', '2026-12-08', { cool: -3, ticket: await issue(2) });
+  await sign(2, 'rejected');
+  assert.equal(byKey(await recheckLogger(io, HIGH))[keys[2]].result, 'stands', 'the frozen second file still rejects');
+});
+
+test('missing readings are never reported as a decision that stands', async () => {
+  const { io, keys, sign } = await samples();
+  await sign(3, 'released');
+  for (const k of [...io.data.keys()]) if (k.startsWith('readings:SAMPLE-LOT-D:')) io.data.delete(k);
+  const r = await recheckLogger(io, LOW);
+  assert.deepEqual([byKey(r)[keys[3]].result, r.unreadable, r.atRisk], ['unknown', 1, 0]);
+});
+
+test('the agent sees the finding, and a serial set after it makes the signature stale', async () => {
+  const { io, keys, issue, sign } = await samples();
+  const other = await addFile(io, 'SAMPLE-LOT-D', 'Z-9', '2026-12-06');
+  await sign(3, 'released');
+  await openReviews(io, 'acc-1', LOW);
+  const told = await explainVerdict(io, { issueKey: keys[3] });
+  assert.equal(told.checklist.find((c) => c.code === 'calibration').status, 'attention');
+  await sign(3, 'released');
+  const { id } = await issue(3);
+  assert.equal((await validateRelease(io, id)).result, true);
+  await setLogger(io, other, 'acc-1', { serial: 'SAMPLE-LOG-1', fileHash: (await panelView(io, other)).latest.fileHash });
+  assert.equal((await validateRelease(io, id)).result, false);
 });
