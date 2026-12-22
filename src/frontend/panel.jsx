@@ -3,7 +3,7 @@ import {
   Box, Button, DynamicTable, Heading, Inline, Label, LineChart, Link, LoadingButton, Lozenge, ProgressBar,
   SectionMessage, Select, Spinner, Stack, Tab, TabList, TabPanel, Tabs, Text, TextArea, Textfield, User, xcss,
 } from '@forge/react';
-import { cells, ErrorNote, field, fmtMinutes, head, Outcome, Stats, useScreen, when } from './shared';
+import { cells, ErrorNote, field, fmtMinutes, head, Outcome, Stats, Ticket, useScreen, when } from './shared';
 
 const tabBody = xcss({ width: '100%', paddingBlockStart: 'space.200' });
 const files = (n) => `${n} logger file${n === 1 ? '' : 's'}`;
@@ -160,7 +160,7 @@ const History = ({ history }) => (
       rows={history.map((h) => ({
         key: h.fileHash,
         isHighlighted: h.mine,
-        cells: cells(<Link href={`/browse/${h.ticketKey}`}>{h.ticketKey}</Link>, h.filename, fmtMinutes(h.addedMinutes), fmtMinutes(h.balanceMinutes), <Outcome outcome={h.outcome} />),
+        cells: cells(<Ticket issueKey={h.ticketKey} />, h.filename ?? '–', fmtMinutes(h.addedMinutes), fmtMinutes(h.balanceMinutes), <Outcome outcome={h.outcome} />),
       }))}
       emptyView={<Text>No incidents on this batch yet.</Text>}
     />
@@ -221,7 +221,7 @@ const Timeline = ({ timeline }) => {
           const [appearance, label] = MILESTONES[r.milestone] ?? [];
           return {
             key: `t${i}`,
-            cells: cells(r.prior ? 'Earlier warm time' : r.filename, r.ticketKey ? <Link href={`/browse/${r.ticketKey}`}>{r.ticketKey}</Link> : '–',
+            cells: cells(r.prior ? 'Earlier warm time' : r.filename ?? '–', r.prior ? '–' : <Ticket issueKey={r.ticketKey} />,
               `+${fmtMinutes(r.addedMinutes)}`, fmtMinutes(r.balanceMinutes), label ? <Lozenge appearance={appearance}>{label}</Lozenge> : '–'),
           };
         })}
@@ -349,9 +349,9 @@ const Similar = ({ similar }) => {
       <Text size="small">Earlier files whose longest excursion had the same shape. The shape is worked out by fixed rules and is a suggestion to confirm, not a finding.</Text>
       <DynamicTable
         head={head('Ticket', 'Batch', 'When', 'Warm time', 'Verdict', 'In common')}
-        rows={similar.items.map((s) => ({
-          key: s.ticketKey,
-          cells: cells(<Link href={`/browse/${s.ticketKey}`}>{s.ticketKey}</Link>, s.batchId, when(s.at), fmtMinutes(s.warmMinutes), <Outcome outcome={s.outcome} />,
+        rows={similar.items.map((s, i) => ({
+          key: `s${i}`,
+          cells: cells(<Ticket issueKey={s.ticketKey} />, s.batchId, when(s.at), fmtMinutes(s.warmMinutes), <Outcome outcome={s.outcome} />,
             [s.sameRoute && 'route', s.sameCustodian && 'custodian', s.sameProduct && 'product'].filter(Boolean).join(', ') || 'shape only'),
         }))}
         emptyView={<Text>No earlier incident had this shape.</Text>}
@@ -395,7 +395,7 @@ const Custody = ({ view, busy, act }) => {
       {view.corrective ? (
         <SectionMessage appearance="warning" title="This route has repeat incidents">
           <Text>
-            Corrective-action ticket <Link href={`/browse/${view.corrective.issueKey}`}>{view.corrective.issueKey}</Link>{view.corrective.team ? `, for the team ${view.corrective.team.name}` : ''}.
+            Corrective-action ticket {view.corrective.issueKey ? <Link href={`/browse/${view.corrective.issueKey}`}>{view.corrective.issueKey}</Link> : 'that you cannot open'}{view.corrective.team ? `, for the team ${view.corrective.team.name}` : ''}.
           </Text>
         </SectionMessage>
       ) : null}

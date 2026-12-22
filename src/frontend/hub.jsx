@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import {
   DynamicTable, Heading, Inline, Label, Link, LoadingButton, Lozenge, SectionMessage, Select, Spinner, Stack, Tab, TabList, TabPanel, Tabs, Text, Textfield,
 } from '@forge/react';
-import { BrandHeader, cells, ErrorNote, field, fmtMinutes, head, Outcome, Stats, useScreen, when } from './shared';
+import { BrandHeader, cells, ErrorNote, field, fmtMinutes, head, Outcome, Stats, Ticket, useScreen, when } from './shared';
 
 const Source = ({ source }) =>
   source?.kind === 'real' ? <Link href={source.url} openNewTab>{source.title}</Link> : <Lozenge appearance="new">Sample data</Lozenge>;
@@ -55,7 +55,7 @@ const Routes = ({ view }) => (
           String(r.trips), String(r.incidents), String(r.incidentsInWindow), fmtMinutes(r.warmMinutes),
           r.usualMinutes == null ? 'Not enough history' : fmtMinutes(r.usualMinutes),
           r.team?.name ?? '–',
-          r.corrective ? <Link href={`/browse/${r.corrective.issueKey}`}>{r.corrective.issueKey}</Link> : '–',
+          r.corrective ? <Ticket issueKey={r.corrective.issueKey} /> : '–',
         ),
       }))}
       emptyView={<Text>No shipment has an origin and a destination yet. They come from the feed, or from the handover times on a ticket.</Text>}
@@ -259,7 +259,7 @@ const Impact = ({ impact }) => (
     <Text size="small">Files where each incident would have passed on its own, as most sites judge today, but the batch's running tab said otherwise.</Text>
     <DynamicTable
       head={head('Ticket', 'Batch', 'Incidents in the file', 'Rule', 'Tab verdict')}
-      rows={impact.caught.map((c, i) => ({ key: `${c.ticketKey}:${c.batchId}:${i}`, cells: cells(<Link href={`/browse/${c.ticketKey}`}>{c.ticketKey}</Link>, c.batchId, String(c.incidents), c.rule, <Outcome outcome={c.outcome} />) }))}
+      rows={impact.caught.map((c, i) => ({ key: `${c.ticketKey}:${c.batchId}:${i}`, cells: cells(<Ticket issueKey={c.ticketKey} />, c.batchId, String(c.incidents), c.rule, <Outcome outcome={c.outcome} />) }))}
       emptyView={<Text>No file yet where judging incidents alone would have missed the problem.</Text>}
     />
   </Stack>
@@ -377,7 +377,7 @@ const SavedLoss = ({ saved }) => (
       head={head('Batch', 'Ticket', 'Longest excursion', 'Value', 'Goal')}
       rows={saved.items.map((s) => ({
         key: s.batchId,
-        cells: cells(s.batchId, <Link href={`/browse/${s.ticketKey}`}>{s.ticketKey}</Link>, fmtMinutes(s.longestMinutes), s.value == null ? 'Not recorded' : `${s.value.toLocaleString('en')} ${saved.currency}`.trim(),
+        cells: cells(s.batchId, <Ticket issueKey={s.ticketKey} />, fmtMinutes(s.longestMinutes), s.value == null ? 'Not recorded' : `${s.value.toLocaleString('en')} ${saved.currency}`.trim(),
           s.goal ? (s.goal.url ? <Link href={s.goal.url} openNewTab>{s.goal.name}</Link> : s.goal.name) : '–'),
       }))}
       emptyView={<Text>No batch has been kept that the blanket rule would have scrapped.</Text>}
@@ -450,7 +450,7 @@ export const Hub = () => {
               head={head('Batch', 'Ticket', 'File', 'Added', 'Left after', 'Verdict')}
               rows={view.batches.flatMap((b) => b.history.map((h, i) => ({
                 key: `${b.id}-${i}`,
-                cells: cells(b.id, <Link href={`/browse/${h.ticketKey}`}>{h.ticketKey}</Link>, h.filename, fmtMinutes(h.addedMinutes), fmtMinutes(h.balanceMinutes), <Outcome outcome={h.outcome} />),
+                cells: cells(b.id, <Ticket issueKey={h.ticketKey} />, h.filename ?? '–', fmtMinutes(h.addedMinutes), fmtMinutes(h.balanceMinutes), <Outcome outcome={h.outcome} />),
               })))}
               rowsPerPage={20}
               emptyView={<Text>No incidents recorded yet.</Text>}
