@@ -55,7 +55,7 @@ The overview opens on **Needs a decision**: the most urgent ticket first, each w
 
 Everything runs on Forge: UI Kit, storage, triggers, a workflow validator, a Rovo agent and an MCP server. There is no outside backend and no outbound access.
 
-The engine is plain JavaScript with no Forge imports, so the same code runs in the app, in 183 tests and on real logger files. Each batch has one evidence record with a lock and a revision number. The signature, the validator, the Confluence report and the agent all check that revision. That is why a late file and a failed calibration need only one rule for "this signature is out of date".
+The engine is plain JavaScript with no Forge imports, so the same files run in the app, in 186 tests, on real logger recordings and [in your browser](https://cold-tab.adoranto737.workers.dev/try). Each batch has one evidence record with a lock and a revision number. The signature, the validator, the Confluence report and the agent all check that revision. That is why a late file and a failed calibration need only one rule for "this signature is out of date".
 
 The Teamwork Graph changes what the app does: the owner of the product's procedure page becomes the approver, and the route's team gets the corrective ticket.
 
@@ -92,6 +92,7 @@ Atlassian Forge, UI Kit, Forge KVS, Jira, Jira Service Management, Confluence, R
 ## Links
 
 - Code: https://github.com/LSUDOKO/cold-tab
+- Try it without installing: https://cold-tab.adoranto737.workers.dev/try
 - Website: https://cold-tab.adoranto737.workers.dev
 - Video: add the public YouTube link, under five minutes
 
