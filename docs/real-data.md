@@ -44,7 +44,7 @@ We ran the app's own parser, rules and stress test on temperature files recorded
 
 **This does not support the running tab.** An 8-hour window holds at most 480 warm minutes and starts from an empty tab, so the budget rules, which need more than 540, cannot fire there. In the 32 windows where every excursion passes alone, the mean kinetic temperature (30) or freezing (2) decided. In the 24-hour windows the budget did decide 74 and 116 rejects, but each of those also had an excursion that failed on its own. The dataset has no batches to follow from one trip to the next, so it cannot test that part of the app.
 
-**Speed.** The five largest files (8,031 readings, about 305 KB) each took under 0.11 s to parse, 0.01 s to judge and 0.6 s to stress test, on one busy laptop. A 24-hour window is far smaller.
+**Speed.** The five largest files (8,031 readings, about 305 KB) each took under 0.2 s to parse, 0.01 s to judge and 0.6 s to stress test, on one busy laptop. A 24-hour window is far smaller.
 
 ## What this does not show
 
