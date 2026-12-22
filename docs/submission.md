@@ -100,12 +100,13 @@ Atlassian Forge, UI Kit, Forge KVS, Jira, Jira Service Management, Confluence, R
 Add these in this order, with these captions:
 
 1. [Near miss](proof/50-stress-test-near-miss.jpg): No alarm would sound. A logger error of 0.21 °C turns Release into Hold, so a person decides.
-2. [Decision list](proof/46-hub-needs-a-decision.jpg): The overview opens on what needs a decision, most urgent first, with the reason in plain words.
-3. [Judged alone](proof/29-ticket-judged-alone-table.jpg): Every incident passes alone. The batch's running tab says hold.
-4. [Validator](proof/40-workflow-validator-blocks-done.jpg): Jira refuses to finish the ticket until a person has signed.
-5. [Dispatch plan](proof/47-hub-dispatch-plan.jpg): Warm time is stock. The tight batch goes on the gentle route.
-6. [Rovo](proof/48-rovo-dispatch-plan.jpg): The Excursion Analyst quotes the stored numbers and cannot sign.
-7. [Architecture](diagrams/architecture.png): Everything runs on Forge, with no outside backend.
+2. [Overtaken release](proof/53-release-needs-fresh-review.jpg): I signed a release. A late file on another ticket put the batch 1 h 2 min over, so my signature no longer counts.
+3. [Logger recheck](proof/55-logger-recheck-release-at-risk.jpg): A logger read 0.3 °C low. One past release is at risk. The other decisions are replayed and listed beside it.
+4. [Judged alone](proof/29-ticket-judged-alone-table.jpg): Every incident passes alone. The batch's running tab says hold.
+5. [Validator](proof/40-workflow-validator-blocks-done.jpg): Jira refuses to finish the ticket until a person has signed.
+6. [Dispatch plan](proof/47-hub-dispatch-plan.jpg): Warm time is stock. The tight batch goes on the gentle route.
+7. [Rovo](proof/48-rovo-dispatch-plan.jpg): The Excursion Analyst quotes the stored numbers and cannot sign.
+8. [Architecture](diagrams/architecture.png): Everything runs on Forge, with no outside backend.
 
 ## Video plan
 

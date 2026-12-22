@@ -1,6 +1,6 @@
 # Feature catalogue
 
-**Deployed on 22 December 2026: development 4.11.0 and production 2.3.0.** The logger recheck, the one-press late file, the wider file reader and the shorter panel are newer than those builds. They are covered by automated tests and have not been photographed on a live site yet. Engine version is **1.1.0**; storage schema is **2**.
+**Deployed on 22 December 2026 to development and production.** The development build of commit `44878ce` was used by hand that day: a signed release, the one-press late file, the fresh review it forced, the rejection that followed, and a logger recheck that found a release at risk ([pictures 51–56](proof/README.md#late-file-and-logger-recheck-22-december-2026)). Production was at 2.3.0 at that point, without those screens. Engine version is **1.1.0**; storage schema is **2**.
 
 ## Evidence levels
 

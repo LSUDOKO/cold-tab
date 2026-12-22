@@ -40,6 +40,21 @@ What the session changed on the site: batch `DEMO-LOT-9` was created (90 min pri
 | [49](49-stale-release-blocked-in-jira.jpg) | Jira refuses to move COLD-6 to Done: its signed release has no current evidence record |
 | [50](50-stress-test-near-miss.jpg) | Stress test on COLD-8: no alarm, but a 0.21 °C logger error turns Release into Hold, so a person must decide. Version 4.10.0 |
 
+## Late file and logger recheck (22 December 2026)
+
+One session on the development build of commit `44878ce`, in the order the pictures show. All tickets and limits are sample data. It signed COLD-2 and COLD-8, created COLD-14 for the late file, and left comments on those tickets.
+
+| Picture | What it shows |
+| --- | --- |
+| [51](51-release-signed-beside-verdict.jpg) | COLD-2 is released with 58 min left. The signature covers 1 logger file |
+| [52](52-late-file-reopens-release.jpg) | One press sends a late file on a second ticket, COLD-14. COLD-2 goes to the top of the list: new evidence arrived after the release was signed |
+| [53](53-release-needs-fresh-review.jpg) | COLD-2 now needs a fresh review: 2 files, 1 h 2 min over budget, and the file that changed the balance. The earlier signature stays as history |
+| [54](54-rejected-on-both-files.jpg) | The same person rejects the batch, this time signing against both files |
+| [55](55-logger-recheck-release-at-risk.jpg) | Logger recheck: SAMPLE-LOG-1 read 0.3 °C low. The COLD-8 release is at risk (12 h left becomes 6 h 55 min); three others stand |
+| [56](56-logger-finding-reopens-release.jpg) | After the finding is recorded, COLD-8 needs a fresh signature. Both results are in view and the stored verdict is unchanged |
+
+The session also exposed two faults, fixed the same day: a release overtaken by new evidence was still counted as a batch kept from scrap, and the recheck said "No signed decision is in doubt" right after opening a review.
+
 Also checked through Jira REST: `coldTabVerdict = "hold"` returns COLD-7, COLD-2, CCR-1; `coldTabOutcome = "used"` returns COLD-1; COLD-1 carries the labels `coldtab-release` and `coldtab-used`.
 
 New GIFs in [`../media/`](../media/): `agent-impact-assessment.gif`, `agent-pre-ship-clearance.gif`, `workflow-validator-block.gif`, `batch-split.gif`, `outcome-follow-up.gif`.
