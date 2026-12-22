@@ -14,7 +14,7 @@ const ROLES = { I: 'inside freeze-preventive carrier', S: 'inside standard carri
 const CONFLICTS = /^(1000930122HA3PI|1000930129HA3PA) /;
 
 // Fixed before any result was seen; docs/real-data.md gives the reasons.
-const APART_C = 5; // a carrier in use is at least this much colder than the air outside it, and than itself an hour before
+const APART_C = 5; // a use is at least this much colder than the air outside, and gets this much colder than an hour before it began
 const WINDOWS = [
   { id: 'cold-8h', hours: 8, from: 'cold', about: 'Main result: 8 hours from the first reading at or below 8 °C' },
   { id: 'cold-24h', hours: 24, from: 'cold', about: '24 hours from the first reading at or below 8 °C' },
@@ -71,11 +71,12 @@ function findUses(readings, ambient, skipped) {
 }
 
 function summarize(rows) {
-  const s = { windows: rows.length, outcomes: { release: 0, hold: 0, reject: 0 }, rules: {}, sensitive: { all: 0, release: 0, hold: 0, reject: 0 }, releasesChangeTo: {}, withAWarmExcursion: 0, eachExcursionPassesAloneButNoRelease: { all: 0, byDecidingRule: {} } };
+  const s = { windows: rows.length, outcomes: { release: 0, hold: 0, reject: 0 }, rules: {}, belowFreezeLimit: 0, sensitive: { all: 0, release: 0, hold: 0, reject: 0 }, releasesChangeTo: {}, withAWarmExcursion: 0, eachExcursionPassesAloneButNoRelease: { all: 0, byDecidingRule: {} } };
   for (const { result, stress, alone } of rows) {
     const { outcome, rule } = result.verdict;
     add(s.outcomes, outcome);
-    add(s.rules, `${outcome}: ${rule}`);
+    add(s.rules, `${outcome}: ${rule}`); // the first rule that matched; a later one may match too
+    if (result.stats.minC < profile.freezeLimitC) s.belowFreezeLimit += 1;
     if (stress.status === 'sensitive') {
       s.sensitive.all += 1;
       s.sensitive[outcome] += 1;
@@ -121,6 +122,7 @@ for (const f of files.filter((x) => x.what && x.readings)) {
 }
 const sameUnit = { overlappingPairs: 0, sharedTimes: 0, largestDifferenceC: 0 };
 let droppedInside = 0;
+const droppedReadings = { inside: 0, ambient: 0 };
 for (const [key, list] of byPlace) {
   for (const a of list.filter((f) => !f.headerAdded)) {
     const at = new Map(a.readings.map((r) => [r.t, r.c]));
@@ -135,7 +137,11 @@ for (const [key, list] of byPlace) {
   for (const f of list.sort((a, b) => b.readings.length - a.readings.length)) {
     const [from, to] = [f.readings[0].t, f.readings.at(-1).t];
     if (kept.every((k) => to < k.readings[0].t || from > k.readings.at(-1).t)) kept.push(f);
-    else if ('IS'.includes(f.what.role)) droppedInside += 1;
+    else {
+      const lost = f.readings.filter((r) => kept.every((k) => r.t < k.readings[0].t || r.t > k.readings.at(-1).t)).length;
+      if ('IS'.includes(f.what.role)) { droppedInside += 1; droppedReadings.inside += lost; }
+      if (f.what.role === 'A') droppedReadings.ambient += lost;
+    }
   }
   byPlace.set(key, kept);
 }
@@ -198,13 +204,14 @@ const report = {
   },
   limits: { note: 'Bundled sample limits, invented for demonstration. Not the limits of a real product.', ...Object.fromEntries(['id', 'lowC', 'highC', 'budgetMinutes', 'singleExcursionMaxMinutes', 'absoluteMaxC', 'freezeLimitC', 'holdBelowFraction'].map((k) => [k, profile[k]])) },
   files: {
-    csvFiles: paths.length, readByTheAppAsGiven: asGiven,
+    csvFiles: paths.length, readByTheParserAsGiven: asGiven,
+    acceptedByTheAppAsGiven: files.filter((f) => !f.headerAdded && f.readings && f.readings.length <= MAX_READINGS && f.bytes.length <= MAX_FILE_BYTES).length,
     headerAddedByThisScript: files.filter((f) => f.headerAdded).length, usableInThisStudy: files.filter((f) => f.readings).length,
     unitCheckOfFilesWithoutHeader: sameUnit,
     overTheAppsReadingLimit: files.filter((f) => f.readings?.length > MAX_READINGS).length, overTheAppsSizeLimit: files.filter((f) => f.bytes.length > MAX_FILE_BYTES).length,
   },
   classification: { byFileName: roles, leftOut: unclassified.length, leftOutFiles: unclassified },
-  insideCarrier: { files: roles[ROLES.I] + roles[ROLES.S], notReadable: refusedInside, overlappingExportsLeftOut: droppedInside, recordings, withoutAmbientLogger: noAmbient, stretchesLeftOut: skipped, uses: { freezePreventive: countUses('I'), standard: countUses('S') } },
+  insideCarrier: { files: roles[ROLES.I] + roles[ROLES.S], notReadable: refusedInside, overlappingExportsLeftOut: droppedInside, readingsOnlyInThoseExports: droppedReadings, recordings, withoutAmbientLogger: noAmbient, stretchesLeftOut: skipped, uses: { freezePreventive: countUses('I'), standard: countUses('S') } },
   results,
   wholeRecordings: { files: inside.length, decidingRule: whole },
   timing: { note: `Differs between machines and runs. Node ${process.version}, ${process.arch}.`, largest },

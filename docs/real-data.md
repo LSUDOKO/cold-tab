@@ -8,20 +8,21 @@ We ran the app's own parser, rules and stress test on temperature files recorded
 
 | 526 CSV files | Before | After |
 | --- | --- | --- |
-| Read by the app as given | 0 | 287 |
+| Read by the parser as given | 0 | 287 |
+| Of those, also within the app's limit of 5,000 readings | 0 | 224 |
 | Refused: no header row, so no stated unit | 526 (302 of them had a header we failed to recognise) | 224 |
 | Refused: day and month order not proven | not reached | 9 |
 | Refused: a reading such as "> 85.0" from a faulty sensor | not reached | 6 |
 
 - The degree sign in 302 files is stored in an older text encoding, so the header was not recognised. The same fault let a Fahrenheit file in that encoding be read as Celsius. It is now refused.
 - Dates such as 5/13/2018 2:31 PM are now read, but only when a number above 12 proves the order. Otherwise the file is still refused.
-- No file is over the app's 1 MB limit. Of the 503 files the study could use, 150 have more than 5,000 readings, so the app would ask for shorter files.
+- No file is over the app's 1 MB limit. Of the 503 files the study could use, 150 have more than 5,000 readings, so the app would ask for shorter files. The limit is unchanged.
 
 ## Method
 
 - **Which loggers.** The study folder and the code in each file name say what a logger measured, as set out in the dataset's coding lists: 164 files from inside freeze-preventive carriers, 115 from inside standard carriers, 164 from the air outside and 67 from freezers. We left out 16 files: names with no clear code, a code (LF) the lists do not define, and two that contradict the list. Only loggers inside carriers are judged. As a separate check, 262 of the inside files also give a serial number: 251 match the list for that place, 10 serials are not in the list and 1 is listed for another place.
 - **Files without a header.** The script adds one to the 224 files, in °C. Where such a file overlaps one with a header from the same place, all 79,771 shared times agree within 0.1 °C. No Phase 2 file has a header, so for Phase 2 the unit rests on the identical format and on plausible room temperatures.
-- **One window per use.** A month of recording is mostly an empty carrier at room temperature. A use starts when the inside is at least 5 °C colder than the logger outside, and than itself an hour before. We found 678 uses in 183 recordings after removing overlapping exports. The authors' own counts, made with logbooks we do not have, add up to 730.
+- **One window per use.** A month of recording is mostly an empty carrier at room temperature. A use starts when the inside is at least 5 °C colder than the logger outside, and falls at least 5 °C below its own temperature an hour before that. We found 678 uses in 183 recordings after removing overlapping exports. The authors' own counts, made with logbooks we do not have, add up to 730.
 - **Main window.** Eight hours from the first reading at or below 8 °C. The [authors' paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC8867128/) works out at about 4.5 to 7 hours of readings per cool-down. The two other windows below were also fixed before we saw any result.
 - **Limits.** The bundled sample vaccine: 2 to 8 °C, 12 hours of warm time, 4 hours for one excursion, never above 25 °C or below 0 °C. These are invented sample limits, not a real product's. Each window starts with nothing on the tab.
 
@@ -37,11 +38,11 @@ We ran the app's own parser, rules and stress test on temperature files recorded
 | The same, among releases | 14 of 239 (6%) | 12 of 175 (7%) | 16 of 146 (11%) |
 | Every warm excursion passes alone, but no release | 32 of 461 | 0 of 388 | 5 of 523 |
 
-**Rules behind the main result.** Release: 239 within budget. Hold: 86 for one long excursion, 30 for a high mean kinetic temperature. Reject: 99 above 25 °C, 7 below 0 °C.
+**Rules behind the main result.** Release: 239 within budget. Hold: 86 for one long excursion, 30 for a high mean kinetic temperature. Reject: 99 above 25 °C, 7 below 0 °C. These count the first rule that matched. In all, 13 windows went below 0 °C; 6 of them were already rejected for heat.
 
-**By carrier, main window.** Freeze-preventive: 135 release, 90 hold, 3 reject (228). Standard: 104 release, 26 hold, 103 reject (233). All 7 freezing windows are in standard carriers. Of the 14 releases a small error would change, 7 would become a reject for freezing and 7 a hold for warmth.
+**By carrier, main window.** Freeze-preventive: 135 release, 90 hold, 3 reject (228). Standard: 104 release, 26 hold, 103 reject (233). All 13 windows below 0 °C are in standard carriers. Of the 14 releases a small error would change, 7 would become a reject for freezing and 7 a hold for warmth.
 
-**The running tab made no difference here.** In the 32 windows where every excursion passes alone, the mean kinetic temperature (30) or freezing (2) decided, never the used-up budget. In the 5 windows of the last column it was freezing. The dataset has no batches to follow from one trip to the next, so it cannot test that part of the app.
+**This does not support the running tab.** An 8-hour window holds at most 480 warm minutes and starts from an empty tab, so the budget rules, which need more than 540, cannot fire there. In the 32 windows where every excursion passes alone, the mean kinetic temperature (30) or freezing (2) decided. In the 24-hour windows the budget did decide 74 and 116 rejects, but each of those also had an excursion that failed on its own. The dataset has no batches to follow from one trip to the next, so it cannot test that part of the app.
 
 **Speed.** The five largest files (8,031 readings, about 305 KB) each took under 0.11 s to parse, 0.01 s to judge and 0.6 s to stress test, on one busy laptop. A 24-hour window is far smaller.
 

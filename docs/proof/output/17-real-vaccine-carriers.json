@@ -20,12 +20,13 @@
   },
   "files": {
     "csvFiles": 526,
-    "readByTheAppAsGiven": {
+    "readByTheParserAsGiven": {
       "read": 287,
       "bad-temperature": 6,
       "date-order": 9,
       "no-header": 224
     },
+    "acceptedByTheAppAsGiven": 224,
     "headerAddedByThisScript": 224,
     "usableInThisStudy": 503,
     "unitCheckOfFilesWithoutHeader": {
@@ -70,6 +71,10 @@
       "date-order": 4
     },
     "overlappingExportsLeftOut": 80,
+    "readingsOnlyInThoseExports": {
+      "inside": 3,
+      "ambient": 0
+    },
     "recordings": 186,
     "withoutAmbientLogger": 3,
     "stretchesLeftOut": {
@@ -110,6 +115,7 @@
         "hold: single-excursion": 86,
         "reject: freeze": 7
       },
+      "belowFreezeLimit": 13,
       "sensitive": {
         "all": 32,
         "release": 14,
@@ -142,6 +148,7 @@
           "release: in-budget": 135,
           "hold: single-excursion": 73
         },
+        "belowFreezeLimit": 0,
         "sensitive": {
           "all": 17,
           "release": 6,
@@ -175,6 +182,7 @@
           "hold: single-excursion": 13,
           "reject: freeze": 7
         },
+        "belowFreezeLimit": 13,
         "sensitive": {
           "all": 15,
           "release": 8,
@@ -208,6 +216,7 @@
             "release: in-budget": 42,
             "hold: single-excursion": 11
           },
+          "belowFreezeLimit": 0,
           "sensitive": {
             "all": 4,
             "release": 1,
@@ -238,6 +247,7 @@
             "hold: mkt-high": 1,
             "reject: absolute-max": 1
           },
+          "belowFreezeLimit": 0,
           "sensitive": {
             "all": 6,
             "release": 4,
@@ -268,6 +278,7 @@
             "hold: single-excursion": 24,
             "hold: mkt-high": 12
           },
+          "belowFreezeLimit": 0,
           "sensitive": {
             "all": 7,
             "release": 1,
@@ -309,6 +320,7 @@
         "reject: overdrawn": 74,
         "reject: freeze": 6
       },
+      "belowFreezeLimit": 15,
       "sensitive": {
         "all": 22,
         "release": 12,
@@ -339,6 +351,7 @@
           "hold: single-excursion": 8,
           "reject: freeze": 1
         },
+        "belowFreezeLimit": 1,
         "sensitive": {
           "all": 10,
           "release": 2,
@@ -369,6 +382,7 @@
           "reject: freeze": 5,
           "release: in-budget": 79
         },
+        "belowFreezeLimit": 14,
         "sensitive": {
           "all": 12,
           "release": 10,
@@ -400,6 +414,7 @@
             "reject: overdrawn": 10,
             "hold: single-excursion": 3
           },
+          "belowFreezeLimit": 0,
           "sensitive": {
             "all": 3,
             "release": 1,
@@ -429,6 +444,7 @@
             "reject: absolute-max": 28,
             "hold: single-excursion": 2
           },
+          "belowFreezeLimit": 1,
           "sensitive": {
             "all": 2,
             "release": 1,
@@ -456,6 +472,7 @@
             "reject: overdrawn": 38,
             "hold: single-excursion": 3
           },
+          "belowFreezeLimit": 0,
           "sensitive": {
             "all": 5,
             "release": 0,
@@ -493,6 +510,7 @@
         "reject: freeze": 7,
         "release: in-budget": 146
       },
+      "belowFreezeLimit": 14,
       "sensitive": {
         "all": 30,
         "release": 16,
@@ -525,6 +543,7 @@
           "release: in-budget": 71,
           "reject: freeze": 1
         },
+        "belowFreezeLimit": 1,
         "sensitive": {
           "all": 17,
           "release": 6,
@@ -557,6 +576,7 @@
           "reject: freeze": 6,
           "release: in-budget": 75
         },
+        "belowFreezeLimit": 13,
         "sensitive": {
           "all": 13,
           "release": 10,
@@ -590,6 +610,7 @@
             "reject: overdrawn": 30,
             "release: in-budget": 19
           },
+          "belowFreezeLimit": 0,
           "sensitive": {
             "all": 6,
             "release": 2,
@@ -619,6 +640,7 @@
             "reject: absolute-max": 61,
             "hold: single-excursion": 2
           },
+          "belowFreezeLimit": 1,
           "sensitive": {
             "all": 5,
             "release": 4,
@@ -649,6 +671,7 @@
             "reject: overdrawn": 51,
             "hold: single-excursion": 6
           },
+          "belowFreezeLimit": 0,
           "sensitive": {
             "all": 6,
             "release": 0,
@@ -679,37 +702,37 @@
       {
         "readings": 8031,
         "kilobytes": 305,
-        "parseMs": 85.1,
-        "assessMs": 2.7,
-        "stressTestMs": 339.3
-      },
-      {
-        "readings": 8031,
-        "kilobytes": 305,
-        "parseMs": 65.7,
-        "assessMs": 2.1,
-        "stressTestMs": 315.3
-      },
-      {
-        "readings": 8031,
-        "kilobytes": 305,
-        "parseMs": 64.4,
-        "assessMs": 2.1,
-        "stressTestMs": 362.8
-      },
-      {
-        "readings": 8031,
-        "kilobytes": 305,
-        "parseMs": 65.7,
+        "parseMs": 59.2,
         "assessMs": 2.2,
-        "stressTestMs": 362.5
+        "stressTestMs": 331.6
       },
       {
         "readings": 8031,
         "kilobytes": 305,
-        "parseMs": 66.6,
-        "assessMs": 2.1,
-        "stressTestMs": 368.5
+        "parseMs": 73.5,
+        "assessMs": 2.2,
+        "stressTestMs": 313.1
+      },
+      {
+        "readings": 8031,
+        "kilobytes": 305,
+        "parseMs": 58.9,
+        "assessMs": 1.8,
+        "stressTestMs": 306.4
+      },
+      {
+        "readings": 8031,
+        "kilobytes": 305,
+        "parseMs": 122.2,
+        "assessMs": 4.5,
+        "stressTestMs": 377.1
+      },
+      {
+        "readings": 8031,
+        "kilobytes": 305,
+        "parseMs": 56.4,
+        "assessMs": 1.7,
+        "stressTestMs": 263.6
       }
     ]
   }
