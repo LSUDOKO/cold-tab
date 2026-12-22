@@ -42,7 +42,17 @@ We ran the app's own parser, rules and stress test on temperature files recorded
 
 **By carrier, main window.** Freeze-preventive: 135 release, 90 hold, 3 reject (228). Standard: 104 release, 26 hold, 103 reject (233). All 13 windows below 0 °C are in standard carriers. Of the 14 releases a small error would change, 7 would become a reject for freezing and 7 a hold for warmth.
 
-**This does not support the running tab.** An 8-hour window holds at most 480 warm minutes and starts from an empty tab, so the budget rules, which need more than 540, cannot fire there. In the 32 windows where every excursion passes alone, the mean kinetic temperature (30) or freezing (2) decided. In the 24-hour windows the budget did decide 74 and 116 rejects, but each of those also had an excursion that failed on its own. The dataset has no batches to follow from one trip to the next, so it cannot test that part of the app.
+**One window cannot test the running tab.** An 8-hour window holds at most 480 warm minutes and starts from an empty tab, so the budget rules, which need more than 540, cannot fire there. In the 32 windows where every excursion passes alone, the mean kinetic temperature (30) or freezing (2) decided. In the 24-hour windows the budget did decide 74 and 116 rejects, but each of those also had an excursion that failed on its own.
+
+**Then we followed each carrier from trip to trip.** WHO says an unopened vial with a heat indicator may go out on outreach any number of times until the indicator shows the discard point ([WHO/V&B/02.35](https://iris.who.int/server/api/core/bitstreams/b7b5239d-0059-4a7b-a53b-e2ad0cbcbde3/content), question 3.6), so warm time does add up over trips. The temperatures and their order here are real. **That one batch went along each time is our assumption**, because the dataset does not say what was inside. A batch travels until a verdict other than release stops it; the next trip then starts a new batch. The method was written down before we saw a result.
+
+| | Main: 8 h from cold | 24 h from cold | 24 h with cool-down |
+| --- | --- | --- | --- |
+| Trips, assumed batches | 461, 296 | 388, 274 | 523, 423 |
+| Stopped by the trip itself | 222 | 213 | 377 |
+| **Stopped only by earlier trips** | **0** | **0** | **3** |
+
+In those 3 cases the trip alone would have been released, and the running tab said hold on the fourth, fourth and fifth trip. So the rule can matter on real temperatures, but here it did so rarely, and not at all in the main window. A single bad trip was by far the more common reason to stop. The heat indicator on a vial is also a running record; Cold Tab adds the files, the reasons and the signature.
 
 **Speed.** The five largest files (8,031 readings, about 305 KB) each took under 0.2 s to parse, 0.01 s to judge and 0.6 s to stress test, on one busy laptop. A 24-hour window is far smaller.
 
