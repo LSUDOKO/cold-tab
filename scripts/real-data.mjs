@@ -93,6 +93,44 @@ function summarize(rows) {
   return s;
 }
 
+/**
+ * The running tab on repeated trips. The temperatures and their order are real. That one batch went on every trip of
+ * a carrier is our assumption: the dataset does not say what was inside.
+ * Fixed before any result was seen: each place's trips are taken in time order. Every trip is judged twice, with an
+ * empty tab and with the earlier trips of the same batch on it. The batch goes on while both say release. When
+ * either says hold or reject, a person would stop it, so the next trip starts a new batch with an empty tab.
+ */
+function repeatTrips(rows) {
+  const s = { places: 0, trips: 0, batches: 0, stoppedByTheTripItself: 0, stoppedOnlyByEarlierTrips: { all: 0, rules: {}, onTripNumber: {} }, stillGoingAtTheEnd: 0, longestRunOfTrips: 0 };
+  const places = new Map();
+  for (const x of rows) {
+    const key = `${x.what.phase} ${x.what.post} ${x.what.role}`;
+    places.set(key, [...(places.get(key) ?? []), x]);
+  }
+  for (const trips of places.values()) {
+    s.places += 1;
+    let onTab = [];
+    for (const trip of trips.sort((a, b) => a.start - b.start)) {
+      s.trips += 1;
+      if (!onTab.length) s.batches += 1;
+      const input = { readings: trip.readings, fileHash: String(trip.start), profile, batch };
+      const withHistory = assess({ ...input, entries: onTab });
+      s.longestRunOfTrips = Math.max(s.longestRunOfTrips, onTab.length + 1);
+      if (trip.result.verdict.outcome !== 'release') { s.stoppedByTheTripItself += 1; onTab = []; continue; }
+      if (withHistory.verdict.outcome !== 'release') {
+        s.stoppedOnlyByEarlierTrips.all += 1;
+        add(s.stoppedOnlyByEarlierTrips.rules, `${withHistory.verdict.outcome}: ${withHistory.verdict.rule}`);
+        add(s.stoppedOnlyByEarlierTrips.onTripNumber, onTab.length + 1);
+        onTab = [];
+        continue;
+      }
+      onTab.push(withHistory);
+    }
+    if (onTab.length) s.stillGoingAtTheEnd += 1;
+  }
+  return s;
+}
+
 const root = process.argv[2];
 if (!root) throw new Error('Give the folder that holds the unzipped dataset.');
 const paths = readdirSync(root, { recursive: true }).filter((f) => f.endsWith('.csv')).sort();
@@ -175,11 +213,11 @@ const results = WINDOWS.map(({ id, hours, from, about }) => {
     last = { f: use.f, end };
     const input = { readings: use.f.readings.filter((r) => r.t >= start && r.t <= end), fileHash: `${use.f.path} ${start}`, profile, batch };
     const result = assess(input);
-    rows.push({ what: use.f.what, result, stress: stressTest(input), alone: judgeAlone({ profile, excursions: result.excursions, tabOutcome: result.verdict.outcome }) });
+    rows.push({ what: use.f.what, start, readings: input.readings, result, stress: stressTest(input), alone: judgeAlone({ profile, excursions: result.excursions, tabOutcome: result.verdict.outcome }) });
   }
   const only = (role, phase) => summarize(rows.filter((r) => r.what.role === role && (!phase || r.what.phase === phase)));
   return {
-    id, about, usesFound: uses.length, usesLeftOut: left, ...summarize(rows),
+    id, about, repeatTrips: { all: repeatTrips(rows), freezePreventive: repeatTrips(rows.filter((x) => x.what.role === 'I')), standard: repeatTrips(rows.filter((x) => x.what.role === 'S')) }, usesFound: uses.length, usesLeftOut: left, ...summarize(rows),
     freezePreventive: only('I'), standard: only('S'),
     freezePreventiveByPhase: { '1a, dummy vaccine': only('I', '1a'), '1b, dummy vaccine': only('I', '1b'), '2, real vaccine': only('I', '2') },
   };

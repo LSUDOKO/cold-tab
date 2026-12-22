@@ -28,53 +28,62 @@ One running tab of warm time for every batch of medicine. When the evidence chan
 
 ## Inspiration
 
-Vaccines and biologics may spend only a limited number of hours outside 2 to 8 °C over their whole life. Each warm incident usually becomes its own ticket, and each ticket is judged on its own. Four incidents can each pass and still use up one batch's allowance. Nobody sees it, because nobody keeps the tab.
+Picture batch B of a refrigerated vaccine. In its whole life it may spend 12 hours above 8 °C, and earlier trips used 8 of them. On this trip it warms twice: 140 minutes waiting at an airport, then 42 minutes in the last van. Each incident, checked alone, passes.
 
-There is a second problem. A release is a signature on the evidence available that day. Then a late logger file arrives, or the logger itself fails its yearly calibration. The signature still looks valid.
+Both answers are right, and the batch has 58 minutes left. Neither answer says so. That is our sample case, and Cold Tab started from it: **nobody keeps the tab.**
+
+The science already works this way. A [2026 review in AAPS Open](https://link.springer.com/article/10.1186/s41120-026-00202-1) describes a "stability budget": a cumulative allowance that every excursion uses up. [USP <1079>](https://www.usp.org/sites/default/files/usp/document/supply-chain/apec-toolkit/USP%20GC1079.pdf) asks for each excursion to be documented and assessed. The assessment is a ticket. The budget has no home in the tracker, so somebody has to remember it.
+
+There is a second trap. A release is a signature on the evidence of that day. The next morning a late logger file arrives, or the logger fails its calibration. The signature still looks valid.
 
 ## What it does
 
-Cold Tab is a release desk inside Jira.
+Cold Tab is for the quality lead who has to sign. It is a release desk inside Jira.
 
-- **One tab per batch.** Every logger file on every ticket is counted once against the batch's warm-time allowance. Nine fixed rules recommend release, hold or reject, and the panel names the rule that decided. A person signs. No language model decides anything.
-- **A verdict that knows how sure it is.** The rules run again with every reading shifted in 0.01 °C steps, up to the ±0.5 °C a WHO-specified logger may be off. In the sample near miss no alarm would sound, yet 0.21 °C of logger error turns Release into Hold. Cold Tab says so and leaves it to a person.
-- **A release that expires.** A signature covers a named set of files. When a late file arrives on another ticket, the release needs a fresh review, and the workflow validator refuses the Jira transition until someone signs again.
-- **A failed logger, traced back.** Enter the serial and the error found at calibration. Cold Tab corrects the readings, replays every batch and sub-lot, and lists the releases at risk and the rejections that may have been wrong. One press opens the reviews. Stored data is never rewritten.
-- **Warm time spent on purpose.** The dispatch plan gives the hardest route the batch with the least time left that still arrives safely.
-- **An agent that explains, not decides.** Rovo's Excursion Analyst and MCP clients share eight read-only tools that quote stored numbers.
+1. **It keeps the tab.** Attach a logger file to a ticket. Its warm time is counted once against the batch, across every ticket. Nine fixed rules recommend release, hold or reject, and name the rule that decided.
+2. **It says how sure it is.** The rules run again with the readings shifted in 0.01 °C steps, up to the ±0.5 °C that WHO allows a logger to be off. In our near miss no alarm would sound, yet 0.21 °C turns Release into Hold.
+3. **It takes back a signature that no longer fits.** A late file on another ticket puts batch B 62 minutes over. The earlier release now reads "Review required", and with our workflow validator Jira refuses the move to Released until someone signs again.
+4. **It traces a failed logger.** Type the serial and the error found at calibration. Every batch that relied on it is replayed. Cold Tab lists the releases at risk and the rejections that may have been wrong, and one press reopens them. Stored readings are never rewritten.
+5. **It plans the next shipment.** The batch with the least time left goes on the gentlest route it can survive.
+6. **Rovo explains, a person decides.** The Excursion Analyst and any MCP client share eight read-only tools that quote stored numbers. No language model gives a verdict or signs.
+
+## Designed for the moment of signing
+
+The overview opens on **Needs a decision**: the most urgent ticket first, each with its reason in plain words. On the ticket, the order is the order of the questions a signer asks: what does it say, how sure is it, what is left, sign. The chart, the incidents, the custody handovers and the checklist follow as evidence. The decision is then saved as a Confluence page an auditor can read, with a button that recalculates it from the stored readings. Five tabs cover the rest: batches, dispatch, logger recheck, impact and products. Sample limits always carry a badge, so nobody mistakes a demo for a product label.
 
 ## How we built it
 
-Forge hosts everything: UI Kit screens, storage, triggers, the workflow validator, a Rovo agent and an MCP server. There is no external backend and no egress permission.
+Everything runs on Forge: UI Kit, storage, triggers, a workflow validator, a Rovo agent and an MCP server. There is no outside backend and no outbound access.
 
-The engine is plain JavaScript with no Forge imports, so the same code runs in the app, in the tests and on real logger files. One batch has one evidence record with a lock and a revision number. Signatures, the validator, the Confluence report and the agent all check that revision, so a late file and a failed calibration both use one rule for "this signature is out of date".
+The engine is plain JavaScript with no Forge imports, so the same code runs in the app, in 166 tests and on real logger files. Each batch has one evidence record with a lock and a revision number. The signature, the validator, the Confluence report and the agent all check that revision. That is why a late file and a failed calibration need only one rule for "this signature is out of date".
 
-Jira holds the work, with searchable fields in JQL. Confluence holds the decision reports. Jira Service Management takes customer reports. The Teamwork Graph supplies the approver, the route team and the goals.
+The Teamwork Graph changes what the app does: the owner of the product's procedure page becomes the approver, and the route's team gets the corrective ticket.
 
-166 automated tests run on every change, and CI fails if a published sample result no longer matches the code.
+## We ran it on real recordings
+
+We took 526 public logger files from vaccine carriers in Nepal (PATH and BP Koirala Institute, CC BY 4.0).
+
+- **They broke our parser first.** It read none of them. It now reads 287 and refuses the rest with a reason, mostly because they never say °C or °F, and guessing could release a ruined batch. On the way we found and fixed exactly that fault in our own code.
+- **The stress test earned its place.** Of 239 eight-hour trips that our sample limits would release, 14 change with a logger error within ±0.5 °C. A plain pass or fail would never show it.
+- **What it cannot show.** The files have no batch histories. When we assumed one batch went on every trip, a single bad trip was nearly always what stopped it, and the tab rarely was. The method and every figure are in [the write-up](https://github.com/LSUDOKO/cold-tab/blob/main/docs/real-data.md).
 
 ## Challenges we ran into
 
-- **Order matters.** Overlapping loggers must spend each minute once, and a batch that is split must pass its used time to every part.
-- **Late facts.** The first version let a signature stand after new evidence. Fixing it properly meant one evidence revision that everything checks.
-- **The recheck looked right and was not.** An independent review of our first version found that it missed sub-lots which inherited warm time, and that it could describe a file from a ticket the viewer cannot open. Both now have tests.
-- **Real files are messy.** Public recordings from vaccine carriers broke our parser: it could read none of the 526 files. It now reads 287 and refuses the rest with a reason. The same work exposed a dangerous fault, a Fahrenheit file read as Celsius, which is fixed.
+- **Order.** Overlapping loggers must spend each minute once, and a batch that is split must hand its used time to every part.
+- **Late facts.** Our first version let a signature stand after new evidence. Fixing that properly shaped the whole design.
+- **A recheck that looked right and was not.** A review found it missed sub-lots that inherited warm time. That now has a test.
 
 ## Accomplishments that we're proud of
 
-- We ran the app's own rules on 461 real vaccine carrier uses recorded in Nepal. In 14 of the 239 releases, a logger error within ±0.5 °C would change the answer. That data cannot test batch history, and [our write-up](https://github.com/LSUDOKO/cold-tab/blob/main/docs/real-data.md) says so.
-- Every number on screen can be recalculated from stored readings, and the app says when it cannot.
-- Sample data, sourced limits, live screenshots and test output are kept apart and labelled.
+Every number on screen can be recalculated from stored readings, and the app says when it cannot. Sample data, sourced limits, live screenshots and test output are kept apart and labelled.
 
 ## What we learned
 
-A recommendation is easy to trust too much. The most useful thing the app does is say when its own answer is fragile: when the logger's error could flip it, when evidence arrived later, when readings are missing.
+A clear recommendation is easy to trust too much. The most useful thing the app does is show when its own answer is fragile.
 
 ## What's next
 
-- Talk to quality leads and test with their product limits.
-- Read more logger formats directly, and connect a transport provider's feed.
-- Load tests, a full accessibility review and a Marketplace listing.
+Sessions with quality leads, their real product limits, more logger formats, a transport provider's live feed, and a Marketplace listing.
 
 ## Built with
 
@@ -88,7 +97,15 @@ Atlassian Forge, UI Kit, Forge KVS, Jira, Jira Service Management, Confluence, R
 
 ## Gallery
 
-Use these in this order: [banner](brand/banner.png), [near miss](proof/50-stress-test-near-miss.jpg), [decision list](proof/46-hub-needs-a-decision.jpg), [ticket panel](proof/27-ticket-verdict-and-data-quality.jpg), [dispatch plan](proof/47-hub-dispatch-plan.jpg), [Rovo](proof/48-rovo-dispatch-plan.jpg), [architecture](diagrams/architecture.png).
+Add these in this order, with these captions:
+
+1. [Near miss](proof/50-stress-test-near-miss.jpg): No alarm would sound. A logger error of 0.21 °C turns Release into Hold, so a person decides.
+2. [Decision list](proof/46-hub-needs-a-decision.jpg): The overview opens on what needs a decision, most urgent first, with the reason in plain words.
+3. [Judged alone](proof/29-ticket-judged-alone-table.jpg): Every incident passes alone. The batch's running tab says hold.
+4. [Validator](proof/40-workflow-validator-blocks-done.jpg): Jira refuses to finish the ticket until a person has signed.
+5. [Dispatch plan](proof/47-hub-dispatch-plan.jpg): Warm time is stock. The tight batch goes on the gentle route.
+6. [Rovo](proof/48-rovo-dispatch-plan.jpg): The Excursion Analyst quotes the stored numbers and cannot sign.
+7. [Architecture](diagrams/architecture.png): Everything runs on Forge, with no outside backend.
 
 ## Video plan
 

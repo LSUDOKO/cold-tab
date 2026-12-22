@@ -96,6 +96,47 @@
     {
       "id": "cold-8h",
       "about": "Main result: 8 hours from the first reading at or below 8 °C",
+      "repeatTrips": {
+        "all": {
+          "places": 110,
+          "trips": 461,
+          "batches": 296,
+          "stoppedByTheTripItself": 222,
+          "stoppedOnlyByEarlierTrips": {
+            "all": 0,
+            "rules": {},
+            "onTripNumber": {}
+          },
+          "stillGoingAtTheEnd": 74,
+          "longestRunOfTrips": 7
+        },
+        "freezePreventive": {
+          "places": 63,
+          "trips": 228,
+          "batches": 137,
+          "stoppedByTheTripItself": 93,
+          "stoppedOnlyByEarlierTrips": {
+            "all": 0,
+            "rules": {},
+            "onTripNumber": {}
+          },
+          "stillGoingAtTheEnd": 44,
+          "longestRunOfTrips": 7
+        },
+        "standard": {
+          "places": 47,
+          "trips": 233,
+          "batches": 159,
+          "stoppedByTheTripItself": 129,
+          "stoppedOnlyByEarlierTrips": {
+            "all": 0,
+            "rules": {},
+            "onTripNumber": {}
+          },
+          "stillGoingAtTheEnd": 30,
+          "longestRunOfTrips": 6
+        }
+      },
       "usesFound": 678,
       "usesLeftOut": {
         "neverAtOrBelow8C": 210,
@@ -301,6 +342,47 @@
     {
       "id": "cold-24h",
       "about": "24 hours from the first reading at or below 8 °C",
+      "repeatTrips": {
+        "all": {
+          "places": 110,
+          "trips": 388,
+          "batches": 274,
+          "stoppedByTheTripItself": 213,
+          "stoppedOnlyByEarlierTrips": {
+            "all": 0,
+            "rules": {},
+            "onTripNumber": {}
+          },
+          "stillGoingAtTheEnd": 61,
+          "longestRunOfTrips": 6
+        },
+        "freezePreventive": {
+          "places": 63,
+          "trips": 195,
+          "batches": 135,
+          "stoppedByTheTripItself": 99,
+          "stoppedOnlyByEarlierTrips": {
+            "all": 0,
+            "rules": {},
+            "onTripNumber": {}
+          },
+          "stillGoingAtTheEnd": 36,
+          "longestRunOfTrips": 6
+        },
+        "standard": {
+          "places": 47,
+          "trips": 193,
+          "batches": 139,
+          "stoppedByTheTripItself": 114,
+          "stoppedOnlyByEarlierTrips": {
+            "all": 0,
+            "rules": {},
+            "onTripNumber": {}
+          },
+          "stillGoingAtTheEnd": 25,
+          "longestRunOfTrips": 6
+        }
+      },
       "usesFound": 678,
       "usesLeftOut": {
         "neverAtOrBelow8C": 210,
@@ -491,6 +573,61 @@
     {
       "id": "onset-24h",
       "about": "24 hours from when the carrier is first 5 °C colder than the air outside, so the cool-down counts too",
+      "repeatTrips": {
+        "all": {
+          "places": 116,
+          "trips": 523,
+          "batches": 423,
+          "stoppedByTheTripItself": 377,
+          "stoppedOnlyByEarlierTrips": {
+            "all": 3,
+            "rules": {
+              "hold: low-balance": 3
+            },
+            "onTripNumber": {
+              "4": 2,
+              "5": 1
+            }
+          },
+          "stillGoingAtTheEnd": 43,
+          "longestRunOfTrips": 6
+        },
+        "freezePreventive": {
+          "places": 69,
+          "trips": 313,
+          "batches": 270,
+          "stoppedByTheTripItself": 242,
+          "stoppedOnlyByEarlierTrips": {
+            "all": 2,
+            "rules": {
+              "hold: low-balance": 2
+            },
+            "onTripNumber": {
+              "4": 1,
+              "5": 1
+            }
+          },
+          "stillGoingAtTheEnd": 26,
+          "longestRunOfTrips": 5
+        },
+        "standard": {
+          "places": 47,
+          "trips": 210,
+          "batches": 153,
+          "stoppedByTheTripItself": 135,
+          "stoppedOnlyByEarlierTrips": {
+            "all": 1,
+            "rules": {
+              "hold: low-balance": 1
+            },
+            "onTripNumber": {
+              "4": 1
+            }
+          },
+          "stillGoingAtTheEnd": 17,
+          "longestRunOfTrips": 6
+        }
+      },
       "usesFound": 678,
       "usesLeftOut": {
         "neverAtOrBelow8C": 0,
@@ -702,37 +839,37 @@
       {
         "readings": 8031,
         "kilobytes": 305,
-        "parseMs": 59.2,
-        "assessMs": 2.2,
-        "stressTestMs": 331.6
+        "parseMs": 47.2,
+        "assessMs": 1.5,
+        "stressTestMs": 235.7
       },
       {
         "readings": 8031,
         "kilobytes": 305,
-        "parseMs": 73.5,
-        "assessMs": 2.2,
-        "stressTestMs": 313.1
+        "parseMs": 42.1,
+        "assessMs": 1.5,
+        "stressTestMs": 246.1
       },
       {
         "readings": 8031,
         "kilobytes": 305,
-        "parseMs": 58.9,
-        "assessMs": 1.8,
-        "stressTestMs": 306.4
-      },
-      {
-        "readings": 8031,
-        "kilobytes": 305,
-        "parseMs": 122.2,
-        "assessMs": 4.5,
-        "stressTestMs": 377.1
-      },
-      {
-        "readings": 8031,
-        "kilobytes": 305,
-        "parseMs": 56.4,
+        "parseMs": 47.7,
         "assessMs": 1.7,
-        "stressTestMs": 263.6
+        "stressTestMs": 245.4
+      },
+      {
+        "readings": 8031,
+        "kilobytes": 305,
+        "parseMs": 46.5,
+        "assessMs": 2.1,
+        "stressTestMs": 241.5
+      },
+      {
+        "readings": 8031,
+        "kilobytes": 305,
+        "parseMs": 52.8,
+        "assessMs": 1.6,
+        "stressTestMs": 254.8
       }
     ]
   }
