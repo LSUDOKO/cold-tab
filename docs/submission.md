@@ -40,12 +40,22 @@ There is a second trap. A release is a signature on the evidence of that day. Th
 
 Cold Tab is for the quality lead who has to sign. It is a release desk inside Jira.
 
-1. **It keeps the tab.** Attach a logger file to a ticket. Its warm time is counted once against the batch, across every ticket. Nine fixed rules recommend release, hold or reject, and name the rule that decided.
+**Try it now, nothing to install:** [cold-tab.adoranto737.workers.dev/try](https://cold-tab.adoranto737.workers.dev/try) runs the app's own engine files on our two sample cases or on your logger file.
+
+1. **It keeps the tab.** Attach a logger file to a ticket. Its warm time is counted once against the batch, across every ticket. Nine fixed rules recommend release, hold or reject, and name the rule that decided. Any medicine with a limit on its time out of range fits. Two real vaccines, Gardasil 9 and MenFive, come with limits from their WHO-prequalified package inserts.
 2. **It says how sure it is.** The rules run again with the readings shifted in 0.01 °C steps, up to the ±0.5 °C that WHO allows a logger to be off. In our near miss no alarm would sound, yet 0.21 °C turns Release into Hold.
-3. **It takes back a signature that no longer fits.** A late file on another ticket puts batch B 62 minutes over. The earlier release now reads "Review required", and with our workflow validator Jira refuses the move to Released until someone signs again.
+3. **It takes back a signature that no longer fits.** A late file on another ticket puts batch B 62 minutes over. The earlier release now reads "Review required", and with our workflow validator Jira refuses the move to Released until someone signs again. We ran exactly this on our live Jira site: signed, overtaken, rejected on both files.
 4. **It traces a failed logger.** Type the serial and the error found at calibration. Every batch that relied on it is replayed. Cold Tab lists the releases at risk and the rejections that may have been wrong, and one press reopens them. Stored readings are never rewritten.
 5. **It plans the next shipment.** The batch with the least time left goes on the gentlest route it can survive.
 6. **Rovo explains, a person decides.** The Excursion Analyst and any MCP client share eight read-only tools that quote stored numbers. No language model gives a verdict or signs.
+
+## We ran it on real recordings
+
+We took 526 public logger files from vaccine carriers in Nepal (PATH and BP Koirala Institute, CC BY 4.0).
+
+- **They broke our parser first.** It read none of them. It now reads 287 as they are. Most of the others never say °C or °F, and guessing could release a ruined batch, so the app shows what it read and asks a person who knows. With that answer on record it can assess 129 more. On the way we found our own parser reading a °F file as °C, and fixed it.
+- **The stress test earned its place.** Of 239 eight-hour trips that our sample limits would release, 14 change with a logger error within ±0.5 °C. A plain pass or fail would never show it.
+- **What it cannot show.** The files have no batch histories. When we assumed one batch went on every trip, a single bad trip was nearly always what stopped it, and the tab rarely was. The method and every figure are in [the write-up](https://github.com/LSUDOKO/cold-tab/blob/main/docs/real-data.md).
 
 ## Designed for the moment of signing
 
@@ -58,14 +68,6 @@ Everything runs on Forge: UI Kit, storage, triggers, a workflow validator, a Rov
 The engine is plain JavaScript with no Forge imports, so the same files run in the app, in 186 tests, on real logger recordings and [in your browser](https://cold-tab.adoranto737.workers.dev/try). Each batch has one evidence record with a lock and a revision number. The signature, the validator, the Confluence report and the agent all check that revision. That is why a late file and a failed calibration need only one rule for "this signature is out of date".
 
 The Teamwork Graph changes what the app does: the owner of the product's procedure page becomes the approver, and the route's team gets the corrective ticket.
-
-## We ran it on real recordings
-
-We took 526 public logger files from vaccine carriers in Nepal (PATH and BP Koirala Institute, CC BY 4.0).
-
-- **They broke our parser first.** It read none of them. It now reads 287 as they are. Most of the others never say °C or °F, and guessing could release a ruined batch, so the app shows what it read and asks a person who knows. With that answer on record it can assess 129 more. On the way we found our own parser reading a °F file as °C, and fixed it.
-- **The stress test earned its place.** Of 239 eight-hour trips that our sample limits would release, 14 change with a logger error within ±0.5 °C. A plain pass or fail would never show it.
-- **What it cannot show.** The files have no batch histories. When we assumed one batch went on every trip, a single bad trip was nearly always what stopped it, and the tab rarely was. The method and every figure are in [the write-up](https://github.com/LSUDOKO/cold-tab/blob/main/docs/real-data.md).
 
 ## Challenges we ran into
 
@@ -101,8 +103,8 @@ Atlassian Forge, UI Kit, Forge KVS, Jira, Jira Service Management, Confluence, R
 Add these in this order, with these captions:
 
 1. [Near miss](proof/50-stress-test-near-miss.jpg): No alarm would sound. A logger error of 0.21 °C turns Release into Hold, so a person decides.
-2. [Overtaken release](proof/53-release-needs-fresh-review.jpg): I signed a release. A late file on another ticket put the batch 1 h 2 min over, so my signature no longer counts.
-3. [Logger recheck](proof/55-logger-recheck-release-at-risk.jpg): A logger read 0.3 °C low. One past release is at risk. The other decisions are replayed and listed beside it.
+2. [Overtaken release](proof/53-release-needs-fresh-review.jpg): Live site. I signed a release. A late file on another ticket put the batch 1 h 2 min over, so my signature no longer counts.
+3. [Logger recheck](proof/55-logger-recheck-release-at-risk.jpg): Live site. A logger read 0.3 °C low. One past release is at risk. The other decisions are replayed and listed beside it.
 4. [Judged alone](proof/29-ticket-judged-alone-table.jpg): Every incident passes alone. The batch's running tab says hold.
 5. [Validator](proof/40-workflow-validator-blocks-done.jpg): Jira refuses to finish the ticket until a person has signed.
 6. [Dispatch plan](proof/47-hub-dispatch-plan.jpg): Warm time is stock. The tight batch goes on the gentle route.
