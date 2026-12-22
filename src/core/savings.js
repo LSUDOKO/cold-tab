@@ -1,5 +1,6 @@
 // Saved loss: batches the tab released that a blanket rule would have scrapped, and what they were worth.
 import { fmtMinutes } from '../engine/index.js';
+import { reviewStatus } from './release-review.js';
 import { keys, listValues, UserError } from './store.js';
 
 /** The blanket rule a company might use without a tab. The spec's example; an admin can change it. */
@@ -51,9 +52,16 @@ export async function clearSavedConfirmation(io, batchId, ticketKey) {
   await io.kv.set(key, expected);
 }
 
-/** The saved-loss figure. */
+/** The saved-loss figure. A release that newer evidence has overtaken is not a saving until someone signs again. */
 export async function savedLoss(io) {
-  const [settings, items] = await Promise.all([io.kv.get(keys.settings), listValues(io.kv, 'saved:')]);
+  const [settings, saved, tickets, batches, indexes] = await Promise.all([
+    io.kv.get(keys.settings), listValues(io.kv, 'saved:'), listValues(io.kv, 'ticket:'), listValues(io.kv, 'batch:'), io.kv.list('evidence:'),
+  ]);
+  const items = saved.filter((item) => {
+    const ticket = tickets.find((t) => t.issueKey === item.ticketKey && t.batchId === item.batchId);
+    const index = indexes.find((i) => i.key === keys.evidence(item.batchId))?.value;
+    return !ticket || reviewStatus(batches.find((b) => b.id === item.batchId), ticket, index) !== 'changed';
+  });
   items.sort((a, b) => a.at - b.at);
   return {
     batches: items.length,
