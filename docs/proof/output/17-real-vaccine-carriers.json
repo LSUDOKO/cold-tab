@@ -1,0 +1,716 @@
+{
+  "source": {
+    "title": "Long-range freeze-preventive vaccine carriers in Nepal: thermal data",
+    "authors": "Sibole, Diesburg, Kumar (PATH; BP Koirala Institute of Health Sciences)",
+    "year": 2021,
+    "doi": "10.17632/j277dvs69g.1",
+    "licence": "CC BY 4.0",
+    "note": "The authors and their institutions did not take part in this work or endorse it."
+  },
+  "limits": {
+    "note": "Bundled sample limits, invented for demonstration. Not the limits of a real product.",
+    "id": "sample-vaccine",
+    "lowC": 2,
+    "highC": 8,
+    "budgetMinutes": 720,
+    "singleExcursionMaxMinutes": 240,
+    "absoluteMaxC": 25,
+    "freezeLimitC": 0,
+    "holdBelowFraction": 0.25
+  },
+  "files": {
+    "csvFiles": 526,
+    "readByTheAppAsGiven": {
+      "read": 287,
+      "bad-temperature": 6,
+      "date-order": 9,
+      "no-header": 224
+    },
+    "headerAddedByThisScript": 224,
+    "usableInThisStudy": 503,
+    "unitCheckOfFilesWithoutHeader": {
+      "overlappingPairs": 45,
+      "sharedTimes": 79771,
+      "largestDifferenceC": 0.1
+    },
+    "overTheAppsReadingLimit": 150,
+    "overTheAppsSizeLimit": 0
+  },
+  "classification": {
+    "byFileName": {
+      "inside freeze-preventive carrier": 164,
+      "ambient, outside the carrier": 164,
+      "inside standard carrier": 115,
+      "ice-pack freezer": 67
+    },
+    "leftOut": 16,
+    "leftOutFiles": [
+      "DHAPA 0 three LA 1000820986 Started 5-9-2018, Finished 6-5-2018.csv",
+      "DHAPA 0 three LI 1000821001 Started 5-9-2018, Finished 6-5-2018.csv",
+      "DHAPA 0 three LS 1000820979 Started 5-13-2018, Finished 6-6-2018.csv",
+      "1000821029SUNIY06LI Started 5-9-2018, Finished 6-6-2018.csv",
+      "1000820980 SUNSI03L Started 13-May-18, Finished 07-Jun-18.csv",
+      "1000821023 Started 7-20-2018, Finished 7-25-2018.csv",
+      "lf-SN 1000820977   1000820977 Started 8-2-2018, Finished 8-8-2018.csv",
+      "DHAPA 06 LF  1000510595 Started 8-2-2018, Finished 8-8-2018.csv",
+      "1000821014SUNHA01LF Started 30-Jul-18, Finished 12-Aug-18.csv",
+      "1000821049SUNHA03LF Started 31-Jul-18, Finished 12-Aug-18.csv",
+      "1000821005SUNHA02LF Started 31-Jul-18, Finished 12-Aug-18.csv",
+      "1000821017SUNIT06LF Started 7-31-2018, Finished 8-4-2018.csv",
+      "1000821001HA1PS Started 30-Jun-19, Finished 23-Jul-19.csv",
+      "1000930122HA3PI Started 11-18-2019, Finished 12-8-2019.csv",
+      "1000930129HA3PA Started 11-18-2019, Finished 12-8-2019.csv",
+      "DVS-DHANKUTA-1000820984 Started 12-3-2019, Finished 12-17-2019.csv"
+    ]
+  },
+  "insideCarrier": {
+    "files": 279,
+    "notReadable": {
+      "bad-temperature": 9,
+      "date-order": 4
+    },
+    "overlappingExportsLeftOut": 80,
+    "recordings": 186,
+    "withoutAmbientLogger": 3,
+    "stretchesLeftOut": {
+      "not a use: only the air outside got warmer": 205,
+      "already cold when the recording starts": 9
+    },
+    "uses": {
+      "freezePreventive": {
+        "found": 413,
+        "neverAtOrBelow8C": 185
+      },
+      "standard": {
+        "found": 265,
+        "neverAtOrBelow8C": 25
+      }
+    }
+  },
+  "results": [
+    {
+      "id": "cold-8h",
+      "about": "Main result: 8 hours from the first reading at or below 8 °C",
+      "usesFound": 678,
+      "usesLeftOut": {
+        "neverAtOrBelow8C": 210,
+        "recordingEndsEarly": 7,
+        "startsInsideThePreviousWindow": 0
+      },
+      "windows": 461,
+      "outcomes": {
+        "release": 239,
+        "hold": 116,
+        "reject": 106
+      },
+      "rules": {
+        "reject: absolute-max": 99,
+        "hold: mkt-high": 30,
+        "release: in-budget": 239,
+        "hold: single-excursion": 86,
+        "reject: freeze": 7
+      },
+      "sensitive": {
+        "all": 32,
+        "release": 14,
+        "hold": 14,
+        "reject": 4
+      },
+      "releasesChangeTo": {
+        "colder: reject, freeze": 7,
+        "warmer: hold, mkt-high": 6,
+        "warmer: hold, single-excursion": 1
+      },
+      "withAWarmExcursion": 260,
+      "eachExcursionPassesAloneButNoRelease": {
+        "all": 32,
+        "byDecidingRule": {
+          "mkt-high": 30,
+          "freeze": 2
+        }
+      },
+      "freezePreventive": {
+        "windows": 228,
+        "outcomes": {
+          "release": 135,
+          "hold": 90,
+          "reject": 3
+        },
+        "rules": {
+          "reject: absolute-max": 3,
+          "hold: mkt-high": 17,
+          "release: in-budget": 135,
+          "hold: single-excursion": 73
+        },
+        "sensitive": {
+          "all": 17,
+          "release": 6,
+          "hold": 11,
+          "reject": 0
+        },
+        "releasesChangeTo": {
+          "colder: reject, freeze": 1,
+          "warmer: hold, mkt-high": 4,
+          "warmer: hold, single-excursion": 1
+        },
+        "withAWarmExcursion": 118,
+        "eachExcursionPassesAloneButNoRelease": {
+          "all": 17,
+          "byDecidingRule": {
+            "mkt-high": 17
+          }
+        }
+      },
+      "standard": {
+        "windows": 233,
+        "outcomes": {
+          "release": 104,
+          "hold": 26,
+          "reject": 103
+        },
+        "rules": {
+          "reject: absolute-max": 96,
+          "hold: mkt-high": 13,
+          "release: in-budget": 104,
+          "hold: single-excursion": 13,
+          "reject: freeze": 7
+        },
+        "sensitive": {
+          "all": 15,
+          "release": 8,
+          "hold": 3,
+          "reject": 4
+        },
+        "releasesChangeTo": {
+          "warmer: hold, mkt-high": 2,
+          "colder: reject, freeze": 6
+        },
+        "withAWarmExcursion": 142,
+        "eachExcursionPassesAloneButNoRelease": {
+          "all": 15,
+          "byDecidingRule": {
+            "mkt-high": 13,
+            "freeze": 2
+          }
+        }
+      },
+      "freezePreventiveByPhase": {
+        "1a, dummy vaccine": {
+          "windows": 59,
+          "outcomes": {
+            "release": 42,
+            "hold": 15,
+            "reject": 2
+          },
+          "rules": {
+            "reject: absolute-max": 2,
+            "hold: mkt-high": 4,
+            "release: in-budget": 42,
+            "hold: single-excursion": 11
+          },
+          "sensitive": {
+            "all": 4,
+            "release": 1,
+            "hold": 3,
+            "reject": 0
+          },
+          "releasesChangeTo": {
+            "colder: reject, freeze": 1
+          },
+          "withAWarmExcursion": 25,
+          "eachExcursionPassesAloneButNoRelease": {
+            "all": 4,
+            "byDecidingRule": {
+              "mkt-high": 4
+            }
+          }
+        },
+        "1b, dummy vaccine": {
+          "windows": 89,
+          "outcomes": {
+            "release": 49,
+            "hold": 39,
+            "reject": 1
+          },
+          "rules": {
+            "release: in-budget": 49,
+            "hold: single-excursion": 38,
+            "hold: mkt-high": 1,
+            "reject: absolute-max": 1
+          },
+          "sensitive": {
+            "all": 6,
+            "release": 4,
+            "hold": 2,
+            "reject": 0
+          },
+          "releasesChangeTo": {
+            "warmer: hold, mkt-high": 3,
+            "warmer: hold, single-excursion": 1
+          },
+          "withAWarmExcursion": 46,
+          "eachExcursionPassesAloneButNoRelease": {
+            "all": 1,
+            "byDecidingRule": {
+              "mkt-high": 1
+            }
+          }
+        },
+        "2, real vaccine": {
+          "windows": 80,
+          "outcomes": {
+            "release": 44,
+            "hold": 36,
+            "reject": 0
+          },
+          "rules": {
+            "release: in-budget": 44,
+            "hold: single-excursion": 24,
+            "hold: mkt-high": 12
+          },
+          "sensitive": {
+            "all": 7,
+            "release": 1,
+            "hold": 6,
+            "reject": 0
+          },
+          "releasesChangeTo": {
+            "warmer: hold, mkt-high": 1
+          },
+          "withAWarmExcursion": 47,
+          "eachExcursionPassesAloneButNoRelease": {
+            "all": 12,
+            "byDecidingRule": {
+              "mkt-high": 12
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "cold-24h",
+      "about": "24 hours from the first reading at or below 8 °C",
+      "usesFound": 678,
+      "usesLeftOut": {
+        "neverAtOrBelow8C": 210,
+        "recordingEndsEarly": 7,
+        "startsInsideThePreviousWindow": 73
+      },
+      "windows": 388,
+      "outcomes": {
+        "release": 175,
+        "hold": 16,
+        "reject": 197
+      },
+      "rules": {
+        "reject: absolute-max": 117,
+        "release: in-budget": 175,
+        "hold: single-excursion": 16,
+        "reject: overdrawn": 74,
+        "reject: freeze": 6
+      },
+      "sensitive": {
+        "all": 22,
+        "release": 12,
+        "hold": 7,
+        "reject": 3
+      },
+      "releasesChangeTo": {
+        "colder: reject, freeze": 8,
+        "warmer: reject, absolute-max": 2,
+        "warmer: hold, single-excursion": 2
+      },
+      "withAWarmExcursion": 252,
+      "eachExcursionPassesAloneButNoRelease": {
+        "all": 0,
+        "byDecidingRule": {}
+      },
+      "freezePreventive": {
+        "windows": 195,
+        "outcomes": {
+          "release": 96,
+          "hold": 8,
+          "reject": 91
+        },
+        "rules": {
+          "reject: absolute-max": 35,
+          "release: in-budget": 96,
+          "reject: overdrawn": 55,
+          "hold: single-excursion": 8,
+          "reject: freeze": 1
+        },
+        "sensitive": {
+          "all": 10,
+          "release": 2,
+          "hold": 5,
+          "reject": 3
+        },
+        "releasesChangeTo": {
+          "warmer: reject, absolute-max": 1,
+          "warmer: hold, single-excursion": 1
+        },
+        "withAWarmExcursion": 120,
+        "eachExcursionPassesAloneButNoRelease": {
+          "all": 0,
+          "byDecidingRule": {}
+        }
+      },
+      "standard": {
+        "windows": 193,
+        "outcomes": {
+          "release": 79,
+          "hold": 8,
+          "reject": 106
+        },
+        "rules": {
+          "reject: absolute-max": 82,
+          "hold: single-excursion": 8,
+          "reject: overdrawn": 19,
+          "reject: freeze": 5,
+          "release: in-budget": 79
+        },
+        "sensitive": {
+          "all": 12,
+          "release": 10,
+          "hold": 2,
+          "reject": 0
+        },
+        "releasesChangeTo": {
+          "colder: reject, freeze": 8,
+          "warmer: reject, absolute-max": 1,
+          "warmer: hold, single-excursion": 1
+        },
+        "withAWarmExcursion": 132,
+        "eachExcursionPassesAloneButNoRelease": {
+          "all": 0,
+          "byDecidingRule": {}
+        }
+      },
+      "freezePreventiveByPhase": {
+        "1a, dummy vaccine": {
+          "windows": 56,
+          "outcomes": {
+            "release": 36,
+            "hold": 3,
+            "reject": 17
+          },
+          "rules": {
+            "reject: absolute-max": 7,
+            "release: in-budget": 36,
+            "reject: overdrawn": 10,
+            "hold: single-excursion": 3
+          },
+          "sensitive": {
+            "all": 3,
+            "release": 1,
+            "hold": 1,
+            "reject": 1
+          },
+          "releasesChangeTo": {
+            "warmer: reject, absolute-max": 1
+          },
+          "withAWarmExcursion": 37,
+          "eachExcursionPassesAloneButNoRelease": {
+            "all": 0,
+            "byDecidingRule": {}
+          }
+        },
+        "1b, dummy vaccine": {
+          "windows": 78,
+          "outcomes": {
+            "release": 40,
+            "hold": 2,
+            "reject": 36
+          },
+          "rules": {
+            "release: in-budget": 40,
+            "reject: overdrawn": 7,
+            "reject: freeze": 1,
+            "reject: absolute-max": 28,
+            "hold: single-excursion": 2
+          },
+          "sensitive": {
+            "all": 2,
+            "release": 1,
+            "hold": 1,
+            "reject": 0
+          },
+          "releasesChangeTo": {
+            "warmer: hold, single-excursion": 1
+          },
+          "withAWarmExcursion": 40,
+          "eachExcursionPassesAloneButNoRelease": {
+            "all": 0,
+            "byDecidingRule": {}
+          }
+        },
+        "2, real vaccine": {
+          "windows": 61,
+          "outcomes": {
+            "release": 20,
+            "hold": 3,
+            "reject": 38
+          },
+          "rules": {
+            "release: in-budget": 20,
+            "reject: overdrawn": 38,
+            "hold: single-excursion": 3
+          },
+          "sensitive": {
+            "all": 5,
+            "release": 0,
+            "hold": 3,
+            "reject": 2
+          },
+          "releasesChangeTo": {},
+          "withAWarmExcursion": 43,
+          "eachExcursionPassesAloneButNoRelease": {
+            "all": 0,
+            "byDecidingRule": {}
+          }
+        }
+      }
+    },
+    {
+      "id": "onset-24h",
+      "about": "24 hours from when the carrier is first 5 °C colder than the air outside, so the cool-down counts too",
+      "usesFound": 678,
+      "usesLeftOut": {
+        "neverAtOrBelow8C": 0,
+        "recordingEndsEarly": 20,
+        "startsInsideThePreviousWindow": 135
+      },
+      "windows": 523,
+      "outcomes": {
+        "release": 146,
+        "hold": 31,
+        "reject": 346
+      },
+      "rules": {
+        "reject: absolute-max": 223,
+        "hold: single-excursion": 31,
+        "reject: overdrawn": 116,
+        "reject: freeze": 7,
+        "release: in-budget": 146
+      },
+      "sensitive": {
+        "all": 30,
+        "release": 16,
+        "hold": 10,
+        "reject": 4
+      },
+      "releasesChangeTo": {
+        "colder: reject, freeze": 8,
+        "warmer: hold, single-excursion": 6,
+        "warmer: reject, absolute-max": 2
+      },
+      "withAWarmExcursion": 517,
+      "eachExcursionPassesAloneButNoRelease": {
+        "all": 5,
+        "byDecidingRule": {
+          "freeze": 5
+        }
+      },
+      "freezePreventive": {
+        "windows": 313,
+        "outcomes": {
+          "release": 71,
+          "hold": 20,
+          "reject": 222
+        },
+        "rules": {
+          "reject: absolute-max": 129,
+          "hold: single-excursion": 20,
+          "reject: overdrawn": 92,
+          "release: in-budget": 71,
+          "reject: freeze": 1
+        },
+        "sensitive": {
+          "all": 17,
+          "release": 6,
+          "hold": 7,
+          "reject": 4
+        },
+        "releasesChangeTo": {
+          "warmer: hold, single-excursion": 5,
+          "warmer: reject, absolute-max": 1
+        },
+        "withAWarmExcursion": 310,
+        "eachExcursionPassesAloneButNoRelease": {
+          "all": 1,
+          "byDecidingRule": {
+            "freeze": 1
+          }
+        }
+      },
+      "standard": {
+        "windows": 210,
+        "outcomes": {
+          "release": 75,
+          "hold": 11,
+          "reject": 124
+        },
+        "rules": {
+          "reject: absolute-max": 94,
+          "hold: single-excursion": 11,
+          "reject: overdrawn": 24,
+          "reject: freeze": 6,
+          "release: in-budget": 75
+        },
+        "sensitive": {
+          "all": 13,
+          "release": 10,
+          "hold": 3,
+          "reject": 0
+        },
+        "releasesChangeTo": {
+          "colder: reject, freeze": 8,
+          "warmer: reject, absolute-max": 1,
+          "warmer: hold, single-excursion": 1
+        },
+        "withAWarmExcursion": 207,
+        "eachExcursionPassesAloneButNoRelease": {
+          "all": 4,
+          "byDecidingRule": {
+            "freeze": 4
+          }
+        }
+      },
+      "freezePreventiveByPhase": {
+        "1a, dummy vaccine": {
+          "windows": 129,
+          "outcomes": {
+            "release": 19,
+            "hold": 12,
+            "reject": 98
+          },
+          "rules": {
+            "reject: absolute-max": 68,
+            "hold: single-excursion": 12,
+            "reject: overdrawn": 30,
+            "release: in-budget": 19
+          },
+          "sensitive": {
+            "all": 6,
+            "release": 2,
+            "hold": 3,
+            "reject": 1
+          },
+          "releasesChangeTo": {
+            "warmer: hold, single-excursion": 2
+          },
+          "withAWarmExcursion": 129,
+          "eachExcursionPassesAloneButNoRelease": {
+            "all": 0,
+            "byDecidingRule": {}
+          }
+        },
+        "1b, dummy vaccine": {
+          "windows": 110,
+          "outcomes": {
+            "release": 35,
+            "hold": 2,
+            "reject": 73
+          },
+          "rules": {
+            "release: in-budget": 35,
+            "reject: overdrawn": 11,
+            "reject: freeze": 1,
+            "reject: absolute-max": 61,
+            "hold: single-excursion": 2
+          },
+          "sensitive": {
+            "all": 5,
+            "release": 4,
+            "hold": 0,
+            "reject": 1
+          },
+          "releasesChangeTo": {
+            "warmer: hold, single-excursion": 3,
+            "warmer: reject, absolute-max": 1
+          },
+          "withAWarmExcursion": 109,
+          "eachExcursionPassesAloneButNoRelease": {
+            "all": 1,
+            "byDecidingRule": {
+              "freeze": 1
+            }
+          }
+        },
+        "2, real vaccine": {
+          "windows": 74,
+          "outcomes": {
+            "release": 17,
+            "hold": 6,
+            "reject": 51
+          },
+          "rules": {
+            "release: in-budget": 17,
+            "reject: overdrawn": 51,
+            "hold: single-excursion": 6
+          },
+          "sensitive": {
+            "all": 6,
+            "release": 0,
+            "hold": 4,
+            "reject": 2
+          },
+          "releasesChangeTo": {},
+          "withAWarmExcursion": 72,
+          "eachExcursionPassesAloneButNoRelease": {
+            "all": 0,
+            "byDecidingRule": {}
+          }
+        }
+      }
+    }
+  ],
+  "wholeRecordings": {
+    "files": 266,
+    "decidingRule": {
+      "absolute-max": 244,
+      "overdrawn": 20,
+      "freeze": 2
+    }
+  },
+  "timing": {
+    "note": "Differs between machines and runs. Node v24.24.0, x64.",
+    "largest": [
+      {
+        "readings": 8031,
+        "kilobytes": 305,
+        "parseMs": 85.1,
+        "assessMs": 2.7,
+        "stressTestMs": 339.3
+      },
+      {
+        "readings": 8031,
+        "kilobytes": 305,
+        "parseMs": 65.7,
+        "assessMs": 2.1,
+        "stressTestMs": 315.3
+      },
+      {
+        "readings": 8031,
+        "kilobytes": 305,
+        "parseMs": 64.4,
+        "assessMs": 2.1,
+        "stressTestMs": 362.8
+      },
+      {
+        "readings": 8031,
+        "kilobytes": 305,
+        "parseMs": 65.7,
+        "assessMs": 2.2,
+        "stressTestMs": 362.5
+      },
+      {
+        "readings": 8031,
+        "kilobytes": 305,
+        "parseMs": 66.6,
+        "assessMs": 2.1,
+        "stressTestMs": 368.5
+      }
+    ]
+  }
+}
