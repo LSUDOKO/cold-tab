@@ -28,7 +28,11 @@ One running tab of warm time for every batch of medicine. When the evidence chan
 
 ## Inspiration
 
-Picture batch B of a refrigerated vaccine. In its whole life it may spend 12 hours above 8 °C, and earlier trips used 8 of them. On this trip it warms twice: 140 minutes waiting at an airport, then 42 minutes in the last van. Each incident, checked alone, passes.
+Between February 2014 and April 2015, cold storage lapsed at [one California paediatric clinic](https://doi.org/10.1016/j.vaccine.2020.07.073). 3,823 patients aged 0 to 21 received vaccines that may have been damaged. The clinic wrote to the families and gave 2,547 repeat vaccinations.
+
+Finding a storage fault is one problem. Knowing which past decisions it touched is another. In September 2026 an [FDA warning letter of September 2026](https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/warning-letters/kdcone-chatsworth-inc-733205-09082026) told a drug maker that its answer was inadequate, partly because it had not thoroughly reviewed what past temperature excursions did to its products. We do not claim Cold Tab would have prevented either case. They are why it exists.
+
+The fault can be hard to see even when nobody makes a mistake. Picture batch B of a refrigerated vaccine. In its whole life it may spend 12 hours above 8 °C, and earlier trips used 8 of them. On this trip it warms twice: 140 minutes waiting at an airport, then 42 minutes in the last van. Each incident, checked alone, passes.
 
 Both answers are right, and the batch has 58 minutes left. Neither answer says so. That is our sample case, and Cold Tab started from it: **nobody keeps the tab.**
 
@@ -60,7 +64,7 @@ We took 526 public logger files from vaccine carriers in Nepal (PATH and BP Koir
 
 ## Designed for the moment of signing
 
-The overview opens on **Needs a decision**: the most urgent ticket first, each with its reason in plain words. On the ticket, the order is the order of the questions a signer asks: what does it say, how sure is it, what is left, sign. The chart, the incidents, the custody handovers and the checklist follow as evidence. The decision is then saved as a Confluence page an auditor can read, with a button that recalculates it from the stored readings. Five tabs cover the rest: batches, dispatch, logger recheck, impact and products. Sample limits always carry a badge, so nobody mistakes a demo for a product label.
+The overview opens on **Needs a decision**: the most urgent ticket first, each with its reason in plain words. On the ticket, one screen answers the questions a signer asks, in order: what do the rules say, what is left, how sure are they, sign. Warnings that should make a signer pause always stay on that screen. The evidence, batch history, handovers and record wait in four tabs below. The decision is then saved as a Confluence page an auditor can read, with a button that recalculates it from the stored readings. Five tabs cover the rest: batches, dispatch, logger recheck, impact and products. Sample limits always carry a badge, so nobody mistakes a demo for a product label.
 
 ## How we built it
 
@@ -127,6 +131,8 @@ The film runs about four and a half minutes. Every Jira and Confluence shot is t
 | Ten more features | Split batches, unit check, sourced limits, corrective action, reports, claim pack, outcome, impact, Jira search, health check |
 | The study | 526 real recordings, and what they do not prove |
 | The architecture | One file followed from Jira to the signed report |
+
+The film was recorded before the ticket panel was rearranged. The same sections it shows are now split between the top of the panel and its four tabs.
 
 The older [85-second narrated demo](media/cold-tab-judge-demo.mp4) does not show the recheck or the one-press late file.
 

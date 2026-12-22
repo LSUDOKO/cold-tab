@@ -16,6 +16,8 @@ An exact file already counted on the batch is not charged again, even if attache
 
 ## 3. Read the evidence
 
+The top of the panel holds what you need to decide: the recommendation, what is left on the batch, any warning, and the sign-off. Four tabs below hold the rest: **Evidence** (incidents, chart, excursions), **Batch history** (every file, how the tab ran down, similar incidents), **Handovers** (custody and claim packs) and **Record** (checklist, Confluence report, logger serial, engine version).
+
 - **Verdict:** recommendation and the first matching rule. Release is not a qualified person's authorization.
 - **Data quality:** clean/review/suspect. Clock, sensor, cadence, duplicates, gap and handover checks are separate from the verdict. Missing time is not silently charged; review it.
 - **Batch tab:** original budget, used warm time and current balance across tickets.

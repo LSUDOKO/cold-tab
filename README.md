@@ -35,7 +35,9 @@ Built for [Atlassian Codegeist 2026](https://codegeist2026.devpost.com/), Apps f
 
 ## In one minute
 
-**The problem.** Some vaccines may spend only a limited total time out of the refrigerator, added up over every trip. When each temperature incident has its own ticket, no ticket shows the total. Later, a late logger file or a failed calibration can undo a release that was already signed, and the signature still looks valid.
+**The problem.** Between 2014 and 2015, [one California paediatric clinic](https://doi.org/10.1016/j.vaccine.2020.07.073) had lapses in cold storage. By the time it acted, **3,823 children and young people** had received vaccines that may have been damaged. [Why it matters](#why-it-matters) has this case and two more.
+
+Some vaccines may spend only a limited total time out of the refrigerator, added up over every trip. When each temperature incident has its own ticket, no ticket shows the total. Later, a late logger file or a failed calibration can undo a release that was already signed, and the signature still looks valid.
 
 **What Cold Tab does.** It keeps one running tab of warm time per batch across all Jira tickets, recommends release, hold or reject by nine fixed rules, says how much logger error that answer can take, and lets a person sign. When the evidence changes, the signature expires and the signed ticket says so.
 
@@ -149,9 +151,15 @@ Cold Tab adds the time across files and tickets, then recommends release, hold o
 
 ## Why it matters
 
-- A [review of 45 studies](https://pubmed.ncbi.nlm.nih.gov/28364920/) looked at the opposite fault, vaccines kept too cold, so it shows how common storage faults are, not how often batches get warm. It found this in [38% of shipments in wealthier countries and 19.3% in lower-income ones](https://www.healio.com/news/infectious-disease/20170403/vaccines-slowed-possibly-degraded-by-obsolete-delivery-systems), and in about a third of storage units in both.
-- A [2026 review in AAPS Open](https://link.springer.com/article/10.1186/s41120-026-00202-1) describes a "stability budget", a cumulative allowance that every temperature excursion uses up. Cold Tab keeps a simple form of it, counted in minutes.
-- [USP <1079>](https://www.usp.org/sites/default/files/usp/document/supply-chain/apec-toolkit/USP%20GC1079.pdf) says each excursion should be documented and handled through a deviation or risk assessment, using the temperature, the duration and the stability data. That is a ticket, and Jira is where many teams keep theirs.
+| What happened | What it shows |
+| --- | --- |
+| Cold storage lapsed at [one California paediatric clinic](https://doi.org/10.1016/j.vaccine.2020.07.073) between February 2014 and April 2015. **3,823 patients aged 0 to 21** had received vaccines that may have been damaged. The clinic gave 2,547 repeat vaccinations, and three years later 77% of cases were resolved | Finding out late means going back through every past use |
+| Inspectors measured the storage of [45 US vaccine providers](https://oig.hhs.gov/reports/all/2012/vaccines-for-children-program-vulnerabilities-in-vaccine-management/) for two weeks. At **76% of them**, some vaccines were at wrong temperatures for **at least 5 hours in total**. The study did not test whether those vaccines still worked | Warm and cold time adds up quietly, in ordinary practices |
+| An [FDA warning letter of September 2026](https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/warning-letters/kdcone-chatsworth-inc-733205-09082026) to a maker of over-the-counter drugs called its answer inadequate, because it had not thoroughly reviewed what past temperature excursions did to its products | A regulator expects old decisions to be checked again, not only new rules |
+
+Cold Tab is built for those three moments: it adds the time up, it reopens a release when the evidence changes, and it lists the past decisions that relied on a bad logger. We do not claim it would have prevented any of these cases.
+
+**Why the total matters.** A [2026 review in AAPS Open](https://link.springer.com/article/10.1186/s41120-026-00202-1) describes a "stability budget", a cumulative allowance that every excursion uses up. [USP <1079>](https://www.usp.org/sites/default/files/usp/document/supply-chain/apec-toolkit/USP%20GC1079.pdf) says each excursion should be documented and assessed. That is a ticket, and Jira is where many teams keep theirs.
 
 These figures describe the problem. They are not a claim about what Cold Tab saves; the **Impact** tab counts that from a site's own records.
 
@@ -180,7 +188,7 @@ Codegeist weighs five criteria equally. Each row links to evidence a judge can o
 | Criterion | What Cold Tab does | Evidence |
 | --- | --- | --- |
 | **Technological implementation** | A deterministic engine with nine ordered rules, replayed three ways: across files, across logger error and across a failed calibration. A batch has one evidence record with a lock and a revision; signatures, the Jira workflow validator, reports and agents all check that same revision. Eight read-only Rovo/MCP tools. 192 automated cases, and CI refuses sample outputs that no longer match the code | [Recheck](src/core/replay.js), [release review](src/core/release-review.js), [tests](test/), [manifest](manifest.yml) |
-| **Design** | The overview opens on the decisions that wait for a person, most urgent first. A ticket shows the recommendation, the rule, what is left on the batch and one place to sign. Native UI Kit, so it looks and behaves like Jira | [Walkthrough](JUDGES.md), [live ticket](docs/proof/27-ticket-verdict-and-data-quality.jpg), [live overview](docs/proof/46-hub-needs-a-decision.jpg) |
+| **Design** | The overview opens on the decisions that wait for a person, most urgent first. A ticket answers four questions on one screen: what do the rules say, how sure are they, what is left, and who signs. The evidence, batch history, handovers and record sit in four tabs below. Native UI Kit, so it looks and behaves like Jira | [Walkthrough](JUDGES.md), [live ticket](docs/proof/27-ticket-verdict-and-data-quality.jpg), [live overview](docs/proof/46-hub-needs-a-decision.jpg) |
 | **Potential impact** | The person who signs sees exposure that single tickets hide, and finds the earlier releases that new evidence puts in doubt. Three US vaccine labels limit the total time out of the refrigerator. Tested on real vaccine carrier recordings, with the limits stated | [Labels](#real-labels-count-the-total), [real data](docs/real-data.md), [why it matters](#why-it-matters) |
 | **Innovation** | The verdict says how much logger error it can take. A signature covers a named set of evidence and expires when that changes. A failed calibration is traced back through past decisions | [Stress test](docs/proof/output/13-stress-test-near-miss.json), [late file](docs/proof/output/12-late-evidence-release-review.json), [recheck](docs/proof/output/16-logger-recheck.json) |
 | **Presentation** | An eight-minute walkthrough on sample data, dated live screenshots and recordings, and a proof index that separates live evidence from test output | [JUDGES.md](JUDGES.md), [proof index](docs/proof/) |
@@ -203,7 +211,7 @@ Tracking a stability budget is not our invention. [Controlant](https://www.contr
 
 ## Current status and what the proof means
 
-**Deployed on 22 December 2026 to development and production.** The development build of commit `44878ce` was used by hand that day: a signed release, the one-press late file, the fresh review it forced, the rejection that followed, and a logger recheck that found a release at risk ([pictures 51–56](docs/proof/README.md#late-file-and-logger-recheck-22-december-2026)). Production was at 2.3.0 at that point, without those screens. Merged later that day and not yet seen on a live site: the °C question for files with no header, the three US label profiles, the comment on the signed ticket when a late file arrives, and two small screen fixes.
+**Deployed on 22 December 2026 to development and production.** The development build of commit `44878ce` was used by hand that day: a signed release, the one-press late file, the fresh review it forced, the rejection that followed, and a logger recheck that found a release at risk ([pictures 51–56](docs/proof/README.md#late-file-and-logger-recheck-22-december-2026)). Production was at 2.3.0 at that point, without those screens. Seen later that day on the development site: the °C question for files with no header, and the logo header. Not yet checked by hand on a live site: the three US label profiles, and the comment a signed ticket gets when a late file arrives.
 
 | Evidence | What it proves | What it does not prove |
 | --- | --- | --- |
