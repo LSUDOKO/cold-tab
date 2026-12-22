@@ -89,6 +89,7 @@ const StressTest = ({ stress }) => {
       <Heading size="small">Decision stress test</Heading>
       <SectionMessage appearance={sensitive ? 'warning' : stress.outcome === 'release' ? 'success' : 'information'} title={stress.headline}>
         {stress.lines.map((line) => <Text key={line}>{line}</Text>)}
+        {stress.settle ? <Text>{stress.settle}</Text> : null}
         {stress.gapsWarm ? <Text>If all {fmtMinutes(stress.gapsWarm.missingMinutes)} with no readings had been warm, the batch would {stress.gapsWarm.overdrawn ? `be over budget by ${fmtMinutes(-stress.gapsWarm.balanceMinutes)}` : `have ${fmtMinutes(stress.gapsWarm.balanceMinutes)} left`}.</Text> : null}
         {sensitive ? <Text>A person must decide this one. Cold Tab does not close it by rule.</Text> : null}
       </SectionMessage>
@@ -100,6 +101,33 @@ const StressTest = ({ stress }) => {
           { label: 'Warm time before review', value: fmtMinutes(stress.minutesToReview), hint: 'On this batch, after this file' },
         ]}
       />
+    </Stack>
+  );
+};
+
+const left = (minutes) => (minutes < 0 ? `${fmtMinutes(-minutes)} over budget` : `${fmtMinutes(minutes)} left`);
+
+/** A logger used on this batch failed its calibration. The stored verdict stays; the corrected one stands beside it. */
+const Findings = ({ findings }) => findings.map((f) => (
+  <SectionMessage key={`${f.logger}-${f.at}`} appearance="warning" title={`Logger ${f.logger} was found to read ${Math.abs(f.errorC)} °C ${f.errorC < 0 ? 'low' : 'high'}`}>
+    {f.own ? <Text>With corrected readings this file gives {VERDICTS[f.own.now][1]} and leaves the batch {left(f.own.leftNow)}. As recorded it gave {VERDICTS[f.own.was][1]}, with {left(f.own.leftWas)}.</Text> : <Text>{f.unreadable ? 'This file could not be replayed because stored readings are missing. Check it by hand.' : 'This ticket\'s file is not affected, but another file on the same batch is.'}</Text>}
+    <Text size="small">The stored readings and verdict are unchanged. A person decides with both results in view.</Text>
+    <Inline space="space.100" alignBlock="center"><Text size="small">Recorded on {when(f.at)} by</Text><User accountId={f.by} /></Inline>
+  </SectionMessage>
+));
+
+/** Which logger made the file. A serial written in the file fills this in by itself. */
+const Logger = ({ logger, fileHash, busy, act }) => {
+  const [serial, setSerial] = useState('');
+  if (logger) return <Text size="small">Logger serial: {logger}</Text>;
+  return (
+    <Stack space="space.100">
+      <Label labelFor="logger-serial">Logger serial number</Label>
+      <Text size="small">With it, Cold Tab can find this decision again if the logger later fails its calibration.</Text>
+      <Inline space="space.100">
+        <Textfield id="logger-serial" placeholder="For example TT-004512" defaultValue={serial} onChange={field(setSerial)} />
+        <LoadingButton isLoading={busy} isDisabled={serial.trim().length < 2} onClick={() => act('setLogger', { serial, fileHash })}>Save the serial</LoadingButton>
+      </Inline>
     </Stack>
   );
 };
@@ -481,11 +509,14 @@ const Report = ({ view, busy, act }) => {
   );
 };
 
+/** Jira keeps an app's panel closed on a work item until someone opens it once. */
+const OpenPanel = () => <Text size="small">Full panel: choose View app actions (four small squares) beside the title, then Cold Tab. It stays open on this work item.</Text>;
+
 /** The issue-context sidebar: the verdict and the tab at a glance. The full detail stays in the panel. */
 export const ContextView = () => {
   const { data: view, error } = useScreen();
   if (!view) return error ? <ErrorNote error={error} /> : <Spinner label="Loading Cold Tab" />;
-  if (!view.linked) return <Text>Not linked to a batch yet. Open the Cold Tab panel on this work item to choose one.</Text>;
+  if (!view.linked) return <Stack space="space.100"><Text>Not linked to a batch yet. Choose one in the Cold Tab panel.</Text><OpenPanel /></Stack>;
   const [appearance, label] = STATES[view.state];
   const { latest, tab } = view;
   return (
@@ -500,6 +531,7 @@ export const ContextView = () => {
       {latest?.stress?.status === 'sensitive' ? <Text size="small">{latest.stress.headline}.</Text> : null}
       {latest?.alone?.tabStricter ? <Text size="small">Every incident passed on its own; the tab is why this is not a release.</Text> : null}
       {view.ticket.approver?.accountId ? <Inline space="space.050" alignBlock="center"><Text size="small">Approver:</Text><User accountId={view.ticket.approver.accountId} /></Inline> : null}
+      <OpenPanel />
       <Text size="small">{view.notice}</Text>
     </Stack>
   );
@@ -538,9 +570,11 @@ export const Panel = () => {
       {latest ? (
         <>
           <EvidenceReview review={view.review} />
+          <Findings findings={view.findings} />
           <Verdict latest={latest} />
           <StressTest stress={latest.stress} />
           <Quality quality={latest.quality} />
+          <Logger key={latest.fileHash} logger={latest.logger} fileHash={latest.fileHash} busy={busy} act={act} />
           <Tab view={view} />
           <LineChart data={view.chart} xAccessor={0} yAccessor={1} colorAccessor={2} title="Temperature (°C)" height={280} />
           <Excursions latest={latest} />

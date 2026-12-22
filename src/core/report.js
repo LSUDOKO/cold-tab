@@ -1,6 +1,7 @@
 // The decision report: a lasting record of one sign-off, and a re-run that shows the verdict can be repeated.
+import { findingsFor } from './replay.js';
 import { assess, fmtMinutes, LOGGER_TOLERANCE, STRESS_METHOD, stressText } from '../engine/index.js';
-import { entriesOf, keys, NOTICE, unpackReadings } from './store.js';
+import { entriesOf, evidenceOf, keys, NOTICE, unpackReadings } from './store.js';
 
 const MAX_READING_ROWS = 500;
 
@@ -46,7 +47,7 @@ const approverBasis = (source, page) => {
 };
 
 /** The report as a Confluence page body (storage format). Every value is escaped. */
-export function reportHtml({ ticket, entry, batch, history, legs, recalc, jiraUrl }) {
+export function reportHtml({ ticket, entry, batch, findings = [], history, legs, recalc, jiraUrl }) {
   const { signoff } = ticket;
   const p = entry.profile;
   const approver = signoff.auto ? 'Closed by rule; no review was needed' : `<ac:link><ri:user ri:account-id="${esc(signoff.by)}" /></ac:link>`;
@@ -69,8 +70,10 @@ export function reportHtml({ ticket, entry, batch, history, legs, recalc, jiraUr
       ['Rule that fired', `${esc(entry.verdict.ruleName)} (<code>${esc(entry.verdict.rule)}</code>)`],
       ['Why', esc(entry.verdict.reason)],
     ]),
-    ...(entry.stress ? ['<h2>Decision stress test</h2>', `<p><strong>${esc(stressText(entry.stress).headline)}.</strong> ${esc(stressText(entry.stress).lines.join(' '))}</p>`,
+    ...(entry.stress ? ['<h2>Decision stress test</h2>', `<p><strong>${esc(stressText(entry.stress).headline)}.</strong> ${esc([...stressText(entry.stress).lines, stressText(entry.stress).settle].filter(Boolean).join(' '))}</p>`,
       `<p>${esc(STRESS_METHOD)} Tolerance from <a href="${esc(LOGGER_TOLERANCE.url)}">${esc(LOGGER_TOLERANCE.title)}</a>.</p>`] : []),
+    ...(findings.length ? ['<h2>Calibration findings known at the decision</h2>', table(['Logger', 'Error found', 'This file with corrected readings', 'Recorded at'], findings.map((f) =>
+      [esc(f.logger), `${esc(Math.abs(f.errorC))} °C ${f.errorC < 0 ? 'low' : 'high'}`, f.own ? `${esc(f.own.now)} (recorded: ${esc(f.own.was)})` : f.unreadable ? 'Could not be replayed' : 'Not affected', esc(when(f.at))]))] : []),
     '<h2>Numbers</h2>',
     facts([
       ['Batch', esc(batch.id)],
@@ -110,6 +113,7 @@ export function reportHtml({ ticket, entry, batch, history, legs, recalc, jiraUr
       ['Engine version', esc(entry.engineVersion)],
       ['Product profile version', esc(entry.profileVersion)],
       ['File', esc(entry.filename)],
+      ['Logger serial', esc(entry.logger ?? 'Not recorded')],
       ['File fingerprint (SHA-256)', `<code>${esc(entry.fileHash)}</code>`],
       ['Re-run check', esc(recalc.same ? `Re-run on ${when(recalc.checkedAt)} gave the same verdict and the same numbers.` : `Re-run on ${when(recalc.checkedAt)} did NOT match: ${recalc.differences.join('; ')}`)],
     ]),
@@ -199,12 +203,13 @@ export async function ensureReport(io, ticket, entry, { force = false } = {}) {
       report.note = 'No Confluence space is chosen for reports. A Jira admin can choose one in Cold Tab settings.';
     } else {
       const batch = await io.kv.get(keys.batch(entry.batchId));
-      const all = await entriesOf(io.kv, entry.batchId);
+      const { index, entries: all } = await evidenceOf(io.kv, entry.batchId);
+      const findings = (await findingsFor(io, batch, index, entry.fileHash)).filter((f) => f.at <= ticket.signoff.at);
       const history = all.slice(0, ticket.signoff.evidence?.fileCount ?? (all.findIndex((e) => e.fileHash === entry.fileHash) + 1));
       const shipment = ticket.shipmentId ? await io.kv.get(keys.shipment(ticket.shipmentId)) : null;
       const packed = await io.kv.get(keys.readings(entry.batchId, entry.fileHash));
       const jiraUrl = await io.jira.baseUrl().catch(() => null);
-      const body = reportHtml({ ticket, entry, batch, history, legs: shipment?.legs ?? [], recalc, jiraUrl }) + (packed ? readingsHtml(unpackReadings(packed)) : '');
+      const body = reportHtml({ ticket, entry, batch, findings, history, legs: shipment?.legs ?? [], recalc, jiraUrl }) + (packed ? readingsHtml(unpackReadings(packed)) : '');
       report.title = `Cold Tab decision: ${ticket.issueKey}, batch ${batch.id} (${when(ticket.signoff.at)})`;
       const page = await io.confluence.createPage({ spaceId: settings.reportSpaceId, title: report.title, body });
       Object.assign(report, { published: true, pageId: page.id, url: page.url });

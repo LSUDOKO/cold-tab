@@ -259,6 +259,29 @@ modules:
           type: string
           required: false
           description: "Part of the destination name. Leave empty for every route"
+    - key: logger-recheck
+      name: Recheck a logger's past decisions
+      function: tool-logger-recheck
+      actionVerb: GET
+      description: >
+        A logger failed its calibration: find every past decision made from its files, re-run the rules on corrected
+        readings and list the releases and rejections that would change. Opens no review. Read-only.
+      inputs:
+        logger:
+          title: Logger serial number
+          type: string
+          required: true
+          description: "The serial number of the logger, for example SAMPLE-LOG-1"
+        errorC:
+          title: Error in °C
+          type: number
+          required: true
+          description: "Logger minus reference in °C. Negative when the logger reads too low: 0.3 °C too low is -0.3"
+        since:
+          title: Last good calibration
+          type: string
+          required: false
+          description: "Date of the last good calibration as YYYY-MM-DD. Leave empty to check every file"
   rovo:agent:
     - key: excursion-analyst
       name: Excursion Analyst
@@ -274,6 +297,7 @@ modules:
         - Why did COLD-2 get a hold?
         - Could a logger error change the recommendation on this ticket?
         - Which batch should go to which route today?
+        - Logger SAMPLE-LOG-1 reads 0.3 °C too low. Which decisions are affected?
         - Draft a pre-ship clearance for SAMPLE-LOT-B to the Regional clinic
       actions:
         - assess-excursion
@@ -283,6 +307,7 @@ modules:
         - explain-verdict
         - pre-ship-clearance
         - dispatch-plan
+        - logger-recheck
       skills:
         - assess-cold-chain-excursion
         - pre-ship-clearance-skill
@@ -318,6 +343,7 @@ modules:
         - explain-verdict
         - pre-ship-clearance
         - dispatch-plan
+        - logger-recheck
   function:
     - key: release-validator
       handler: index.releaseValidator
@@ -337,6 +363,8 @@ modules:
       handler: index.preShipClearanceTool
     - key: tool-dispatch-plan
       handler: index.dispatchPlanTool
+    - key: tool-logger-recheck
+      handler: index.loggerRecheckTool
     - key: context-status
       handler: index.contextStatus
     - key: hub-resolver

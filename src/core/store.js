@@ -28,6 +28,8 @@ export const keys = {
   entry: (batchId, fileHash) => `entry:${batchId}:${fileHash}`,
   evidence: (batchId) => `evidence:${batchId}`,
   evidenceLock: (batchId) => `evidence-lock:${batchId}`,
+  /** Set once a ticket has been told about a calibration finding, so a retry does not repeat the comment. */
+  told: (findingId, issueId) => `told:${findingId}:${issueId}`,
   readings: (batchId, fileHash) => `readings:${batchId}:${fileHash}`,
   ticket: (issueId) => `ticket:${issueId}`,
   report: (issueId, signedAt) => `report:${issueId}:${signedAt}`,

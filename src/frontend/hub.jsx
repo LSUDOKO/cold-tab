@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   DynamicTable, Heading, Inline, Label, Link, LoadingButton, Lozenge, SectionMessage, Select, Spinner, Stack, Tab, TabList, TabPanel, Tabs, Text, Textfield,
 } from '@forge/react';
@@ -125,6 +125,92 @@ const Dispatch = ({ plan }) => (
   </Stack>
 );
 
+const RECHECK = {
+  'release-at-risk': ['removed', 'Release at risk'], 'reject-in-doubt': ['moved', 'Rejection in doubt'], split: ['default', 'Split, see its sub-lots'], unknown: ['moved', 'Check by hand'],
+  'open-changes': ['inprogress', 'Not decided, result changes'], 'in-review': ['default', 'Already in review'], reviewed: ['success', 'Reviewed'], stands: ['success', 'Stands'],
+};
+const DIRECTIONS = [{ label: 'Too low (goods were warmer than logged)', value: -1 }, { label: 'Too high (goods were colder than logged)', value: 1 }];
+const minutesLeft = (m) => (m < 0 ? `over by ${fmtMinutes(-m)}` : `${fmtMinutes(m)} left`);
+
+/** A logger failed its calibration: which signed decisions relied on it, and do they still hold? */
+const Recheck = ({ view, busy, act }) => {
+  const [logger, setLogger] = useState(null);
+  const [direction, setDirection] = useState(null);
+  const [size, setSize] = useState('');
+  const [since, setSince] = useState('');
+  const [result, setResult] = useState(null);
+  const edits = useRef(0);
+  const change = (setter) => (value) => { edits.current += 1; setter(value); setResult(null); };
+  // The answer is kept with the input it belongs to, and dropped when the form changed while it was on its way.
+  const check = async () => {
+    const input = { logger, errorC: direction * Number(size), since: since.trim() };
+    const asked = edits.current;
+    const answer = await act('recheckLogger', input, true);
+    if (answer && asked === edits.current) setResult({ ...answer, input });
+  };
+  const open = async () => {
+    const { input } = result;
+    const asked = edits.current;
+    const answer = await act('openReviews', input);
+    if (answer && asked === edits.current) setResult({ ...answer.recheck, input, reviews: answer.reviews });
+  };
+  const doubtful = result ? result.atRisk + result.inDoubt : 0;
+  const unclear = result ? result.unreadable + result.hidden : 0;
+  if (!view.loggers.length) return <Text>No logger serial is recorded yet. Cold Tab reads it from the lines above the table in a logger file, or you can type it in the panel on a ticket.</Text>;
+  return (
+    <Stack space="space.200">
+      <Text>When a logger fails its calibration, every decision made from its files is in question. Cold Tab corrects the readings, replays each batch with the same rules and lists the decisions that no longer hold.</Text>
+      <Label labelFor="recheck-logger">Logger</Label>
+      <Select inputId="recheck-logger" placeholder="Choose a serial number" options={view.loggers.map((l) => ({ label: `${l.serial} (${l.files} file${l.files === 1 ? '' : 's'})`, value: l.serial }))} onChange={(o) => change(setLogger)(o?.value ?? null)} />
+      <Label labelFor="recheck-direction">The logger was found to read</Label>
+      <Select inputId="recheck-direction" placeholder="Choose a direction" options={DIRECTIONS} onChange={(o) => change(setDirection)(o?.value ?? null)} />
+      <Label labelFor="recheck-size">By how many °C</Label>
+      <Textfield id="recheck-size" placeholder="For example 0.3" defaultValue={size} onChange={field(change(setSize))} />
+      <Label labelFor="recheck-since">Last good calibration (optional)</Label>
+      <Textfield id="recheck-since" placeholder="YYYY-MM-DD. Empty checks every file" defaultValue={since} onChange={field(change(setSince))} />
+      <Inline>
+        <LoadingButton appearance="primary" isLoading={busy} isDisabled={!logger || !direction || !(Number(size) > 0)} onClick={check}>Check past decisions</LoadingButton>
+      </Inline>
+      {result?.reviews ? (
+        <SectionMessage appearance="success" title={`Fresh review opened on ${result.reviews.opened.join(', ')}`}>
+          <Text>The finding is on the batch record. Earlier signatures no longer cover the evidence, so a protected release transition is refused until a person signs again.</Text>
+          {result.reviews.skipped ? <Text>{result.reviews.skipped} affected ticket(s) were left alone because you cannot edit them or a file was in progress.</Text> : null}
+          {result.reviews.notEditable ? <Text>{result.reviews.notEditable} more ticket(s) on these batches also need a fresh review. You cannot edit them, so they got no comment.</Text> : null}
+          {result.reviews.failed ? <Text>Jira did not take the update on {result.reviews.failed} ticket(s). Press the button again to finish.</Text> : null}
+        </SectionMessage>
+      ) : null}
+      {result ? (
+        <Stack space="space.150">
+          <SectionMessage appearance={doubtful || unclear ? 'warning' : 'success'} title={doubtful ? `${result.atRisk} release(s) at risk, ${result.inDoubt} rejection(s) in doubt` : unclear ? 'Not every decision could be checked' : 'No signed decision is in doubt'}>
+            <Text>{result.finding.text}. {result.filesCorrected} file(s) corrected, {result.batches} batch(es) replayed. Stored readings and verdicts are unchanged.</Text>
+            {result.hidden ? <Text>{result.hidden} more ticket(s) are affected or checked that you cannot open.</Text> : null}
+            {result.unreadable ? <Text>{result.unreadable} batch(es) could not be fully replayed because stored readings are missing. Check them by hand.</Text> : null}
+          </SectionMessage>
+          <DynamicTable
+            head={head('Work item', 'Batch', 'Decision', 'As recorded', 'Corrected', 'Result')}
+            rows={result.rows.map((r) => {
+              const [appearance, label] = RECHECK[r.result];
+              return {
+                key: `${r.issueKey}-${r.batchId}`,
+                cells: cells(<Link href={`/browse/${r.issueKey}`}>{r.issueKey}</Link>, r.children.length ? `${r.batchId} (split into ${r.children.join(', ')})` : r.batchId,
+                  r.decision ? `${r.decision === 'released' ? 'Released' : 'Rejected'}${r.auto ? ' by rule' : ''}` : 'None yet',
+                  r.was ? <Inline space="space.050" alignBlock="center"><Outcome outcome={r.was} /><Text size="small">{minutesLeft(r.leftWas)}</Text></Inline> : 'Not shown',
+                  r.now ? <Inline space="space.050" alignBlock="center"><Outcome outcome={r.now} /><Text size="small">{minutesLeft(r.leftNow)}</Text></Inline> : 'Not shown',
+                  <Lozenge appearance={appearance}>{label}</Lozenge>),
+              };
+            })}
+            emptyView={<Text>No assessed file from this logger in that period.</Text>}
+          />
+          {result.toOpen ? (
+            <Inline><LoadingButton appearance="warning" isLoading={busy} onClick={open}>Record the finding and open a fresh review</LoadingButton></Inline>
+          ) : null}
+        </Stack>
+      ) : null}
+      <Text size="small">A constant error is assumed over the whole period. A logger that drifted needs its own assessment.</Text>
+    </Stack>
+  );
+};
+
 const KINDS = { recheck: ['moved', 'Review again'], reject: ['removed', 'Reject advised'], hold: ['moved', 'Hold advised'], release: ['success', 'Release advised'] };
 
 /** The first thing on the page: which tickets wait for a person, most urgent first. */
@@ -190,21 +276,39 @@ const Searches = ({ jql }) => (
   </Stack>
 );
 
-const SampleReview = ({ batches }) => {
-  const batch = batches.find((item) => item.id === 'SAMPLE-LOT-B' && item.productProfileId === 'sample-vaccine');
-  const handover = batch?.history.find((file) => file.filename === 'sample-bad-handover.csv' && file.ticketKey);
-  if (!handover && batches.length) return null;
+const STEP = { todo: ['default', 'To do'], done: ['success', 'Done'], review: ['moved', 'Review required'] };
+const Step = ({ state, children }) => (
+  <Inline space="space.100" alignBlock="center">
+    <Lozenge appearance={STEP[state][0]}>{STEP[state][1]}</Lozenge>
+    <Text>{children}</Text>
+  </Inline>
+);
+
+/** The release review on sample data, step by step. Each state comes from stored decisions and files. */
+const SampleReview = ({ replay, hasBatches, busy, act }) => {
+  if (!replay && hasBatches) return null;
+  if (!replay) {
+    return (
+      <SectionMessage appearance="information" title="Try a sample release review">
+        <Text>Ask a Jira admin to open Apps → Cold Tab settings, select a company-managed test project and choose Load sample data. The sample ticket will appear here.</Text>
+      </SectionMessage>
+    );
+  }
+  const { handoverKey, signed, sent, lateKey, reviewNeeded } = replay;
+  const handover = <Link href={`/browse/${handoverKey}`}>{handoverKey}</Link>;
   return (
     <SectionMessage appearance="information" title="Try a sample release review">
-      {handover ? (
-        <Stack space="space.100">
-          <Text><Link href={`/browse/${handover.ticketKey}`}>Review the airport handover on {handover.ticketKey}</Link>. Open Cold Tab under View app actions to inspect the batch evidence and its current decision.</Text>
-          <Text>To replay the review, sign a sample release and attach the late logger file to a second ticket for the same batch. Reopen the handover to see whether the signature still covers the evidence.</Text>
-          <Link href="https://cold-tab.adoranto737.workers.dev/get-started#release-review" openNewTab>Get the sample file and workflow setup instructions</Link>
-        </Stack>
-      ) : (
-        <Text>Ask a Jira admin to open Apps → Cold Tab settings, select a company-managed test project and choose Load sample data. The sample ticket will appear here.</Text>
-      )}
+      <Stack space="space.100">
+        <Step state={signed ? 'done' : 'todo'}>1. Sign a release on {handover}. Open Cold Tab there under View app actions.</Step>
+        <Step state={sent ? 'done' : 'todo'}>2. Send the late logger file{lateKey ? <>. It is on <Link href={`/browse/${lateKey}`}>{lateKey}</Link>.</> : ' for the same batch, on a second ticket.'}</Step>
+        {sent ? null : (
+          <Inline>
+            <LoadingButton appearance="primary" isLoading={busy} isDisabled={!signed} onClick={() => act('sendLateSample')}>Send the late logger file</LoadingButton>
+          </Inline>
+        )}
+        <Step state={reviewNeeded ? 'review' : sent && signed ? 'done' : 'todo'}>3. Reopen {handover}. {reviewNeeded ? 'The release now needs a fresh review.' : 'See whether the signature still covers the evidence.'}</Step>
+        <Link href="https://cold-tab.adoranto737.workers.dev/get-started#release-review" openNewTab>Get workflow setup instructions</Link>
+      </Stack>
     </SectionMessage>
   );
 };
@@ -312,7 +416,7 @@ export const Hub = () => {
       <Text>Every batch keeps one running tab of warm time. Each incident is subtracted from the same budget.</Text>
       <ErrorNote error={error} />
       <Worklist items={view.worklist} />
-      <SampleReview batches={view.batches} />
+      <SampleReview replay={view.sampleReplay} hasBatches={view.batches.length > 0} busy={busy} act={act} />
       <Onboarding onboarding={view.onboarding} />
       <Stats stats={summary(view)} />
       <Tabs id="coldtab-hub">
@@ -322,6 +426,7 @@ export const Hub = () => {
           <Tab>Routes</Tab>
           <Tab>Dispatch plan</Tab>
           <Tab>Pre-ship check</Tab>
+          <Tab>Logger recheck</Tab>
           <Tab>Impact</Tab>
           <Tab>Saved loss</Tab>
           <Tab>Product profiles</Tab>
@@ -366,6 +471,9 @@ export const Hub = () => {
         </TabPanel>
         <TabPanel>
           <PreShip view={view} busy={busy} act={act} />
+        </TabPanel>
+        <TabPanel>
+          <Recheck view={view} busy={busy} act={act} />
         </TabPanel>
         <TabPanel>
           <Stack space="space.300">

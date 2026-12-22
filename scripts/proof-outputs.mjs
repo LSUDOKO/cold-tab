@@ -1,10 +1,11 @@
 // Runs the new features on the bundled sample data in memory and writes what they return to docs/proof/output.
+import { openReviews } from '../src/core/calibration.js';
 import { readFile, writeFile } from 'node:fs/promises';
 import { hubView, loadSamples, splitBatch } from '../src/core/admin.js';
 import { healthCheck, migrate } from '../src/core/health.js';
 import { contextLozenge, labelsFor, linkTicket, panelView, processIssue, recordOutcome, signOff } from '../src/core/intake.js';
 import { validateRelease } from '../src/core/release-review.js';
-import { assessExcursion, dispatchPlanTool, explainVerdict, preShipClearance } from '../src/core/tools.js';
+import { assessExcursion, loggerRecheck, dispatchPlanTool, explainVerdict, preShipClearance } from '../src/core/tools.js';
 import { JQL_LINKS } from '../src/core/admin.js';
 import { setup } from '../test/support.mjs';
 
@@ -65,5 +66,16 @@ await save('12-late-evidence-release-review.json', {
   lateFile: { recommendation: lateView.latest.verdict.outcome, rule: lateView.latest.verdict.rule, addedMinutes: lateView.latest.tab.addedMinutes },
   decisionNow: tool.decision, review: tool.releaseReview, batchBalanceNow: tool.batchTabNow.left,
   duplicateFilesAssessed: assessed,
+});
+
+await signOff(io, await issue(nearMiss), 'acc-qp', { decision: 'released', reason: 'No reading left the safe range.' });
+const nearId = (await issue(nearMiss)).id;
+const failed = { logger: 'SAMPLE-LOG-1', errorC: -0.3 };
+const recheck = await loggerRecheck(io, failed);
+const transitionBefore = await validateRelease(io, nearId);
+const reviews = await openReviews(io, 'acc-qp', failed);
+await save('16-logger-recheck.json', {
+  recheck, transitionBefore, reviews, transitionAfter: await validateRelease(io, nearId),
+  panelFinding: (await panelView(io, await issue(nearMiss))).findings,
 });
 console.log('Wrote proof outputs to docs/proof/output');

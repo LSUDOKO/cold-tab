@@ -1,16 +1,18 @@
 // Profiles, batches, feed settings and sample data.
 import { randomBytes } from 'node:crypto';
-import { validateProfile } from '../engine/index.js';
+import { parseLoggerCsv, validateProfile } from '../engine/index.js';
 import { MIN_TRIPS, percentile75 } from '../engine/index.js';
 import { myTeams, refreshRouteTeams } from './graph.js';
 import { assessData, getTicket, saveShipmentLegs, tabOf } from './intake.js';
+import { needsReview, reviewStatus } from './release-review.js';
 import { everWarm, repeatFlag, REPEAT_DEFAULTS, routeStats } from './routes.js';
 import { BLANKET_DEFAULT, savedLoss } from './savings.js';
+import { loggersFor } from './calibration.js';
 import { impactView } from './impact.js';
 import { dispatchPlan } from './dispatch.js';
 import { worklist } from './worklist.js';
 import { REFERENCE_PROFILES } from './profiles.js';
-import { SAMPLE_BATCHES, SAMPLE_CASES, SAMPLE_PROFILES, SAMPLE_ROUTE_HISTORY, SAMPLE_SHIPMENT } from './sample.js';
+import { SAMPLE_BATCHES, SAMPLE_CASES, SAMPLE_LATE, SAMPLE_PROFILES, SAMPLE_ROUTE_HISTORY, SAMPLE_SHIPMENT } from './sample.js';
 import { keys, listValues, requireId, UserError } from './store.js';
 
 export async function requireAdmin(io) {
@@ -105,9 +107,9 @@ export async function splitBatch(io, { batchId, children, values = {} }) {
 
 /** What the overview page shows about each route: its incidents, its usual cost and its corrective-action ticket. */
 async function routeSummaries(io) {
-  const settings = (await io.kv.get(keys.settings)) ?? {};
+  const [stored, routes] = await Promise.all([io.kv.get(keys.settings), routeStats(io)]);
+  const settings = stored ?? {};
   const rule = { ...REPEAT_DEFAULTS, ...settings.routeMemory };
-  const routes = await routeStats(io);
   return Promise.all(routes.map(async (r) => {
     const { inWindow } = repeatFlag(r.incidents, rule);
     const corrective = await io.kv.get(keys.corrective(r.key));
@@ -144,20 +146,41 @@ async function onboarding(io, settings, counts) {
   return { steps, done: steps.every((s) => s.done) };
 }
 
+const once = (read) => {
+  const seen = new Map();
+  return (key) => {
+    if (!seen.has(key)) seen.set(key, read(key));
+    return seen.get(key);
+  };
+};
+
+/**
+ * `io` for one screen load. The parts of the overview read the same records, so each read is made once and shared.
+ * The values are shared too: a part may sort the array listValues gives it, but must not change a stored record.
+ */
+const readOnce = (io) => ({
+  ...io, kv: { ...io.kv, get: once(io.kv.get), list: once(io.kv.list) }, jira: { ...io.jira, visibleToUser: once(io.jira.visibleToUser) },
+});
+
 /** Batches with their current tab, the profiles with their sources, routes and the saved-loss figure. */
-export async function hubView(io) {
-  const [profiles, batches, entries] = await Promise.all([listValues(io.kv, 'profile:'), listValues(io.kv, 'batch:'), listValues(io.kv, 'entry:')]);
-  const settings = (await io.kv.get(keys.settings)) ?? {};
+export async function hubView(liveIo) {
+  const io = readOnce(liveIo);
   // ponytail: reads every entry to build the list. Keep a per-batch summary once there are thousands.
+  const [profiles, batches, entries, settings, routes, saved, impact, dispatch, work, replay] = await Promise.all([
+    listValues(io.kv, 'profile:'), listValues(io.kv, 'batch:'), listValues(io.kv, 'entry:'), io.kv.get(keys.settings),
+    routeSummaries(io), savedLoss(io), impactView(io), dispatchPlan(io), worklist(io), sampleReplay(io),
+  ]);
   return {
-    routes: await routeSummaries(io),
-    routeRule: { ...REPEAT_DEFAULTS, ...settings.routeMemory },
-    savedLoss: await savedLoss(io),
-    impact: await impactView(io),
-    dispatch: await dispatchPlan(io),
-    worklist: await worklist(io),
+    routes,
+    routeRule: { ...REPEAT_DEFAULTS, ...settings?.routeMemory },
+    savedLoss: saved,
+    impact,
+    dispatch,
+    worklist: work,
+    sampleReplay: replay,
     jql: JQL_LINKS.map((l) => ({ ...l, href: jqlHref(l.jql) })),
-    onboarding: await onboarding(io, settings, { profiles: profiles.length, batches: batches.length, files: entries.length, procedurePages: profiles.filter((p) => p.procedurePage).length }),
+    onboarding: await onboarding(io, settings ?? {}, { profiles: profiles.length, batches: batches.length, files: entries.length, procedurePages: profiles.filter((p) => p.procedurePage).length }),
+    loggers: await loggersFor(io, entries),
     profiles: profiles.sort((a, b) => a.name.localeCompare(b.name)),
     batches: batches.sort((a, b) => a.id.localeCompare(b.id)).map((batch) => {
       const mine = entries.filter((e) => e.batchId === batch.id).sort((a, b) => a.appliedAt - b.appliedAt);
@@ -246,6 +269,24 @@ export async function saveFeedProject(io, projectKey) {
   return settings;
 }
 
+const sampleIssue = (projectKey, type, sample) => ({ projectKey, issueTypeId: type.id, summary: sample.summary, description: `${sample.description} This ticket and its data are sample data.` });
+
+/** Attaches a sample file to its ticket, links the batch and assesses it. Safe to run again after a run that died half way. */
+async function fileSample(io, issue, sample) {
+  const ticket = await getTicket(io, issue);
+  let [attachmentId = null] = Object.keys(ticket.seen);
+  if (!ticket.batchId) {
+    try {
+      attachmentId = await io.jira.attach(issue.key, sample.filename, sample.csv);
+    } catch (error) {
+      // The sample is still assessed from the same bytes; only the downloadable copy is missing.
+      console.warn(`Cold Tab: could not attach ${sample.filename} to ${issue.key}: ${error.message}`);
+    }
+  }
+  await io.kv.set(keys.ticket(issue.id), { ...ticket, batchId: sample.batchId, shipmentId: sample.shipmentId ?? null, seen: attachmentId ? { [attachmentId]: 'sample' } : {} });
+  await assessData(io, issue, { source: 'sample', filename: sample.filename, attachmentId, bytes: Buffer.from(sample.csv), logger: sample.logger });
+}
+
 /** Loads the sample profiles, batches, route history and ready-made tickets. Running it again adds only what an upgrade brought. */
 export async function loadSamples(io, projectKey) {
   const settings = (await io.kv.get(keys.settings)) ?? {};
@@ -261,36 +302,96 @@ export async function loadSamples(io, projectKey) {
     if (!(await io.kv.get(keys.shipment(trip.id)))) await io.kv.set(keys.shipment(trip.id), { ...trip, updatedAt: io.now() });
   }
   await saveShipmentLegs(io, SAMPLE_SHIPMENT.id, SAMPLE_SHIPMENT.legs, { origin: SAMPLE_SHIPMENT.origin, destination: SAMPLE_SHIPMENT.destination, source: 'sample' });
+  // Files from an install that loaded samples before serials were kept get theirs now.
+  for (const sample of SAMPLE_CASES) {
+    for (const entry of (await listValues(io.kv, `entry:${sample.batchId}:`)).filter((e) => e.source === 'sample' && e.filename === sample.filename && !e.logger)) {
+      await io.kv.set(keys.entry(entry.batchId, entry.fileHash), { ...entry, logger: sample.logger });
+    }
+  }
   const issueKeys = [...(settings.sample?.issueKeys ?? [])];
   if (issueKeys.length >= SAMPLE_CASES.length) return settings.sample;
   const type = await issueTypeFor(io, requireId(projectKey, 'The project key'));
 
   // Progress is saved after each step, so a run that dies resumes on the ticket it had made instead of making another.
   const progress = async (extra = {}) => {
-    const sample = { issueKeys: [...issueKeys], projectKey, loadedAt: io.now(), ...extra };
-    await io.kv.set(keys.settings, { ...(await io.kv.get(keys.settings)), sample });
+    const current = (await io.kv.get(keys.settings)) ?? {};
+    // Anything else kept here, such as the ticket of the late logger file, stays.
+    const { pending: _, ...kept } = current.sample ?? {};
+    const sample = { ...kept, issueKeys: [...issueKeys], projectKey, loadedAt: io.now(), ...extra };
+    await io.kv.set(keys.settings, { ...current, sample });
     return sample;
   };
   let { pending } = settings.sample ?? {};
   let done;
   for (const sample of SAMPLE_CASES.slice(issueKeys.length)) {
-    const issue = pending ?? await io.jira.createIssue({ projectKey, issueTypeId: type.id, summary: sample.summary, description: `${sample.description} This ticket and its data are sample data.` });
+    const issue = pending ?? await io.jira.createIssue(sampleIssue(projectKey, type, sample));
     await progress({ pending: { id: issue.id, key: issue.key } });
     pending = null;
-    const ticket = await getTicket(io, issue);
-    let [attachmentId = null] = Object.keys(ticket.seen);
-    if (!ticket.batchId) {
-      try {
-        attachmentId = await io.jira.attach(issue.key, sample.filename, sample.csv);
-      } catch (error) {
-        // The sample is still assessed from the same bytes; only the downloadable copy is missing.
-        console.warn(`Cold Tab: could not attach ${sample.filename} to ${issue.key}: ${error.message}`);
-      }
-    }
-    await io.kv.set(keys.ticket(issue.id), { ...ticket, batchId: sample.batchId, shipmentId: sample.shipmentId ?? null, seen: attachmentId ? { [attachmentId]: 'sample' } : {} });
-    await assessData(io, issue, { source: 'sample', filename: sample.filename, attachmentId, bytes: Buffer.from(sample.csv) });
+    await fileSample(io, issue, sample);
     issueKeys.push(issue.key);
     done = await progress();
   }
   return done;
+}
+
+const HANDOVER = SAMPLE_CASES.findIndex((c) => c.batchId === SAMPLE_LATE.batchId);
+const LATE_HASH = parseLoggerCsv(Buffer.from(SAMPLE_LATE.csv)).fileHash;
+const LATE_LOCK = 'sample-late-lock';
+
+/**
+ * Where the replay of the late logger file stands, read from stored decisions and evidence. The file counts as sent
+ * once it is on the tab, also when someone attached it by hand. `blocked` says why there is nothing to replay.
+ */
+async function replayState(io) {
+  const { sample } = (await io.kv.get(keys.settings)) ?? {};
+  const handoverKey = sample?.issueKeys?.[HANDOVER];
+  if (!handoverKey) return { blocked: 'The sample data is not loaded. Ask a Jira admin to load it in Cold Tab settings.' };
+  const [batches, tickets, entries, indexes] = await Promise.all([
+    listValues(io.kv, 'batch:'), listValues(io.kv, 'ticket:'), listValues(io.kv, 'entry:'), io.kv.list('evidence:'),
+  ]);
+  const { batchId } = SAMPLE_LATE;
+  const batch = batches.find((b) => b.id === batchId);
+  if (batch?.productProfileId !== 'sample-vaccine') return { blocked: `${batchId} is not the sample batch on this site, so no file was sent.` };
+  if (batch.splitAt) return { blocked: `${batchId} was split, so it takes no new files.` };
+  const ticket = tickets.find((t) => t.issueKey === handoverKey && t.batchId === batchId);
+  if (!ticket) return { blocked: `The sample handover ticket is no longer linked to ${batchId}.` };
+  const status = reviewStatus(batch, ticket, indexes.find((i) => i.key === keys.evidence(batchId))?.value);
+  const late = entries.find((e) => e.batchId === batchId && e.fileHash === LATE_HASH);
+  // Once the file is in, that release is stale or already reviewed again, so the log says whether one was signed before it.
+  const signed = late ? ticket.log.some((l) => l.type === 'signed' && l.decision === 'released' && l.at <= late.appliedAt) : status === 'current' && ticket.signoff.decision === 'released';
+  return { sample, handoverKey, signed, sent: Boolean(late), lateKey: late?.ticketKey ?? null, reviewNeeded: Boolean(late) && signed && needsReview(status) };
+}
+
+/** The replay steps for the overview; null when there is nothing to replay or the viewer cannot open the handover ticket. */
+async function sampleReplay(io) {
+  const { blocked, sample, lateKey, ...steps } = await replayState(io);
+  // The file came before any release was signed, so no signature can go stale here.
+  if (steps.sent && !steps.signed) return null;
+  if (blocked || !(await io.jira.visibleToUser(steps.handoverKey))) return null;
+  return { ...steps, lateKey: lateKey && await io.jira.visibleToUser(lateKey) ? lateKey : null };
+}
+
+/**
+ * Sends the late logger file of the sample batch on a ticket of its own. The new evidence is what makes the signed
+ * release stale; the handover ticket is never written to. Pressing it again never makes a second ticket.
+ */
+export async function sendLateSample(io) {
+  if (!(await io.kv.tryLock(LATE_LOCK))) throw new UserError('The late logger file is already being sent. Try again shortly.');
+  try {
+    const state = await replayState(io);
+    if (state.blocked) throw new UserError(state.blocked);
+    if (!(await io.jira.canEdit(state.handoverKey))) throw new UserError('You must have permission to edit the sample handover ticket.');
+    if (state.sent) return;
+    if (!state.signed) throw new UserError(`Sign a release on ${state.handoverKey} first. The late file then shows that the signature no longer covers the evidence.`);
+    const { projectKey, lateIssue } = state.sample;
+    const issue = lateIssue ?? await io.jira.createIssue(sampleIssue(projectKey, await issueTypeFor(io, projectKey), SAMPLE_LATE));
+    if (!lateIssue) {
+      // Remembered before the file is added, so a run that dies resumes on this ticket.
+      const settings = await io.kv.get(keys.settings);
+      await io.kv.set(keys.settings, { ...settings, sample: { ...settings.sample, lateIssue: { id: issue.id, key: issue.key } } });
+    }
+    await fileSample(io, issue, SAMPLE_LATE);
+  } finally {
+    await io.kv.delete(LATE_LOCK);
+  }
 }

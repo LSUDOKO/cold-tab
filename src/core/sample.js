@@ -78,12 +78,23 @@ function csv(keyframes) {
   return `${lines.join('\n')}\n`;
 }
 
+/** The late logger file of the replay: 120 warm minutes a day after the handover. The same bytes as docs/samples/sample-late-logger.csv. */
+export const SAMPLE_LATE = {
+  batchId: 'SAMPLE-LOT-B',
+  summary: 'Sample: late logger file for the same batch (batch SAMPLE-LOT-B)',
+  description: 'A second logger file for the batch arrived after the release was signed. It was warm for 120 minutes.',
+  filename: 'sample-late-logger.csv',
+  csv: `timestamp,temperature_c\n${Array.from({ length: 25 }, (_, i) => i * 10)
+    .map((m) => `${iso(1440 + m)},${m === 60 || m === 180 ? 8 : m > 60 && m < 180 ? 10 : 5}\n`).join('')}`,
+};
+
 export const SAMPLE_CASES = [
   {
     batchId: 'SAMPLE-LOT-A',
     summary: 'Sample: door open during loading (batch SAMPLE-LOT-A)',
     description: 'Sample case 1, a small slip. The door stayed open during loading and the box read 9 °C for 20 minutes.',
     filename: 'sample-small-slip.csv',
+    logger: 'SAMPLE-LOG-1',
     // 20 minutes above 8 °C (06:05 to 06:25), peak 9 °C.
     csv: csv([[0, 5], [350, 5.2], [360, 7], [370, 9], [380, 9], [390, 7], [400, 5.3], [1440, 5]]),
   },
@@ -93,6 +104,7 @@ export const SAMPLE_CASES = [
     summary: 'Sample: warm at the airport handover (batch SAMPLE-LOT-B)',
     description: 'Sample case 2, a bad handover. A three-leg trip was warm for 182 minutes, mostly while the box waited at the airport.',
     filename: 'sample-bad-handover.csv',
+    logger: 'SAMPLE-LOG-2',
     // 140 minutes above 8 °C during the handover (08:20 to 10:40, peak 13 °C) and 42 minutes with Carrier B.
     csv: csv([[0, 5], [180, 4.6], [360, 5.2], [480, 5.5], [490, 6.6], [500, 8], [510, 9.4], [540, 12], [580, 13],
       [610, 11], [630, 9.2], [640, 8], [650, 7.2], [690, 5.5], [840, 5], [1050, 5.4], [1070, 7.4], [1080, 9.4],
@@ -103,6 +115,7 @@ export const SAMPLE_CASES = [
     summary: 'Sample: two-hour delay at the clinic (batch SAMPLE-LOT-C)',
     description: 'Sample case 3, the last straw. A two-hour delay at the clinic would pass a single-incident check. On this batch\'s tab it is one incident too many.',
     filename: 'sample-last-straw.csv',
+    logger: 'SAMPLE-LOG-2',
     // 120 minutes above 8 °C (10:05 to 12:05), peak 10 °C.
     csv: csv([[0, 5], [590, 5.4], [600, 6], [610, 10], [720, 10], [730, 6], [740, 5.2], [1440, 5]]),
   },
@@ -111,6 +124,7 @@ export const SAMPLE_CASES = [
     summary: 'Sample: in range on paper, but only just (batch SAMPLE-LOT-D)',
     description: 'Sample case 4, the near miss. No reading left the safe range, so an alarm stays silent. The box sat at 7.8 °C for five hours, closer to the limit than a logger is accurate.',
     filename: 'sample-near-miss.csv',
+    logger: 'SAMPLE-LOG-1',
     // Never above 8 °C: five hours at 7.8 °C (09:00 to 14:00). A logger reading a little over 0.2 °C low would hide a long excursion.
     csv: csv([[0, 5], [480, 5.2], [540, 7.8], [840, 7.8], [900, 5.4], [1440, 5]]),
   },

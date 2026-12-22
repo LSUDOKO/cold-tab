@@ -25,6 +25,7 @@
     "gapsWarm": null,
     "minutesToReview": 540,
     "minutesToOverdrawn": 720,
+    "settle": "A calibration certificate showing this logger reads within ±0.2 °C would settle it.",
     "headline": "Sensitive: an error inside the ±0.5 °C a WHO-specified logger may be off changes Release",
     "lines": [
       "If the goods were really 0.21 °C warmer than logged, the recommendation becomes Hold (one excursion longer than allowed).",

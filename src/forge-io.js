@@ -3,7 +3,8 @@ import { asApp, asUser, route, webTrigger } from '@forge/api';
 import { kvs, WhereConditions } from '@forge/kvs';
 
 const PROPERTY_KEY = 'coldtab';
-const PAGE = 20;
+const PAGE = 20; // values read side by side
+const LIST_PAGE = 100; // the most one Forge storage query returns
 
 async function jira(path, options = {}) {
   const response = await asApp().requestJira(path, {
@@ -104,7 +105,7 @@ export const io = {
       const items = [];
       let cursor;
       do {
-        let query = kvs.query().where('key', WhereConditions.beginsWith(prefix)).limit(PAGE);
+        let query = kvs.query().where('key', WhereConditions.beginsWith(prefix)).limit(LIST_PAGE);
         if (cursor) query = query.cursor(cursor);
         const page = await query.getMany();
         items.push(...page.results);

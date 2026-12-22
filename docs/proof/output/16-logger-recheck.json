@@ -1,0 +1,90 @@
+{
+  "recheck": {
+    "found": true,
+    "finding": "Logger SAMPLE-LOG-1 was found to read 0.3 °C low",
+    "filesCorrected": 2,
+    "batchesReplayed": 4,
+    "releasesAtRisk": 1,
+    "rejectionsInDoubt": 0,
+    "ticketsYouCannotOpen": 0,
+    "batchesThatCouldNotBeReplayed": 0,
+    "tickets": [
+      {
+        "ticket": "CCD-108",
+        "batchId": "SAMPLE-LOT-D",
+        "file": "sample-near-miss.csv",
+        "decision": "released",
+        "result": "release-at-risk",
+        "meaning": "signed or closed as released, and the corrected readings give a stricter recommendation",
+        "recommendationWas": "release",
+        "recommendationCorrected": "hold",
+        "leftWas": {
+          "minutes": 720,
+          "text": "12 h (720 minutes)"
+        },
+        "leftCorrected": {
+          "minutes": 415,
+          "text": "6 h 55 min (415 minutes)"
+        }
+      },
+      {
+        "ticket": "CCD-101",
+        "batchId": "SAMPLE-LOT-A",
+        "file": "sample-small-slip.csv",
+        "decision": "released",
+        "result": "split",
+        "meaning": "the batch was split: its sub-lots are checked on their own",
+        "recommendationWas": "release",
+        "recommendationCorrected": "release",
+        "leftWas": {
+          "minutes": 700,
+          "text": "11 h 40 min (700 minutes)"
+        },
+        "leftCorrected": {
+          "minutes": 697,
+          "text": "11 h 37 min (697 minutes)"
+        }
+      }
+    ],
+    "ticketsNotShown": 0,
+    "method": "Every reading from this logger is corrected by the error found, and the same fixed rules replay the whole batch. Stored readings and verdicts are not changed.",
+    "nextStep": "A person can open the fresh reviews from Apps, Cold Tab, Logger recheck.",
+    "notice": "Decision support only. A qualified person makes the release decision."
+  },
+  "transitionBefore": {
+    "result": true
+  },
+  "reviews": {
+    "opened": [
+      "CCD-108"
+    ],
+    "skipped": 0,
+    "notEditable": 0,
+    "failed": 0
+  },
+  "transitionAfter": {
+    "result": false,
+    "errorMessage": "Cold Tab: the release needs a fresh review. Open the Cold Tab panel and sign off on the current batch evidence."
+  },
+  "panelFinding": [
+    {
+      "logger": "SAMPLE-LOG-1",
+      "errorC": -0.3,
+      "since": null,
+      "at": 1796860870000,
+      "by": "acc-qp",
+      "own": {
+        "fileHash": "7c766c8911e226dafbc7bb63b2078d18f74e4049392550b840a94368f6f03eaa",
+        "ticketKey": "CCD-108",
+        "filename": "sample-near-miss.csv",
+        "corrected": true,
+        "was": "release",
+        "now": "hold",
+        "nowRule": "One excursion longer than allowed",
+        "leftWas": 720,
+        "leftNow": 415
+      },
+      "unreadable": false
+    }
+  ]
+}
