@@ -411,7 +411,8 @@ const EvidenceReview = ({ review }) => {
       {signed ? <Text>When signed, {signed.fileCount} logger file(s) were assessed and the batch had {balance(signed.balanceMinutes)}. It now has {review.fileCount} file(s) and {balance(review.balanceMinutes)}.</Text>
         : <Text>The earlier decision predates the current evidence record. Review the batch before signing again.</Text>}
       {newFileCount > 0 ? <Text>{newFileCount} logger file(s) assessed after sign-off.</Text> : null}
-      {newFiles.map((file) => <Text key={`${file.ticketKey}-${file.filename}`}><Link href={`/browse/${file.ticketKey}`}>{file.ticketKey}</Link> · {file.filename} · {file.recommendation}</Text>)}
+      {newFiles.length ? <Text>What changed the balance? Each comparison keeps every other logger file in the batch.</Text> : null}
+      {newFiles.map((file, i) => <Text key={`${file.ticketKey}-${i}`}><Link href={`/browse/${file.ticketKey}`}>{file.ticketKey}</Link> · {file.filename} · {file.recommendation}. Without this file: {balance(file.balanceWithoutFile)}. {file.balanceWithoutFile === review.balanceMinutes ? 'This file changes no counted warm minutes.' : null}</Text>)}
       {previous && !previous.auto ? <><Text size="small">Earlier decision: {previous.decision}, {when(previous.at)}. {previous.reason}</Text><User accountId={previous.by} /></> : null}
       <Text>A Jira release transition that uses the Cold Tab validator requires a fresh human sign-off.</Text>
     </SectionMessage>

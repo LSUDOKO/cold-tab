@@ -29,7 +29,8 @@
       {
         "ticketKey": "CCD-110",
         "filename": "sample-late-logger.csv",
-        "recommendation": "reject"
+        "recommendation": "reject",
+        "balanceWithoutFile": 58
       }
     ],
     "holdRecommendations": 1,

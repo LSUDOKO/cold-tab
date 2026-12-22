@@ -1,3 +1,4 @@
+import { tabOf } from './routes.js';
 import { keys } from './store.js';
 
 export const revisionOf = (index) => index?.revision ?? 'legacy';
@@ -32,7 +33,14 @@ export function releaseReview(batch, ticket, { index, entries }, tab) {
     status, revision: revisionOf(index), fileCount: entries.length, signed,
     previous: needsReview(status) && signoff ? signoff : null,
     newFileCount: added.length,
-    newFiles: added.slice(-5).map((e) => ({ ticketKey: e.ticketKey, filename: e.filename, recommendation: e.verdict.outcome })),
+    newFiles: added.slice(-5).map((entry) => {
+      // Replay the current batch without this file. Other loggers may cover the same interval.
+      const without = tabOf(batch, entries.filter((other) => other !== entry));
+      return {
+        ticketKey: entry.ticketKey, filename: entry.filename, recommendation: entry.verdict.outcome,
+        balanceWithoutFile: without.balanceMinutes,
+      };
+    }),
     balanceMinutes: tab.balanceMinutes,
     rejectCount: entries.filter((e) => e.verdict.outcome === 'reject').length,
     holdCount: entries.filter((e) => e.verdict.outcome === 'hold').length,

@@ -24,6 +24,7 @@ jobs:
       - name: Verify committed proof outputs
         run: |
           node scripts/proof-outputs.mjs
+          node scripts/compare-sample-decisions.mjs | diff - docs/proof/output/15-single-ticket-comparison.json
           git diff --exit-code -- docs/proof/output/*.json docs/proof/output/03-pre-ship-clearance-note.txt
 
   manifest:

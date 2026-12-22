@@ -8,6 +8,12 @@ Interview quotes and a claimed saving are deliberately absent. The README cites 
 
 Cold Tab gives quality teams one warm-time record for a batch of cold-chain medicine. When a late logger file changes the evidence, the protected Jira release transition requires the qualified person to review the current batch. The earlier sign-off and its evidence stay available for audit.
 
+## The decision a reviewer can reproduce
+
+A quality lead signs a sample release with 58 minutes left on the batch. A logger arrives on a different ticket. It adds 120 warm minutes, leaving the batch 62 minutes over its allowance. Jira preserves the earlier signature and requires a fresh review. The updated panel also calculates what the balance would be without each newly assessed file, keeping overlapping evidence from other loggers. A reviewer can see exactly which reading history affects the decision.
+
+Across all four onboarding files and the late logger, including batch history changes three of five file recommendations across two batches. These are synthetic examples run through the same decision engine. Each result identifies the rule and remaining allowance. [Per-file comparison](proof/output/15-single-ticket-comparison.json)
+
 ## Category and bonus prizes
 
 **Category:** Apps for Specialized Industries. Confirm the current competition requirements before submission; this is not an eligibility certification.
@@ -114,7 +120,11 @@ Write the team's own account here after the new live acceptance session.
 - Add more reviewed product sources and, if needed, a real transport-provider connector.
 - Prepare Marketplace review assets.
 
-## Demo video shot list
+## Demo video
+
+[English narrated demo](media/cold-tab-judge-demo.mp4), 85 seconds. The video identifies recorded Jira footage and executable sample replay. The final Devpost entry needs a public YouTube URL.
+
+### Additional footage
 
 The earlier script is in [`plan/06-judging-and-submission.md`](../plan/06-judging-and-submission.md). The following stills belong to the earlier live build; ticket keys are that development site's examples, not universal installation keys.
 
