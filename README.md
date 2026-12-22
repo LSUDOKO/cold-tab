@@ -124,7 +124,7 @@ The live screenshots and recordings document **Forge development version 4.6.0**
 | [Rovo agent runs](docs/proof/34-rovo-impact-assessment.jpg) | The agent called assess, explain-verdict, lot budget and route history and quoted the panel's numbers exactly | An outside MCP client session (procedure in [mcp-outside-test](docs/mcp-outside-test.md)) |
 | [Regression tests](test/release-review.test.mjs) and [executable outputs](docs/proof/output/) | Late cross-ticket evidence makes an earlier release stale, and a duplicate upload leaves it unchanged | Tests use in-memory storage |
 
-**Production:** Forge version **2.2.0**, with the same features, is deployed and its overview page opens. Production is installed in Jira and Confluence on the project site. The installation link was opened and checked on 22 December 2026. Production sample-data configuration and a fresh-site walkthrough are still pending.
+**Production:** Forge version **2.2.0**, with the same features, is deployed and its overview page opens. A later build with the readable 24-hour chart labels followed on 22 December and is confirmed live. Production is installed in Jira and Confluence on the project site. The installation link was opened and checked on 22 December 2026. The sample data was loaded into that empty production installation the same day: the decision list, dispatch plan and near-miss panel matched [JUDGES.md](JUDGES.md). An install on a separate, fresh site is still pending.
 
 Still open, and not claimed: an accepted call to the transport feed (needs the owner's feed secret), an outside-client MCP session, and a fresh-site install.
 
