@@ -190,21 +190,39 @@ const Searches = ({ jql }) => (
   </Stack>
 );
 
-const SampleReview = ({ batches }) => {
-  const batch = batches.find((item) => item.id === 'SAMPLE-LOT-B' && item.productProfileId === 'sample-vaccine');
-  const handover = batch?.history.find((file) => file.filename === 'sample-bad-handover.csv' && file.ticketKey);
-  if (!handover && batches.length) return null;
+const STEP = { todo: ['default', 'To do'], done: ['success', 'Done'], review: ['moved', 'Review required'] };
+const Step = ({ state, children }) => (
+  <Inline space="space.100" alignBlock="center">
+    <Lozenge appearance={STEP[state][0]}>{STEP[state][1]}</Lozenge>
+    <Text>{children}</Text>
+  </Inline>
+);
+
+/** The release review on sample data, step by step. Each state comes from stored decisions and files. */
+const SampleReview = ({ replay, hasBatches, busy, act }) => {
+  if (!replay && hasBatches) return null;
+  if (!replay) {
+    return (
+      <SectionMessage appearance="information" title="Try a sample release review">
+        <Text>Ask a Jira admin to open Apps → Cold Tab settings, select a company-managed test project and choose Load sample data. The sample ticket will appear here.</Text>
+      </SectionMessage>
+    );
+  }
+  const { handoverKey, signed, sent, lateKey, reviewNeeded } = replay;
+  const handover = <Link href={`/browse/${handoverKey}`}>{handoverKey}</Link>;
   return (
     <SectionMessage appearance="information" title="Try a sample release review">
-      {handover ? (
-        <Stack space="space.100">
-          <Text><Link href={`/browse/${handover.ticketKey}`}>Review the airport handover on {handover.ticketKey}</Link>. Open Cold Tab under View app actions to inspect the batch evidence and its current decision.</Text>
-          <Text>To replay the review, sign a sample release and attach the late logger file to a second ticket for the same batch. Reopen the handover to see whether the signature still covers the evidence.</Text>
-          <Link href="https://cold-tab.adoranto737.workers.dev/get-started#release-review" openNewTab>Get the sample file and workflow setup instructions</Link>
-        </Stack>
-      ) : (
-        <Text>Ask a Jira admin to open Apps → Cold Tab settings, select a company-managed test project and choose Load sample data. The sample ticket will appear here.</Text>
-      )}
+      <Stack space="space.100">
+        <Step state={signed ? 'done' : 'todo'}>1. Sign a release on {handover}. Open Cold Tab there under View app actions.</Step>
+        <Step state={sent ? 'done' : 'todo'}>2. Send the late logger file{lateKey ? <>. It is on <Link href={`/browse/${lateKey}`}>{lateKey}</Link>.</> : ' for the same batch, on a second ticket.'}</Step>
+        {sent ? null : (
+          <Inline>
+            <LoadingButton appearance="primary" isLoading={busy} isDisabled={!signed} onClick={() => act('sendLateSample')}>Send the late logger file</LoadingButton>
+          </Inline>
+        )}
+        <Step state={reviewNeeded ? 'review' : sent && signed ? 'done' : 'todo'}>3. Reopen {handover}. {reviewNeeded ? 'The release now needs a fresh review.' : 'See whether the signature still covers the evidence.'}</Step>
+        <Link href="https://cold-tab.adoranto737.workers.dev/get-started#release-review" openNewTab>Get workflow setup instructions</Link>
+      </Stack>
     </SectionMessage>
   );
 };
@@ -312,7 +330,7 @@ export const Hub = () => {
       <Text>Every batch keeps one running tab of warm time. Each incident is subtracted from the same budget.</Text>
       <ErrorNote error={error} />
       <Worklist items={view.worklist} />
-      <SampleReview batches={view.batches} />
+      <SampleReview replay={view.sampleReplay} hasBatches={view.batches.length > 0} busy={busy} act={act} />
       <Onboarding onboarding={view.onboarding} />
       <Stats stats={summary(view)} />
       <Tabs id="coldtab-hub">

@@ -104,10 +104,10 @@ export async function dispatchPlan(io, { destination } = {}) {
     if (!fresh.length) break;
     await Promise.all(fresh.map(async (row) => {
       checked.add(row.batchId);
-      for (const t of row.lineage.flatMap((l) => l.tickets)) {
-        const waiting = await io.jira.getIssue(t.issueId).then((issue) => hasUnassessedFiles(issue, t), () => true);
-        if (waiting) row.blocked = { reason: 'A logger file on its work item has no result yet, or the work item could not be read.', issueKey: t.issueKey };
-      }
+      const linked = row.lineage.flatMap((l) => l.tickets);
+      const waiting = await Promise.all(linked.map((t) => io.jira.getIssue(t.issueId).then((issue) => hasUnassessedFiles(issue, t), () => true)));
+      const last = linked.findLast((_, i) => waiting[i]);
+      if (last) row.blocked = { reason: 'A logger file on its work item has no result yet, or the work item could not be read.', issueKey: last.issueKey };
     }));
     suggestions = suggestLoads(rows, routes);
   }

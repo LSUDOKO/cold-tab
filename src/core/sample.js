@@ -78,6 +78,16 @@ function csv(keyframes) {
   return `${lines.join('\n')}\n`;
 }
 
+/** The late logger file of the replay: 120 warm minutes a day after the handover. The same bytes as docs/samples/sample-late-logger.csv. */
+export const SAMPLE_LATE = {
+  batchId: 'SAMPLE-LOT-B',
+  summary: 'Sample: late logger file for the same batch (batch SAMPLE-LOT-B)',
+  description: 'A second logger file for the batch arrived after the release was signed. It was warm for 120 minutes.',
+  filename: 'sample-late-logger.csv',
+  csv: `timestamp,temperature_c\n${Array.from({ length: 25 }, (_, i) => i * 10)
+    .map((m) => `${iso(1440 + m)},${m === 60 || m === 180 ? 8 : m > 60 && m < 180 ? 10 : 5}\n`).join('')}`,
+};
+
 export const SAMPLE_CASES = [
   {
     batchId: 'SAMPLE-LOT-A',
