@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import {
   DynamicTable, Heading, Inline, Label, Link, LoadingButton, Lozenge, SectionMessage, Select, Spinner, Stack, Tab, TabList, TabPanel, Tabs, Text, Textfield,
 } from '@forge/react';
-import { cells, ErrorNote, field, fmtMinutes, head, Outcome, Stats, useScreen, when } from './shared';
+import { BrandHeader, cells, ErrorNote, field, fmtMinutes, head, Outcome, Stats, useScreen, when } from './shared';
 
 const Source = ({ source }) =>
   source?.kind === 'real' ? <Link href={source.url} openNewTab>{source.title}</Link> : <Lozenge appearance="new">Sample data</Lozenge>;
@@ -413,6 +413,7 @@ export const Hub = () => {
   );
   return (
     <Stack space="space.300">
+      <BrandHeader />
       <Text>Every batch keeps one running tab of warm time. Each incident is subtracted from the same budget.</Text>
       <ErrorNote error={error} />
       <Worklist items={view.worklist} />
