@@ -603,7 +603,7 @@ export async function panelView(io, issue) {
   const review = releaseReview(batch, ticket, evidence, tab);
   review.newFiles = (await Promise.all(review.newFiles.map(async (file) =>
     file.ticketKey === issue.key || await io.jira.visibleToUser(file.ticketKey) ? file : null))).filter(Boolean);
-  const findings = await findingsFor(io, batch, evidence.index, latest?.fileHash);
+  const findings = (await findingsFor(io, batch, evidence.index, latest?.fileHash)).map(({ id, ...f }) => f);
   const shipment = ticket.shipmentId ? await io.kv.get(keys.shipment(ticket.shipmentId)) : null;
   const packed = latest && (await io.kv.get(keys.readings(latest.batchId, latest.fileHash)));
   const profile = latest?.profile ?? (await io.kv.get(keys.profile(batch.productProfileId)));

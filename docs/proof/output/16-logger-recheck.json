@@ -68,7 +68,6 @@
   },
   "panelFinding": [
     {
-      "id": "88e5893e-1863-407c-9c7f-9e511914be8c",
       "logger": "SAMPLE-LOG-1",
       "errorC": -0.3,
       "since": null,

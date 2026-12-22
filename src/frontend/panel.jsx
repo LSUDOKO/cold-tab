@@ -509,11 +509,14 @@ const Report = ({ view, busy, act }) => {
   );
 };
 
+/** Jira keeps an app's panel closed on a work item until someone opens it once. */
+const OpenPanel = () => <Text size="small">Full panel: choose View app actions (four small squares) beside the title, then Cold Tab. It stays open on this work item.</Text>;
+
 /** The issue-context sidebar: the verdict and the tab at a glance. The full detail stays in the panel. */
 export const ContextView = () => {
   const { data: view, error } = useScreen();
   if (!view) return error ? <ErrorNote error={error} /> : <Spinner label="Loading Cold Tab" />;
-  if (!view.linked) return <Text>Not linked to a batch yet. Open the Cold Tab panel on this work item to choose one.</Text>;
+  if (!view.linked) return <Stack space="space.100"><Text>Not linked to a batch yet. Choose one in the Cold Tab panel.</Text><OpenPanel /></Stack>;
   const [appearance, label] = STATES[view.state];
   const { latest, tab } = view;
   return (
@@ -528,6 +531,7 @@ export const ContextView = () => {
       {latest?.stress?.status === 'sensitive' ? <Text size="small">{latest.stress.headline}.</Text> : null}
       {latest?.alone?.tabStricter ? <Text size="small">Every incident passed on its own; the tab is why this is not a release.</Text> : null}
       {view.ticket.approver?.accountId ? <Inline space="space.050" alignBlock="center"><Text size="small">Approver:</Text><User accountId={view.ticket.approver.accountId} /></Inline> : null}
+      <OpenPanel />
       <Text size="small">{view.notice}</Text>
     </Stack>
   );
