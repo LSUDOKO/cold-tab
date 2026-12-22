@@ -190,6 +190,25 @@ const Searches = ({ jql }) => (
   </Stack>
 );
 
+const SampleReview = ({ batches }) => {
+  const batch = batches.find((item) => item.id === 'SAMPLE-LOT-B' && item.productProfileId === 'sample-vaccine');
+  const handover = batch?.history.find((file) => file.filename === 'sample-bad-handover.csv' && file.ticketKey);
+  if (!handover && batches.length) return null;
+  return (
+    <SectionMessage appearance="information" title="Try a sample release review">
+      {handover ? (
+        <Stack space="space.100">
+          <Text><Link href={`/browse/${handover.ticketKey}`}>Review the airport handover on {handover.ticketKey}</Link>. Open Cold Tab under View app actions to inspect the batch evidence and its current decision.</Text>
+          <Text>To replay the review, sign a sample release and attach the late logger file to a second ticket for the same batch. Reopen the handover to see whether the signature still covers the evidence.</Text>
+          <Link href="https://cold-tab.adoranto737.workers.dev/get-started#release-review" openNewTab>Get the sample file and workflow setup instructions</Link>
+        </Stack>
+      ) : (
+        <Text>Ask a Jira admin to open Apps → Cold Tab settings, select a company-managed test project and choose Load sample data. The sample ticket will appear here.</Text>
+      )}
+    </SectionMessage>
+  );
+};
+
 const Onboarding = ({ onboarding }) => {
   if (onboarding.done) return null;
   const left = onboarding.steps.filter((s) => !s.done).length;
@@ -292,9 +311,10 @@ export const Hub = () => {
     <Stack space="space.300">
       <Text>Every batch keeps one running tab of warm time. Each incident is subtracted from the same budget.</Text>
       <ErrorNote error={error} />
+      <Worklist items={view.worklist} />
+      <SampleReview batches={view.batches} />
       <Onboarding onboarding={view.onboarding} />
       <Stats stats={summary(view)} />
-      <Worklist items={view.worklist} />
       <Tabs id="coldtab-hub">
         <TabList>
           <Tab>Batches</Tab>

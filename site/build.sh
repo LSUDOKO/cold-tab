@@ -10,5 +10,7 @@ mkdir -p dist/brand/3d
 if compgen -G "../docs/brand/3d/*.webp" >/dev/null; then cp ../docs/brand/3d/*.webp dist/brand/3d/; fi
 cp ../docs/media/*.gif dist/media/
 cp ../docs/proof/*.jpg dist/proof/
+mkdir -p dist/samples
+cp ../docs/samples/sample-late-logger.csv dist/samples/
 cp video/* dist/video/
 mkdir -p dist/vendor && cp vendor/lenis.min.js dist/vendor/
