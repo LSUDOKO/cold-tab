@@ -56,11 +56,12 @@ const VERDICTS = { release: ['success', 'Release'], hold: ['warning', 'Hold'], r
 const Verdict = ({ latest }) => {
   const [appearance, label] = VERDICTS[latest.verdict.outcome] ?? ['information', latest.verdict.outcome];
   const { tab } = latest;
+  const closeCall = latest.verdict.outcome === 'release' && latest.stress?.status === 'sensitive';
   const over = tab.balanceMinutes < 0;
   const low = !over && tab.balanceMinutes < tab.budgetMinutes * 0.25;
   return (
     <Stack space="space.150">
-      <SectionMessage appearance={appearance} title={`File recommendation: ${label}. ${latest.verdict.ruleName}`}>
+      <SectionMessage appearance={closeCall ? 'warning' : appearance} title={`File recommendation: ${label}${closeCall ? ', but only just' : ''}. ${latest.verdict.ruleName}`}>
         <Text>{latest.verdict.reason}</Text>
         <Text size="small">From {latest.filename}, assessed {when(latest.appliedAt)}.</Text>
       </SectionMessage>
@@ -86,7 +87,7 @@ const StressTest = ({ stress }) => {
   return (
     <Stack space="space.100">
       <Heading size="small">Decision stress test</Heading>
-      <SectionMessage appearance={sensitive ? 'warning' : 'success'} title={stress.headline}>
+      <SectionMessage appearance={sensitive ? 'warning' : stress.outcome === 'release' ? 'success' : 'information'} title={stress.headline}>
         {stress.lines.map((line) => <Text key={line}>{line}</Text>)}
         {stress.gapsWarm ? <Text>If all {fmtMinutes(stress.gapsWarm.missingMinutes)} with no readings had been warm, the batch would {stress.gapsWarm.overdrawn ? `be over budget by ${fmtMinutes(-stress.gapsWarm.balanceMinutes)}` : `have ${fmtMinutes(stress.gapsWarm.balanceMinutes)} left`}.</Text> : null}
         {sensitive ? <Text>A person must decide this one. Cold Tab does not close it by rule.</Text> : null}

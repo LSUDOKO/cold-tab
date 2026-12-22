@@ -268,8 +268,8 @@ const Samples = ({ view, busy, act }) => {
   if (loaded) {
     return (
       <SectionMessage appearance="success" title="Sample data is loaded">
-        <Text>Three sample tickets show a release, a hold and a reject: {loaded.issueKeys.join(', ')} in project {loaded.projectKey}. Open one and look at the Cold Tab panel.</Text>
-        <Text>After an upgrade, add any sample profiles and route history this version brings. No tickets are created again.</Text>
+        <Text>Sample tickets in project {loaded.projectKey}: {loaded.issueKeys.join(', ')}. They show a release, a hold, a reject and a near miss. Open one and look at the Cold Tab panel.</Text>
+        <Text>After an upgrade, add the sample batches, routes and tickets this version brings. Tickets you already have are not created again.</Text>
         <Inline>
           <LoadingButton isLoading={busy} onClick={async () => setLoaded((await act('loadSamples', { projectKey: loaded.projectKey }, true))?.sample ?? loaded)}>Add new sample data</LoadingButton>
         </Inline>
@@ -279,7 +279,7 @@ const Samples = ({ view, busy, act }) => {
   return (
     <Stack space="space.100">
       <Heading size="medium">Sample data</Heading>
-      <Text>Creates three sample product profiles, three batches and three tickets with logger files in the project you choose. Everything is labelled as sample data.</Text>
+      <Text>Creates three sample product profiles, six batches, two routes and four tickets with logger files in the project you choose. Everything is labelled as sample data.</Text>
       <Label labelFor="sample-project">Project for the sample tickets</Label>
       <Select inputId="sample-project" placeholder="Choose a project" options={view.projects.map((p) => ({ label: `${p.name} (${p.key})`, value: p.key }))} onChange={(option) => setProject(option?.value ?? null)} />
       <Inline>

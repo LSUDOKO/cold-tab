@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { hubView, loadSamples, splitBatch } from '../src/core/admin.js';
 import { dispatchPlan, suggestLoads } from '../src/core/dispatch.js';
-import { linkTicket, panelView, processIssue, signOff } from '../src/core/intake.js';
+import { contextLozenge, linkTicket, panelView, processIssue, signOff } from '../src/core/intake.js';
 import { assessExcursion, dispatchPlanTool, explainVerdict } from '../src/core/tools.js';
 import { worklist } from '../src/core/worklist.js';
 import { keys as storeKeys } from '../src/core/store.js';
@@ -70,6 +70,17 @@ test('a near miss is never closed by rule, and the panel, comment and tools say 
   const explained = await explainVerdict(io, { issueKey: key });
   assert.deepEqual([explained.stressTest.status, explained.stressTest.changesIfWarmerByC, explained.recommendation.outcome], ['sensitive', 0.21, 'release']);
   assert.equal((await assessExcursion(io, { issueKey: key })).recommendation.outcome, 'release');
+  assert.deepEqual(await contextLozenge(io, await io.jira.getIssue(key)), { label: 'Release, sensitive', type: 'moved' });
+});
+
+test('a 24-hour file gives every reading its own place on the chart', async () => {
+  const { io, keys } = await samples();
+  assert.ok(io.log.comments.some((c) => c.key === keys[2] && /is now 1 h over its 12 h budget/.test(c.text)));
+  for (const key of keys) {
+    const { chart } = await panelView(io, await io.jira.getIssue(key));
+    const labels = chart.filter((row) => row[2] === 'Temperature').map((row) => row[0]);
+    assert.equal(new Set(labels).size, labels.length, key);
+  }
 });
 
 test('a customer is never told to use a batch that still waits for a person', async () => {
