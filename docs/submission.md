@@ -112,19 +112,21 @@ Add these in this order, with these captions:
 7. [Rovo](proof/48-rovo-dispatch-plan.jpg): The Excursion Analyst quotes the stored numbers and cannot sign.
 8. [Architecture](diagrams/architecture.png): Everything runs on Forge, with no outside backend.
 
-## Video plan
+## Video
 
-Show, do not explain. About three minutes:
+The film runs about four and a half minutes. Every Jira and Confluence shot is the real app on sample data; the 3D objects are illustrations.
 
-| Time | On screen | Say |
-| --- | --- | --- |
-| 0:00 | Near miss panel: Release, Sensitive | No alarm went off. The rules say release. One fifth of a degree of logger error says hold. |
-| 0:25 | `SAMPLE-LOT-B` panel | Two incidents, both fine alone. Together they leave 58 minutes. |
-| 0:55 | Sign, press **Send the late logger file**, reopen | I sign. A late file arrives on another ticket. My release is no longer valid, and Jira knows. |
-| 1:35 | **Logger recheck** | A logger fails calibration. Which releases relied on it? This one. Not that one. |
-| 2:10 | Dispatch plan | Warm time left is stock. Spend the tight batch on the gentle route. |
-| 2:30 | Rovo | Ask why. It quotes the numbers and cannot sign. |
-| 2:50 | Real data table | We ran it on real vaccine carrier logs. State the result and its limit. |
+| Part | What it shows |
+| --- | --- |
+| The gap | Two incidents pass alone while the batch runs out of warm time |
+| 1. The running tab | A live ticket with 58 minutes left of 12 hours, and the rules say hold |
+| 2. The signature | A person signs, a late file on another ticket overtakes it, and Jira refuses the release |
+| 3. The logger check | A failed calibration is traced to the release that relied on it |
+| 4. The dispatch plan | The batch with the least time left gets the gentlest route that is still safe |
+| 5. Rovo | It quotes the stored numbers and cannot sign |
+| Ten more features | Split batches, unit check, sourced limits, corrective action, reports, claim pack, outcome, impact, Jira search, health check |
+| The study | 526 real recordings, and what they do not prove |
+| The architecture | One file followed from Jira to the signed report |
 
 The older [85-second narrated demo](media/cold-tab-judge-demo.mp4) does not show the recheck or the one-press late file.
 
