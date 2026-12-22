@@ -32,6 +32,8 @@ Picture batch B of a refrigerated vaccine. In its whole life it may spend 12 hou
 
 Both answers are right, and the batch has 58 minutes left. Neither answer says so. That is our sample case, and Cold Tab started from it: **nobody keeps the tab.**
 
+The science already works this way. A [2026 review in AAPS Open](https://link.springer.com/article/10.1186/s41120-026-00202-1) describes a "stability budget": a cumulative allowance that every excursion uses up. [USP <1079>](https://www.usp.org/sites/default/files/usp/document/supply-chain/apec-toolkit/USP%20GC1079.pdf) asks for each excursion to be documented and assessed. The assessment is a ticket. The budget has no home in the tracker, so somebody has to remember it.
+
 There is a second trap. A release is a signature on the evidence of that day. The next morning a late logger file arrives, or the logger fails its calibration. The signature still looks valid.
 
 ## What it does
@@ -61,9 +63,9 @@ The Teamwork Graph changes what the app does: the owner of the product's procedu
 
 We took 526 public logger files from vaccine carriers in Nepal (PATH and BP Koirala Institute, CC BY 4.0).
 
-- **They broke our parser first.** It read none of them. It now reads 287 of the 302 files that state a unit, and refuses the other 224 because guessing between Celsius and Fahrenheit could release a ruined batch. One such fault was in our own code, and is fixed.
-- **The stress test earned its place.** Of 239 eight-hour carrier trips that our sample limits would release, 14 change with a logger error within ±0.5 °C.
-- **The running tab mattered rarely here.** When we assumed one batch went on every trip, it alone stopped 3 of 423 batches in the longest window and none in the shortest. We publish that too, in [the write-up](https://github.com/LSUDOKO/cold-tab/blob/main/docs/real-data.md).
+- **They broke our parser first.** It read none of them. It now reads 287 and refuses the rest with a reason, mostly because they never say °C or °F, and guessing could release a ruined batch. On the way we found and fixed exactly that fault in our own code.
+- **The stress test earned its place.** Of 239 eight-hour trips that our sample limits would release, 14 change with a logger error within ±0.5 °C. A plain pass or fail would never show it.
+- **What it cannot show.** The files have no batch histories. When we assumed one batch went on every trip, a single bad trip was nearly always what stopped it, and the tab rarely was. The method and every figure are in [the write-up](https://github.com/LSUDOKO/cold-tab/blob/main/docs/real-data.md).
 
 ## Challenges we ran into
 

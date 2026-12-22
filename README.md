@@ -73,6 +73,7 @@ Cold Tab adds the time across files and tickets, then recommends release, hold o
 ## Why it matters
 
 - A [review of 45 studies](https://pubmed.ncbi.nlm.nih.gov/28364920/) looked at the opposite fault, vaccines kept too cold, so it shows how common storage faults are, not how often batches get warm. It found this in [38% of shipments in wealthier countries and 19.3% in lower-income ones](https://www.healio.com/news/infectious-disease/20170403/vaccines-slowed-possibly-degraded-by-obsolete-delivery-systems), and in about a third of storage units in both.
+- A [2026 review in AAPS Open](https://link.springer.com/article/10.1186/s41120-026-00202-1) describes a "stability budget", a cumulative allowance that every temperature excursion uses up. Cold Tab keeps a simple form of it, counted in minutes.
 - [USP <1079>](https://www.usp.org/sites/default/files/usp/document/supply-chain/apec-toolkit/USP%20GC1079.pdf) says each excursion should be documented and handled through a deviation or risk assessment, using the temperature, the duration and the stability data. That is a ticket, and Jira is where many teams keep theirs.
 
 These figures describe the problem. They are not a claim about what Cold Tab saves; the **Impact** tab counts that from a site's own records.
