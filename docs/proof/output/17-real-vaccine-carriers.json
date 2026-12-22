@@ -22,13 +22,20 @@
     "csvFiles": 526,
     "readByTheParserAsGiven": {
       "read": 287,
-      "bad-temperature": 6,
+      "bad-temperature": 14,
       "date-order": 9,
-      "no-header": 224
+      "unit-unconfirmed": 216
     },
     "acceptedByTheAppAsGiven": 224,
     "headerAddedByThisScript": 224,
     "usableInThisStudy": 503,
+    "filesWithoutHeaderOnceCelsiusIsConfirmed": {
+      "readByTheParser": {
+        "read": 216,
+        "bad-temperature": 8
+      },
+      "acceptedByTheApp": 129
+    },
     "unitCheckOfFilesWithoutHeader": {
       "overlappingPairs": 45,
       "sharedTimes": 79771,
@@ -839,37 +846,37 @@
       {
         "readings": 8031,
         "kilobytes": 305,
-        "parseMs": 47.2,
-        "assessMs": 1.5,
-        "stressTestMs": 235.7
+        "parseMs": 50.5,
+        "assessMs": 2.4,
+        "stressTestMs": 254.2
       },
       {
         "readings": 8031,
         "kilobytes": 305,
-        "parseMs": 42.1,
-        "assessMs": 1.5,
-        "stressTestMs": 246.1
-      },
-      {
-        "readings": 8031,
-        "kilobytes": 305,
-        "parseMs": 47.7,
+        "parseMs": 53.1,
         "assessMs": 1.7,
-        "stressTestMs": 245.4
+        "stressTestMs": 253.8
       },
       {
         "readings": 8031,
         "kilobytes": 305,
-        "parseMs": 46.5,
-        "assessMs": 2.1,
-        "stressTestMs": 241.5
+        "parseMs": 58.7,
+        "assessMs": 1.8,
+        "stressTestMs": 265.2
       },
       {
         "readings": 8031,
         "kilobytes": 305,
-        "parseMs": 52.8,
+        "parseMs": 54.6,
+        "assessMs": 2,
+        "stressTestMs": 250.7
+      },
+      {
+        "readings": 8031,
+        "kilobytes": 305,
+        "parseMs": 46.7,
         "assessMs": 1.6,
-        "stressTestMs": 254.8
+        "stressTestMs": 247.9
       }
     ]
   }

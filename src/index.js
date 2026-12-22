@@ -5,7 +5,7 @@ import { openReviews, recheckLogger } from './core/calibration.js';
 import { handleFeed } from './core/feed.js';
 import { ensureApprover, goalsFor, linkProcedurePage, saveDefaultApprover, saveRouteTeam } from './core/graph.js';
 import { graphReads, healthCheck, migrate } from './core/health.js';
-import { contextLozenge, createClaimPack, linkTicket, panelView, processCreated, processIssue, publishReport, recalculateTicket, recordOutcome, requireTicketEdit, saveTicketLegs, setLogger, signOff } from './core/intake.js';
+import { confirmUnit, contextLozenge, createClaimPack, linkTicket, panelView, processCreated, processIssue, publishReport, recalculateTicket, recordOutcome, requireTicketEdit, saveTicketLegs, setLogger, signOff } from './core/intake.js';
 import { validateRelease } from './core/release-review.js';
 import { preShipCheck } from './core/routes.js';
 import { draftGoalUpdate, saveSavingsSettings } from './core/savings.js';
@@ -72,6 +72,10 @@ panelResolver.define('saveLegs', safely(async ({ payload, context }) => {
 }));
 panelResolver.define('setLogger', safely(async ({ payload, context }) => {
   await setLogger(io, await editableIssueOf(context), context.accountId, payload);
+  return panelScreen(context);
+}));
+panelResolver.define('confirmUnit', safely(async ({ payload, context }) => {
+  await confirmUnit(io, await editableIssueOf(context), context.accountId, payload);
   return panelScreen(context);
 }));
 panelResolver.define('claimPack', safely(async ({ context }) => {

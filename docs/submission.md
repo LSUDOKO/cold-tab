@@ -55,7 +55,7 @@ The overview opens on **Needs a decision**: the most urgent ticket first, each w
 
 Everything runs on Forge: UI Kit, storage, triggers, a workflow validator, a Rovo agent and an MCP server. There is no outside backend and no outbound access.
 
-The engine is plain JavaScript with no Forge imports, so the same code runs in the app, in 166 tests and on real logger files. Each batch has one evidence record with a lock and a revision number. The signature, the validator, the Confluence report and the agent all check that revision. That is why a late file and a failed calibration need only one rule for "this signature is out of date".
+The engine is plain JavaScript with no Forge imports, so the same code runs in the app, in 183 tests and on real logger files. Each batch has one evidence record with a lock and a revision number. The signature, the validator, the Confluence report and the agent all check that revision. That is why a late file and a failed calibration need only one rule for "this signature is out of date".
 
 The Teamwork Graph changes what the app does: the owner of the product's procedure page becomes the approver, and the route's team gets the corrective ticket.
 
@@ -63,7 +63,7 @@ The Teamwork Graph changes what the app does: the owner of the product's procedu
 
 We took 526 public logger files from vaccine carriers in Nepal (PATH and BP Koirala Institute, CC BY 4.0).
 
-- **They broke our parser first.** It read none of them. It now reads 287 and refuses the rest with a reason, mostly because they never say °C or °F, and guessing could release a ruined batch. On the way we found and fixed exactly that fault in our own code.
+- **They broke our parser first.** It read none of them. It now reads 287 as they are. Most of the others never say °C or °F, and guessing could release a ruined batch, so the app shows what it read and asks a person who knows. With that answer on record it can assess 129 more. On the way we found our own parser reading a °F file as °C, and fixed it.
 - **The stress test earned its place.** Of 239 eight-hour trips that our sample limits would release, 14 change with a logger error within ±0.5 °C. A plain pass or fail would never show it.
 - **What it cannot show.** The files have no batch histories. When we assumed one batch went on every trip, a single bad trip was nearly always what stopped it, and the tab rarely was. The method and every figure are in [the write-up](https://github.com/LSUDOKO/cold-tab/blob/main/docs/real-data.md).
 

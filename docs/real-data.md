@@ -10,12 +10,14 @@ We ran the app's own parser, rules and stress test on temperature files recorded
 | --- | --- | --- |
 | Read by the parser as given | 0 | 287 |
 | Of those, also within the app's limit of 5,000 readings | 0 | 224 |
-| Refused: no header row, so no stated unit | 526 (302 of them had a header we failed to recognise) | 224 |
+| Not read as given: no header row, so no stated unit | 526 (302 of them had a header we failed to recognise) | 224 |
+| Of those, assessed by the app once a person confirms °C | 0 | 129 |
 | Refused: day and month order not proven | not reached | 9 |
 | Refused: a reading such as "> 85.0" from a faulty sensor | not reached | 6 |
 
 - The degree sign in 302 files is stored in an older text encoding, so the header was not recognised. The same fault let a Fahrenheit file in that encoding be read as Celsius. It is now refused.
 - Dates such as 5/13/2018 2:31 PM are now read, but only when a number above 12 proves the order. Otherwise the file is still refused.
+- A file without a header is no longer a dead end. A person who knows the unit can confirm °C on the ticket, with a reason, and must then sign the decision. Of the 224 files, 129 can be assessed this way. Another 87 have more than 5,000 readings, and 8 have a missing or out-of-scale reading, so they are still refused.
 - No file is over the app's 1 MB limit. Of the 503 files the study could use, 150 have more than 5,000 readings, so the app would ask for shorter files. The limit is unchanged.
 
 ## Method

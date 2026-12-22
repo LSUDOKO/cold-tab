@@ -40,6 +40,8 @@ export async function recalculate(io, entry) {
   return { same: differences.length === 0, checkedAt: io.now(), engineVersion: again.engineVersion, recordedEngineVersion: entry.engineVersion, differences };
 }
 
+const userLink = (accountId) => `<ac:link><ri:user ri:account-id="${esc(accountId)}" /></ac:link>`;
+
 const approverBasis = (source, page) => {
   if (source === 'page-owner' && page) return `Owner of the procedure page <a href="${esc(page.url)}">${esc(page.title)}</a>, found in the Teamwork Graph`;
   if (source === 'default') return 'Default approver, chosen in Cold Tab settings';
@@ -50,7 +52,8 @@ const approverBasis = (source, page) => {
 export function reportHtml({ ticket, entry, batch, findings = [], history, legs, recalc, jiraUrl }) {
   const { signoff } = ticket;
   const p = entry.profile;
-  const approver = signoff.auto ? 'Closed by rule; no review was needed' : `<ac:link><ri:user ri:account-id="${esc(signoff.by)}" /></ac:link>`;
+  const approver = signoff.auto ? 'Closed by rule; no review was needed' : userLink(signoff.by);
+  const confirmed = history.filter((e) => e.unitConfirmed);
   const ticketCell = jiraUrl ? `<a href="${esc(jiraUrl)}/browse/${esc(ticket.issueKey)}">${esc(ticket.issueKey)}</a>` : esc(ticket.issueKey);
   const source = p.source?.kind === 'real' && p.source.url ? `<a href="${esc(p.source.url)}">${esc(p.source.title || p.source.url)}</a>` : '<strong>Sample data</strong>, not real product limits';
   const sections = [
@@ -74,6 +77,8 @@ export function reportHtml({ ticket, entry, batch, findings = [], history, legs,
       `<p>${esc(STRESS_METHOD)} Tolerance from <a href="${esc(LOGGER_TOLERANCE.url)}">${esc(LOGGER_TOLERANCE.title)}</a>.</p>`] : []),
     ...(findings.length ? ['<h2>Calibration findings known at the decision</h2>', table(['Logger', 'Error found', 'This file with corrected readings', 'Recorded at'], findings.map((f) =>
       [esc(f.logger), `${esc(Math.abs(f.errorC))} °C ${f.errorC < 0 ? 'low' : 'high'}`, f.own ? `${esc(f.own.now)} (recorded: ${esc(f.own.was)})` : f.unreadable ? 'Could not be replayed' : 'Not affected', esc(when(f.at))]))] : []),
+    ...(confirmed.length ? ['<h2>Temperature unit confirmed by a person</h2>', '<p>These files state no unit. A person confirmed that their readings are in °C.</p>',
+      table(['Ticket', 'File', 'Confirmed by', 'Confirmed at', 'How they know'], confirmed.map((e) => [esc(e.ticketKey), esc(e.filename), userLink(e.unitConfirmed.by), esc(when(e.unitConfirmed.at)), esc(e.unitConfirmed.reason)]))] : []),
     '<h2>Numbers</h2>',
     facts([
       ['Batch', esc(batch.id)],
@@ -174,6 +179,7 @@ export function claimPackHtml({ ticket, entry, shipment, readings, target, jiraU
       ['Recommendation from the rules', `<strong>${esc(entry.verdict.outcome.toUpperCase())}</strong>: ${esc(entry.verdict.ruleName)}. ${esc(entry.verdict.reason)}`],
       ['Decision', esc(decision)],
       ['File', esc(entry.filename)],
+      ...(entry.unitConfirmed ? [['Temperature unit', `The file states no unit. ${userLink(entry.unitConfirmed.by)} confirmed °C on ${esc(when(entry.unitConfirmed.at))}: ${esc(entry.unitConfirmed.reason)}`]] : []),
       ['File fingerprint (SHA-256)', `<code>${esc(entry.fileHash)}</code>`],
       ['Engine version and product profile version', `${esc(entry.engineVersion)}, version ${esc(entry.profileVersion)}`],
     ]),
