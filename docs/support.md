@@ -20,7 +20,7 @@ Never include feed secrets, Atlassian tokens, patient information, raw commercia
 
 ## Known operational limits
 
-See the [FAQ](faq.md) and [admin acceptance checklist](admin-guide.md#acceptance-before-production). Important limits include nontransactional KVS operations, no retention/delete UI, unverified 4.5.0 browser/accessibility flows, no completed external MCP session, and no real transport-provider integration.
+See the [FAQ](faq.md) and [admin acceptance checklist](admin-guide.md#acceptance-before-production). Important limits include best-effort ticket claims and rate limits, no retention or delete screen, no completed accessibility review, no completed external MCP session, and no real transport-provider integration.
 
 ## Marketplace assets supplied
 
