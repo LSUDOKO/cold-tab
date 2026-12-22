@@ -55,7 +55,7 @@ We took 526 public logger files from vaccine carriers in Nepal (PATH and BP Koir
 
 - **They broke our parser first.** It read none of them. It now reads 287 as they are. Most of the others never say °C or °F, and guessing could release a ruined batch, so the app shows what it read and asks a person who knows. With that answer on record it can assess 129 more. On the way we found our own parser reading a °F file as °C, and fixed it.
 - **The stress test earned its place.** Of 239 eight-hour trips that our sample limits would release, 14 change with a logger error within ±0.5 °C. A plain pass or fail would never show it.
-- **What it cannot show.** The files have no batch histories. When we assumed one batch went on every trip, a single bad trip was nearly always what stopped it, and the tab rarely was. The method and every figure are in [the write-up](https://github.com/LSUDOKO/cold-tab/blob/main/docs/real-data.md).
+- **What it cannot show.** The files have no batch histories, so they cannot prove how often a running tab decides. We assumed one batch on every trip, at three trip lengths: the tab alone changed the answer in 0 of 296, 0 of 274 and 3 of 423 batches. Usually one bad trip had already stopped the batch. A stability budget is still cumulative, so somebody has to keep the count, and this data backs the logger check more than the tab. Every figure is in [the write-up](https://github.com/LSUDOKO/cold-tab/blob/main/docs/real-data.md).
 
 ## Designed for the moment of signing
 
