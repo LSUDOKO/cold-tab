@@ -77,7 +77,7 @@ The overview opens on **Needs a decision**: the most urgent ticket first, each w
 
 Everything runs on Forge: UI Kit, storage, triggers, a workflow validator, a Rovo agent and an MCP server. There is no outside backend and no outbound access.
 
-The engine is plain JavaScript with no Forge imports, so the same files run in the app, in 192 tests, on real logger recordings and [in your browser](https://cold-tab.adoranto737.workers.dev/try). Each batch has one evidence record with a lock and a revision number. The signature, the validator, the Confluence report and the agent all check that revision. That is why a late file and a failed calibration need only one rule for "this signature is out of date".
+The engine is plain JavaScript with no Forge imports, so the same files run in the app, in 193 tests, on real logger recordings and [in your browser](https://cold-tab.adoranto737.workers.dev/try). Each batch has one evidence record with a lock and a revision number. The signature, the validator, the Confluence report and the agent all check that revision. That is why a late file and a failed calibration need only one rule for "this signature is out of date".
 
 The Teamwork Graph changes what the app does: the owner of the product's procedure page becomes the approver, and the route's team gets the corrective ticket.
 
@@ -86,6 +86,7 @@ The Teamwork Graph changes what the app does: the owner of the product's procedu
 - **Order.** Overlapping loggers must spend each minute once, and a batch that is split must hand its used time to every part.
 - **Late facts.** Our first version let a signature stand after new evidence. Fixing that properly shaped the whole design.
 - **A recheck that looked right and was not.** A review found it missed sub-lots that inherited warm time. That now has a test.
+- **Who may see what.** A review also found that the overview named tickets its viewer could not open. One filter now runs over every screen and agent answer.
 
 ## Accomplishments that we're proud of
 
@@ -142,13 +143,3 @@ The film runs about four and a half minutes. Every Jira and Confluence shot is t
 The film was recorded before the ticket panel was rearranged. The same sections it shows are now split between the top of the panel and its four tabs.
 
 The older [85-second narrated demo](media/cold-tab-judge-demo.mp4) does not show the recheck or the one-press late file.
-
-## Before you submit
-
-| Item | Status |
-| --- | --- |
-| Install on a separate site | Not done. Ask a friend with their own free Jira site to try the link |
-| Public YouTube link, under five minutes | To do |
-| Outside MCP client session, accepted live feed call | Not done, and not claimed |
-| Interviews and a sourced loss figure | None. Do not invent them |
-| Code repository | Public |

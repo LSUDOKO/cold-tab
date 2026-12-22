@@ -11,7 +11,7 @@
 
 <p align="center">
   <img alt="Atlassian Forge" src="https://img.shields.io/badge/Atlassian%20Forge-live%20on%20Jira%20%2B%20Confluence-0b3d2a?style=for-the-badge&labelColor=000000">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-192%20passing-17744f?style=for-the-badge&labelColor=000000">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-193%20passing-17744f?style=for-the-badge&labelColor=000000">
   <img alt="Rovo agent and MCP" src="https://img.shields.io/badge/Rovo%20%2B%20MCP-8%20tools-3dbb82?style=for-the-badge&labelColor=000000">
   <img alt="Codegeist 2026" src="https://img.shields.io/badge/Codegeist-2026-b8e6cc?style=for-the-badge&labelColor=000000">
   <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-0b3d2a?style=for-the-badge&labelColor=000000">
@@ -48,7 +48,7 @@ Some vaccines may spend only a limited total time out of the refrigerator, added
 | Logger error changes decisions too | Of 239 real eight-hour trips that our sample limits would release, 14 change with an error inside ±0.5 °C | [Study](docs/real-data.md) |
 | A signed release expires when evidence arrives | Done on the live Jira site: signed, overtaken by a late file, then rejected on both files | [Step by step](#what-happened-on-the-live-site) |
 | A failed logger is traced to past decisions | Done on the live site: one release at risk, three that stand | [Step by step](#what-happened-on-the-live-site) |
-| The code is tested | 192 of 192 automated tests pass; CI also refuses sample outputs that no longer match the code | [Tests](test/), [CI](.github/workflows/ci.yml) |
+| The code is tested | 193 of 193 automated tests pass; CI also refuses sample outputs that no longer match the code | [Tests](test/), [CI](.github/workflows/ci.yml) |
 | You can try it now | The same engine files run in your browser, on sample cases or on your own logger file | [Try page](https://cold-tab.adoranto737.workers.dev/try) |
 
 ## Why it matters
@@ -132,7 +132,7 @@ We ran the app's own parser and rules on public logger files from vaccine carrie
 
 **Read this with care.** The temperatures and their order are real. That one batch went on every trip is our assumption, because the files do not say what was inside, and the carriers did not hold these products. The label rows were added after we saw the last row; their method was committed before they were run, and all nine results are here. [Method, limits and how to repeat it](docs/real-data.md).
 
-### What the 192 tests cover
+### What the 193 tests cover
 
 | Area | Tests | Examples of what must hold |
 | --- | --- | --- |
@@ -142,7 +142,7 @@ We ran the app's own parser and rules on public logger files from vaccine carrie
 | Jira app, samples, insights, timeline, tools | 50 | Two sample incidents pass alone and the tab holds; tools return stored numbers only |
 | Teamwork Graph, reports, portal, feed, custody | 26 | A report can be recalculated from stored readings; a wrong feed secret is refused |
 | Sourced labels and the try page | 9 | Four 20-hour trips each pass a 72-hour label alone; the fourth is rejected on the tab |
-| Honest labels on screens | 3 | Sample limits always carry a badge |
+| Honest labels and hidden tickets | 4 | Sample limits always carry a badge; a ticket you may not open is never named |
 
 ## Why a tab?
 
@@ -218,7 +218,7 @@ The [overview](docs/proof/46-hub-needs-a-decision.jpg) follows the same idea. It
 | Storage lists that lag behind writes | The revision record decides, not the list. A test hides a new file from the list and the old release still expires | [Release review](test/release-review.test.mjs) |
 | A logger that read wrong for months | Its readings are corrected in memory and every affected batch is replayed, including sub-lots that inherited warm time. Stored readings are never rewritten | [Calibration](test/calibration.test.mjs) |
 | An answer that changes and changes back | The stress test moves the readings in steps as small as 0.01 °C, so a flip between coarse steps is still found | [Stress test](test/stress-dispatch.test.mjs) |
-| Tickets a viewer may not open | Hidden tickets are counted and never named, on screens and in agent tools | [Permissions](test/permission.test.mjs), [calibration](test/calibration.test.mjs) |
+| Tickets a viewer may not open | One filter runs over every screen and agent answer. A row about a hidden ticket keeps its numbers and loses the key and file name | [Hidden tickets](test/hidden-tickets.test.mjs), [calibration](test/calibration.test.mjs) |
 | A run that dies halfway, or a button pressed twice | Steps resume and never create a second ticket | [Replay](test/replay-speed.test.mjs) |
 
 The whole app runs on Forge with no outside server and no outbound network access. The Forge CLI reports its deployed versions as eligible for [Runs on Atlassian](https://go.atlassian.com/runs-on-atlassian).
@@ -247,7 +247,7 @@ Codegeist weighs five criteria equally. Each row links to evidence a judge can o
 
 | Criterion | What Cold Tab does | Evidence |
 | --- | --- | --- |
-| **Technological implementation** | A deterministic engine with nine ordered rules, replayed three ways: across files, across logger error and across a failed calibration. A batch has one evidence record with a lock and a revision; signatures, the Jira workflow validator, reports and agents all check that same revision. Eight read-only Rovo/MCP tools. 192 automated cases, and CI refuses sample outputs that no longer match the code | [The hard parts](#under-the-hood-the-hard-parts), [recheck](src/core/replay.js), [release review](src/core/release-review.js), [tests](test/), [manifest](manifest.yml) |
+| **Technological implementation** | A deterministic engine with nine ordered rules, replayed three ways: across files, across logger error and across a failed calibration. A batch has one evidence record with a lock and a revision; signatures, the Jira workflow validator, reports and agents all check that same revision. Eight read-only Rovo/MCP tools. 193 automated cases, and CI refuses sample outputs that no longer match the code | [The hard parts](#under-the-hood-the-hard-parts), [recheck](src/core/replay.js), [release review](src/core/release-review.js), [tests](test/), [manifest](manifest.yml) |
 | **Design** | The overview opens on the decisions that wait for a person, most urgent first. A ticket answers four questions on one screen: what do the rules say, how sure are they, what is left, and who signs. The evidence, batch history, handovers and record sit in four tabs below. Native UI Kit, so it looks and behaves like Jira | [Walkthrough](JUDGES.md), [design notes](#design-one-screen-for-one-decision), [live ticket](docs/proof/57-one-screen-decision.jpg), [live overview](docs/proof/46-hub-needs-a-decision.jpg) |
 | **Potential impact** | One Brazilian region alone had to decide on 398,336 doses after temperature changes. Cold Tab shows the person who signs the exposure that single tickets hide, and the earlier releases that new evidence puts in doubt. Three US vaccine labels limit the total time out of the refrigerator. Tested on real vaccine carrier recordings, with the limits stated | [Labels](#real-labels-count-the-total), [real data](docs/real-data.md), [why it matters](#why-it-matters) |
 | **Innovation** | The verdict says how much logger error it can take. A signature covers a named set of evidence and expires when that changes. A failed calibration is traced back through past decisions | [Stress test](docs/proof/output/13-stress-test-near-miss.json), [late file](docs/proof/output/12-late-evidence-release-review.json), [recheck](docs/proof/output/16-logger-recheck.json) |

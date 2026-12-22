@@ -4,6 +4,7 @@ import { fmtMinutes, LOGGER_TOLERANCE, STRESS_METHOD, stressText } from '../engi
 import { recheckLogger } from './calibration.js';
 import { dispatchPlan } from './dispatch.js';
 import { latestFor, panelView, reproduces, tabOf, tabTimeline } from './intake.js';
+import { hideClosedTickets } from './permission.js';
 import { preShipCheck, routeStats } from './routes.js';
 import { entriesOf, keys, listValues, NOTICE, UserError } from './store.js';
 
@@ -181,8 +182,8 @@ export async function getLotBudget(io, { batchId }) {
     budget: span(tab.budgetMinutes), used: span(tab.usedMinutes), left: span(tab.balanceMinutes), overdrawn: tab.balanceMinutes < 0,
     warmTimeBeforeTracking: batch.priorMinutes ? { ...span(batch.priorMinutes), note: batch.priorNote } : null,
     filesCounted: entries.length,
-    timeline: tabTimeline(batch, entries).slice(-MAX_ROWS),
-    history: entries.slice(-MAX_ROWS).map((e) => ({ ticket: e.ticketKey, file: e.filename, assessedAt: iso(e.appliedAt), added: span(e.tab.addedMinutes), leftAfter: span(e.tab.balanceMinutes), recommendation: e.verdict.outcome })),
+    timeline: await hideClosedTickets(io, tabTimeline(batch, entries).slice(-MAX_ROWS)),
+    history: (await hideClosedTickets(io, entries.slice(-MAX_ROWS))).map((e) => ({ ticket: e.ticketKey, file: e.filename, ...(e.hidden && { note: 'On a ticket you cannot open.' }), assessedAt: iso(e.appliedAt), added: span(e.tab.addedMinutes), leftAfter: span(e.tab.balanceMinutes), recommendation: e.verdict.outcome })),
     notice: NOTICE,
   };
 }
@@ -276,12 +277,12 @@ export async function laneRisk(io, { origin, destination } = {}) {
   return {
     found: true,
     basis: 'Counts of files assessed by Cold Tab. An incident is a file with at least one excursion. This is a record of what happened, not a forecast.',
-    routes: routes.slice(0, MAX_ROWS).map((r) => ({
+    routes: await Promise.all(routes.slice(0, MAX_ROWS).map(async (r) => ({
       route: r.route, origin: r.origin, destination: r.destination, shipments: r.shipments, tripsRecorded: r.trips.length, filesAssessed: r.filesAssessed,
       incidents: r.incidents.length, warmTimeInIncidents: span(r.warmMinutes), recommendations: r.outcomes,
       warmTimeByCustodian: Object.entries(r.custodians).sort((a, b) => b[1] - a[1]).map(([custodian, minutes]) => ({ custodian, ...span(minutes) })),
-      lastIncidents: r.incidents.slice(-5).map((i) => ({ ticket: i.ticketKey, batchId: i.batchId, at: iso(i.at), added: span(i.addedMinutes), recommendation: i.outcome })),
-    })),
+      lastIncidents: (await hideClosedTickets(io, r.incidents.slice(-5))).map((i) => ({ ticket: i.ticketKey, ...(i.hidden && { note: 'On a ticket you cannot open.' }), batchId: i.batchId, at: iso(i.at), added: span(i.addedMinutes), recommendation: i.outcome })),
+    }))),
     notice: NOTICE,
   };
 }

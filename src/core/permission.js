@@ -14,3 +14,25 @@ export async function askJira(ask, read = () => true) {
   }
   return false;
 }
+
+const walk = (x, change) => {
+  if (Array.isArray(x)) return x.map((y) => walk(y, change));
+  return x && typeof x === 'object' ? change(Object.fromEntries(Object.entries(x).map(([k, v]) => [k, walk(v, change)]))) : x;
+};
+
+/**
+ * What one person gets to see: a row about a ticket they may not open keeps its numbers and loses the ticket key and
+ * the file name. Works on any view or list whose rows carry `ticketKey` or `issueKey`, and returns a copy.
+ */
+export async function hideClosedTickets(io, view) {
+  const names = new Set();
+  walk(view, (row) => (names.add(row.ticketKey ?? row.issueKey), row));
+  names.delete(undefined);
+  names.delete(null);
+  const closed = new Set((await Promise.all([...names].map(async (key) => ((await io.jira.visibleToUser(key)) ? null : key)))).filter(Boolean));
+  return walk(view, (row) => {
+    if (!closed.has(row.ticketKey ?? row.issueKey)) return row;
+    const { ticketKey, issueKey, filename, ...numbers } = row;
+    return { ...numbers, ...(ticketKey && { ticketKey: null }), ...(issueKey && { issueKey: null }), ...(filename && { filename: null }), hidden: true };
+  });
+}

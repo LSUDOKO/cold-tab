@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { invoke } from '@forge/bridge';
-import { Box, Heading, Image, Inline, Lozenge, SectionMessage, Stack, Text, xcss } from '@forge/react';
+import { Box, Heading, Image, Inline, Link, Lozenge, SectionMessage, Stack, Text, xcss } from '@forge/react';
 
 import header from './header.png';
 
@@ -61,6 +61,9 @@ export const ErrorNote = ({ error }) =>
 
 export const cells = (...content) => content.map((c, i) => ({ key: `c${i}`, content: c }));
 export const head = (...titles) => ({ cells: titles.map((t, i) => ({ key: `h${i}`, content: t })) });
+
+/** A link to a ticket, or a plain note when the person may not open it. */
+export const Ticket = ({ issueKey }) => (issueKey ? <Link href={`/browse/${issueKey}`}>{issueKey}</Link> : <Text>Ticket you cannot open</Text>);
 
 const statCard = xcss({ borderRadius: 'border.radius.200', flexGrow: 1, minWidth: '150px' });
 const TONES = { neutral: 'color.background.neutral', good: 'color.background.success', warn: 'color.background.warning', bad: 'color.background.danger', info: 'color.background.information' };

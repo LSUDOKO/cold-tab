@@ -4,6 +4,7 @@ import { parseLoggerCsv, validateProfile } from '../engine/index.js';
 import { MIN_TRIPS, percentile75 } from '../engine/index.js';
 import { myTeams, refreshRouteTeams } from './graph.js';
 import { assessData, getTicket, saveShipmentLegs, tabOf } from './intake.js';
+import { hideClosedTickets } from './permission.js';
 import { needsReview, reviewStatus } from './release-review.js';
 import { everWarm, repeatFlag, REPEAT_DEFAULTS, routeStats } from './routes.js';
 import { BLANKET_DEFAULT, savedLoss } from './savings.js';
@@ -181,7 +182,7 @@ export async function hubView(liveIo) {
     listValues(io.kv, 'profile:'), listValues(io.kv, 'batch:'), listValues(io.kv, 'entry:'), io.kv.get(keys.settings),
     routeSummaries(io), savedLoss(io), impactView(io), dispatchPlan(io), worklist(io), sampleReplay(io),
   ]);
-  return {
+  return hideClosedTickets(io, {
     routes,
     routeRule: { ...REPEAT_DEFAULTS, ...settings?.routeMemory },
     savedLoss: saved,
@@ -200,7 +201,7 @@ export async function hubView(liveIo) {
         history: mine.map((e) => ({ ticketKey: e.ticketKey, filename: e.filename, appliedAt: e.appliedAt, addedMinutes: e.tab.addedMinutes, balanceMinutes: e.tab.balanceMinutes, outcome: e.verdict.outcome })),
       };
     }),
-  };
+  });
 }
 
 export async function adminView(io, { accountId } = {}) {

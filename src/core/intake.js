@@ -1,6 +1,7 @@
 // Intake and ticket logic: turns a logger file into a tab entry and keeps the ticket in step.
 import { randomUUID } from 'node:crypto';
 import { assess, checkQuality, classifyExcursions, cleanLogger, EngineError, fmtMinutes, judgeAlone, meanKineticTemperature, normalizeReadings, parseLoggerCsv, parseTime, sha256, SHAPES, splitByLegs, stressTest, stressText, totalMs, traceRules, unionIntervals } from '../engine/index.js';
+import { hideClosedTickets } from './permission.js';
 import { answerCustomer, batchForRequest, decisionAnswer, firstAnswer, unreadableAnswer } from './portal.js';
 import { claimPackHtml, ensureReport, recalculate } from './report.js';
 import { hasUnassessedFiles, isLoggerFile, needsReview, releaseReview, reviewStatus, revisionOf } from './release-review.js';
@@ -711,7 +712,7 @@ export async function panelView(io, issue) {
   const attached = ticket.errors.some((e) => e.code === UNIT_UNCONFIRMED) ? (await io.jira.getIssue(issue.key)).attachments.map((a) => a.id) : [];
   const errors = ticket.errors.filter((e, i, all) => (e.code === UNIT_UNCONFIRMED ? attached.includes(e.attachmentId) : i >= all.length - 5));
   const similar = latest ? similarIncidents(latest, await listValues(io.kv, 'entry:'), await listValues(io.kv, 'shipment:')) : null;
-  return {
+  return hideClosedTickets(io, {
     linked: true, notice: NOTICE, state: stateOf(ticket, latest, review.status), review,
     ticket: { issueKey: ticket.issueKey, batchId: ticket.batchId, shipmentId: ticket.shipmentId, signoff: ticket.signoff, errors, approver: ticket.approver ?? null,
       outcome: ticket.outcome ?? null, decisionMinutes: decisionMinutes(ticket, latest) },
@@ -742,5 +743,5 @@ export async function panelView(io, issue) {
     similar,
     claimPack: latest && ticket.claimPack?.fileHash === latest.fileHash ? ticket.claimPack : null,
     chart: packed ? chartOf(unpackReadings(packed), profile) : [],
-  };
+  });
 }
