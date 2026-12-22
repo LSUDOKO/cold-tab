@@ -11,7 +11,7 @@ export { meanKineticTemperature } from './mkt.js';
 export { applyToTab, totalMs, unionIntervals } from './tab.js';
 export { splitByLegs } from './custody.js';
 export { decide, fmtMinutes, RULE_NAMES, traceRules, validateProfile } from './verdict.js';
-export { judgeAlone } from './alone.js';
+export { decidedByTab, judgeAlone } from './alone.js';
 export { checkQuality, QUALITY_LIMITS } from './quality.js';
 export { MIN_TRIPS, percentile75, preShipVerdict } from './preship.js';
 export { LOGGER_TOLERANCE, shiftReadings, STRESS_METHOD, stressTest, stressText } from './stress.js';

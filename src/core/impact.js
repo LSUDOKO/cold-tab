@@ -1,5 +1,5 @@
 // Impact figures for the overview page: what the tab caught, how fast people decided and what was kept.
-import { judgeAlone } from '../engine/index.js';
+import { judgeAlone, decidedByTab } from '../engine/index.js';
 import { decisionMinutes, latestFor } from './intake.js';
 import { needsReview, reviewStatus } from './release-review.js';
 import { savedLoss } from './savings.js';
@@ -31,8 +31,9 @@ export async function impactView(io) {
   const caught = [];
   for (const e of entries) {
     byOutcome[e.verdict.outcome] += 1;
-    const alone = e.alone ?? judgeAlone({ profile: e.profile, excursions: e.excursions, tabOutcome: e.verdict.outcome });
-    if (alone.tabStricter) {
+    const alone = e.alone ?? judgeAlone({ profile: e.profile, excursions: e.excursions, tabOutcome: e.verdict.outcome, tabRule: e.verdict.rule });
+    // Checked again here because entries stored by older versions counted every non-release.
+    if (alone.tabStricter && decidedByTab(e.verdict.rule)) {
       caughtByTab += 1;
       caught.push({ ticketKey: e.ticketKey, batchId: e.batchId, outcome: e.verdict.outcome, rule: e.verdict.ruleName, incidents: alone.each.length });
     }

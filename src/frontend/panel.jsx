@@ -574,8 +574,11 @@ export const Panel = () => {
           <Verdict latest={latest} />
           <StressTest stress={latest.stress} />
           <Quality quality={latest.quality} />
-          <Logger key={latest.fileHash} logger={latest.logger} fileHash={latest.fileHash} busy={busy} act={act} />
           <Tab view={view} />
+          <SignOff key={view.review.revision} view={view} busy={busy} act={act} />
+          {['current', 'automatic'].includes(view.review.status) ? <FollowUp view={view} busy={busy} act={act} /> : null}
+          <Heading size="medium">Evidence</Heading>
+          <Logger key={latest.fileHash} logger={latest.logger} fileHash={latest.fileHash} busy={busy} act={act} />
           <LineChart data={view.chart} xAccessor={0} yAccessor={1} colorAccessor={2} title="Temperature (°C)" height={280} />
           <Excursions latest={latest} />
           <Alone latest={latest} />
@@ -583,8 +586,6 @@ export const Panel = () => {
           <Similar similar={view.similar} />
           <Custody view={view} busy={busy} act={act} />
           <Checklist checklist={view.checklist} />
-          <SignOff key={view.review.revision} view={view} busy={busy} act={act} />
-          {['current', 'automatic'].includes(view.review.status) ? <FollowUp view={view} busy={busy} act={act} /> : null}
           <Report view={view} busy={busy} act={act} />
           <Text size="small">
             Mean kinetic temperature {latest.mktC} °C over {latest.stats.count} readings ({latest.stats.minC} to {latest.stats.maxC} °C). Engine {latest.engineVersion}, profile version {latest.profileVersion}, file fingerprint {latest.fileHash.slice(0, 16)}.

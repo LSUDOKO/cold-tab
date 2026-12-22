@@ -85,7 +85,7 @@ function summarize(rows) {
       }
     }
     if (alone.each.length) s.withAWarmExcursion += 1;
-    if (alone.tabStricter) {
+    if (alone.allPassedAlone && result.verdict.outcome !== 'release') {
       s.eachExcursionPassesAloneButNoRelease.all += 1;
       add(s.eachExcursionPassesAloneButNoRelease.byDecidingRule, rule);
     }
