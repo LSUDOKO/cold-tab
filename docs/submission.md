@@ -69,6 +69,36 @@ One US vaccine programme alone has about [38,000 provider sites](https://www.cdc
 
 No customer has used Cold Tab yet, so we do not claim doses or money saved. What we can show is that these failures are possible in real recordings, and that the working app catches them.
 
+## Technology: one evidence engine across the Atlassian platform
+
+- **One Forge app, five Atlassian surfaces.** 15 Forge functions run in Jira, Jira Service Management, Confluence, Rovo and the Teamwork Graph, with no outside backend and no outbound access. The manifest uses `jira:issuePanel`, `jira:issueContext`, `jira:globalPage`, `jira:adminPage`, `jira:workflowValidator`, `jira:entityProperty`, `rovo:agent`, `rovo:skill`, `rovo:mcp`, actions, a trigger and a web trigger. [See the manifest](https://github.com/LSUDOKO/cold-tab/blob/main/manifest.yml)
+- **A deterministic rules engine, not a prompt.** Interval union counts each warm minute once when loggers overlap. Mean kinetic temperature and nine ordered rules give the recommendation. The same files run in Jira, in the tests and in your browser. [See the rules](https://github.com/LSUDOKO/cold-tab/blob/main/src/engine/verdict.js)
+- **Versioned evidence under a lock.** Each batch has one evidence record with a revision number. A new file, its result and the new revision are saved together. The signature, the workflow validator, the Confluence report and the agent all check that revision. [See the intake code](https://github.com/LSUDOKO/cold-tab/blob/main/src/core/intake.js)
+- **Teamwork Graph that changes what happens.** `confluencePageOwners` picks the approver, `atlassianUserInTeams` and `atlassianTeamMembers` find who fixes a route, and `jiraWorkItemGoals` finds the goal. Every query runs as the viewer and never writes. [See the graph code](https://github.com/LSUDOKO/cold-tab/blob/main/src/core/graph.js)
+- **Rovo and MCP on one set of tools.** The agent has eight read-only actions and two skills, and a Forge MCP server offers the same eight tools. No language model decides or signs. The MCP server has not yet been used from an outside client. [See Rovo at work](https://github.com/LSUDOKO/cold-tab/blob/main/docs/proof/34-rovo-impact-assessment.jpg)
+- **193 automated tests** run on Node 22 and 24 for every change. [See the tests](https://github.com/LSUDOKO/cold-tab/tree/main/test)
+
+## Innovation: a signature that knows its evidence
+
+Stability budgets exist on other platforms. On competitors' public pages we did not find these two ideas: a signature that expires with its evidence, and a failed logger traced back through signed decisions.
+
+- **The signature expires.** It is tied to the evidence revision it was made on. When a file on another ticket changes the batch, the old signature stops counting and Jira refuses the move. [See it refused](https://github.com/LSUDOKO/cold-tab/blob/main/docs/proof/49-stale-release-blocked-in-jira.jpg)
+- **The past can be checked again.** Enter a failed logger's serial and error. Every batch that used it is recalculated in order, including split batches, while stored readings stay unchanged. [See the recheck](https://github.com/LSUDOKO/cold-tab/blob/main/docs/proof/55-logger-recheck-release-at-risk.jpg)
+- **The answer tests itself.** The rules run again with readings shifted in 0.01 °C steps, up to ±0.5 °C. Our sample near miss flips from Release to Hold at 0.21 °C, and the signer sees that first. [See the stress test](https://github.com/LSUDOKO/cold-tab/blob/main/docs/proof/50-stress-test-near-miss.jpg)
+- **Warm time becomes stock.** The dispatch plan gives the hardest route the batch with the least time left that still arrives safely. [See the plan](https://github.com/LSUDOKO/cold-tab/blob/main/docs/proof/47-hub-dispatch-plan.jpg)
+
+## Product: one flow from logger file to audit record
+
+1. **Attach** a logger file to a Jira ticket. It is assessed with no button to press.
+2. **Count.** Its warm time is added to the batch, across every ticket.
+3. **See** the result, the time left and the stress test in the panel.
+4. **Sign** with a written reason, as the approver the Teamwork Graph found.
+5. **Prove.** A Confluence report holds everything an auditor needs to recalculate it.
+
+If the evidence changes, the ticket goes back to the top of **Needs a decision**. [See it return](https://github.com/LSUDOKO/cold-tab/blob/main/docs/proof/52-late-file-reopens-release.jpg)
+
+Every control is native Atlassian UI Kit. A status always has a word as well as a colour, warnings stay above the sign-off, and sample limits always carry a badge. [See the panel](https://github.com/LSUDOKO/cold-tab/blob/main/docs/proof/57-one-screen-decision.jpg)
+
 ## Inspiration
 
 Medicine that got warm leaves someone with a decision: use it, or throw it away. In [one health region of Brazil](https://doi.org/10.1590/0034-7167-2019-0762), 341 reports covered 398,336 vaccine doses with a temperature change. 58.6% were given to patients and 41.4% were lost.
@@ -80,10 +110,9 @@ Getting it wrong, or finding out late, is expensive:
 - [Ventura County, California](https://www.vcstar.com/story/news/local/2019/03/14/more-than-16-000-people-not-vaccinated-massive-revaccination-effort/2956001002/) offered 23,000 people repeat vaccination after 13 months of deliveries that got too cold. The estimate for everyone was $1.355 million.
 - [A California clinic](https://doi.org/10.1016/j.vaccine.2020.07.073) found 3,823 young patients with suspect vaccines and gave 2,547 repeat vaccinations.
 - [England](https://assets.publishing.service.gov.uk/media/5a7f4240e5274a2e87db4c2c/PHE_9750_VU_242_March_2016_03_web.pdf) lost about £3.4 million of vaccine in reported primary care incidents in one year, most of it avoidable.
-- [US federal inspectors](https://oig.hhs.gov/reports/all/2012/vaccines-for-children-program-vulnerabilities-in-vaccine-management/) measured 45 vaccine providers for two weeks. 76% kept vaccines at wrong temperatures for at least 5 hours in total.
 - In September 2026 the [FDA](https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/warning-letters/kdcone-chatsworth-inc-733205-09082026) told a drug maker its answer was inadequate, partly because it had not thoroughly reviewed what past excursions did to its products.
 
-The need is large. Cold chain medicines were a [$384 billion market](https://www.iqvia.com/-/media/iqvia/pdfs/library/white-papers/iqvia-pharmas-frozen-assets%5Ffinal.pdf) in 2021. One US vaccine programme alone has about [38,000 provider sites](https://www.cdc.gov/vaccines-for-children/media/pdfs/2025/07/vfc-ops-guide-508.pdf) and sent out about 73 million doses in 2024.
+The need is large. Cold chain medicines were a [$384 billion market](https://www.iqvia.com/-/media/iqvia/pdfs/library/white-papers/iqvia-pharmas-frozen-assets%5Ffinal.pdf) in 2021. The US programme above sent out about 73 million doses in 2024.
 
 We do not claim Cold Tab would have prevented these cases. They are why it exists.
 
