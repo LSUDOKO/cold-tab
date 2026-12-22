@@ -349,14 +349,16 @@ async function replayState(io) {
   if (!ticket) return { blocked: `The sample handover ticket is no longer linked to ${batchId}.` };
   const status = reviewStatus(batch, ticket, indexes.find((i) => i.key === keys.evidence(batchId))?.value);
   const late = entries.find((e) => e.batchId === batchId && e.fileHash === LATE_HASH);
-  // Once the file is in, the release is stale or already reviewed again, so an earlier signature counts.
-  const signed = late ? [ticket.signoff, ticket.previousSignoff].some((s) => s?.decision === 'released') : status === 'current' && ticket.signoff.decision === 'released';
+  // Once the file is in, that release is stale or already reviewed again, so the log says whether one was signed before it.
+  const signed = late ? ticket.log.some((l) => l.type === 'signed' && l.decision === 'released' && l.at <= late.appliedAt) : status === 'current' && ticket.signoff.decision === 'released';
   return { sample, handoverKey, signed, sent: Boolean(late), lateKey: late?.ticketKey ?? null, reviewNeeded: Boolean(late) && signed && needsReview(status) };
 }
 
 /** The replay steps for the overview; null when there is nothing to replay or the viewer cannot open the handover ticket. */
 async function sampleReplay(io) {
   const { blocked, sample, lateKey, ...steps } = await replayState(io);
+  // The file came before any release was signed, so no signature can go stale here.
+  if (steps.sent && !steps.signed) return null;
   if (blocked || !(await io.jira.visibleToUser(steps.handoverKey))) return null;
   return { ...steps, lateKey: lateKey && await io.jira.visibleToUser(lateKey) ? lateKey : null };
 }

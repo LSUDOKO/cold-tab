@@ -58,6 +58,7 @@ test('replay: the late file makes the signed release stale without writing to th
 
   // The fresh review ends the replay, and the earlier release still counts as its first step.
   await decide(io, handover, 'rejected');
+  await decide(io, handover, 'rejected');
   assert.deepEqual(await stateOf(io), { ...steps, signed: true, sent: true, lateKey: late.key });
   io.hidden = [late.key];
   assert.deepEqual(await stateOf(io), { ...steps, signed: true, sent: true });
@@ -119,11 +120,20 @@ test('replay: a run that dies before or after the file is counted never makes a 
   }
 });
 
-test('replay: a late file attached by hand counts as sent', async () => {
+test('replay: a late file attached by hand counts as sent, and there is no replay when it came before any release', async () => {
+  const byHand = async (io) => {
+    const issue = await io.jira.createIssue({ projectKey: 'CCD', summary: 'By hand' });
+    await io.jira.attach(issue.key, SAMPLE_LATE.filename, SAMPLE_LATE.csv);
+    await linkTicket(io, issue, { batchId: 'SAMPLE-LOT-B' });
+    return issue;
+  };
+  const early = await loaded();
+  await byHand(early.io);
+  await decide(early.io, early.handover);
+  assert.equal(await stateOf(early.io), null);
+
   const { io } = await signedSamples();
-  const issue = await io.jira.createIssue({ projectKey: 'CCD', summary: 'By hand' });
-  await io.jira.attach(issue.key, SAMPLE_LATE.filename, SAMPLE_LATE.csv);
-  await linkTicket(io, issue, { batchId: 'SAMPLE-LOT-B' });
+  const issue = await byHand(io);
   assert.deepEqual([(await stateOf(io)).sent, (await stateOf(io)).lateKey], [true, issue.key]);
   await sendLateSample(io);
   assert.equal(lateTickets(io).length, 0);
