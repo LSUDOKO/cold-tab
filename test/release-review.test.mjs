@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { saveReportSpace } from '../src/core/admin.js';
 import { impactView } from '../src/core/impact.js';
 import { contextLozenge, linkTicket, panelView, processIssue, signOff } from '../src/core/intake.js';
-import { validateRelease } from '../src/core/release-review.js';
+import { releaseReview, validateRelease } from '../src/core/release-review.js';
 import { keys } from '../src/core/store.js';
 import { assessExcursion } from '../src/core/tools.js';
 import { setup, warmCsv } from './support.mjs';
@@ -31,7 +31,7 @@ test('later evidence on a sibling Jira ticket invalidates a release while preser
   const late = await visit(io, 'late-logger.csv', warmCsv(400, '2026-12-06'));
   const view = await panelView(io, first);
   assert.deepEqual([view.state, view.review.signed.balanceMinutes, view.review.balanceMinutes], ['review-required', 320, -80]);
-  assert.deepEqual(view.review.newFiles, [{ ticketKey: late.key, filename: 'late-logger.csv', recommendation: 'reject' }]);
+  assert.deepEqual(view.review.newFiles, [{ ticketKey: late.key, filename: 'late-logger.csv', recommendation: 'reject', balanceWithoutFile: 320 }]);
   assert.equal(view.review.previous.by, 'acc-1');
   assert.equal(view.report.url, 'https://site.invalid/wiki/pages/1');
   assert.ok(!signedPage.body.includes('late-logger.csv'));
@@ -78,4 +78,13 @@ test('KVS list lag does not hide a committed new file or preserve the old releas
   const second = await visit(io, 'late.csv', warmCsv(400, '2026-12-06'));
   assert.equal((await panelView(io, second)).latest.verdict.rule, 'overdrawn');
   assert.equal((await validateRelease(io, first.id)).result, false);
+});
+
+test('each late file is compared with all other evidence, including overlapping late files', () => {
+  const file = (start, end) => ({ warmIntervals: [[start * 60000, end * 60000]], verdict: { outcome: 'hold' } });
+  const entries = [file(0, 20), file(10, 50), file(40, 60), file(0, 20)];
+  const batch = { budgetMinutes: 65, priorMinutes: 10 };
+  const ticket = { signoff: { evidence: { fileCount: 1, revision: 'old' } } };
+  const review = releaseReview(batch, ticket, { index: { revision: 'new' }, entries }, { balanceMinutes: -5 });
+  assert.deepEqual(review.newFiles.map((f) => f.balanceWithoutFile), [15, 5, -5]);
 });
