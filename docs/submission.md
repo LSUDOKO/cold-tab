@@ -197,16 +197,12 @@ Atlassian Forge, UI Kit, Forge KVS, Jira, Jira Service Management, Confluence, R
 
 ## Links
 
-- Code: https://github.com/LSUDOKO/cold-tab
-- Try it without installing: https://cold-tab.adoranto737.workers.dev/try
 - Install on a Jira site: https://cold-tab.adoranto737.workers.dev/install (opens the Atlassian link above; Devpost accepts at most 255 characters)
-- Website: https://cold-tab.adoranto737.workers.dev
+- Try it without installing: https://cold-tab.adoranto737.workers.dev/try
+- Code: https://github.com/LSUDOKO/cold-tab
 - Walkthrough: https://github.com/LSUDOKO/cold-tab/blob/main/JUDGES.md
-- Live proof: https://github.com/LSUDOKO/cold-tab/tree/main/docs/proof
-- Real-data study: https://github.com/LSUDOKO/cold-tab/blob/main/docs/real-data.md
-- Set-up guide: https://cold-tab.adoranto737.workers.dev/get-started
-- Privacy: https://cold-tab.adoranto737.workers.dev/privacy
-- Video: add the public YouTube link, under five minutes
+
+Video: https://youtu.be/i4tPOypZQes
 
 ## Gallery
 
@@ -230,10 +226,11 @@ All 15 places are used, in this order:
 
 ## Video
 
-The film runs about four and a half minutes. Every Jira and Confluence shot is the real app on sample data; the 3D objects are illustrations.
+[The film](https://youtu.be/i4tPOypZQes) runs 4:51. The narration is an AI copy of Arpit Singh's own voice. Every Jira and Confluence shot is the real app on sample data; the 3D objects are illustrations.
 
 | Part | What it shows |
 | --- | --- |
+| A true story | Two published cases: Ventura County, California, and one health region in Brazil. Neither used Cold Tab |
 | The gap | Two incidents pass alone while the batch runs out of warm time |
 | 1. The running tab | A live ticket with 58 minutes left of 12 hours, and the rules say hold |
 | 2. The signature | A person signs, a late file on another ticket overtakes it, and Jira refuses the release |
