@@ -1,4 +1,5 @@
 // Reads a logger file into readings. Pure: no Forge imports, same input gives same output.
+import { isUtf8 } from 'node:buffer';
 import { createHash } from 'node:crypto';
 
 /** An input problem the user can fix. `code` is stable; `message` is shown on the ticket. */
@@ -16,6 +17,9 @@ const FAHRENHEIT = /°\s*f\b|\(\s*f\s*\)|fahrenheit|deg\.?\s*f\b/i;
 const KELVIN = /\(\s*k\s*\)|kelvin/i;
 const ISO_TIME =
   /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2})(?:[.,](\d{1,3})\d*)?)?\s*(Z|[+-]\d{2}:?\d{2})?$/i;
+
+// Dates such as "5/13/2018 2:31:15 PM", the usual export of many logger programs. The order is settled per file.
+const SLASH_TIME = /^(\d{1,2})\/(\d{1,2})\/(\d{4}) (\d{1,2}):(\d{2})(?::(\d{2}))?(?: ?([ap])m)?$/i;
 
 // A serial number written above the table, as most logger exports do: "Serial Number: AB-123" or "Logger ID;AB-123".
 const LOGGER_LINE = /(?:serial(?:\s*(?:number|no\.?|#))?|(?:logger|device)\s*(?:id|serial|number|no\.?))"?\s*[:;,\t=]\s*"?([^\s",;]+)/i;
@@ -43,6 +47,33 @@ export function parseTime(text) {
   const sign = zone[0] === '-' ? -1 : 1;
   const [zh, zm] = [zone.slice(1, 3), zone.slice(-2)];
   return utc - sign * (+zh * 60 + +zm) * 60000;
+}
+
+/**
+ * Whether a file writes the day first. Only a number above 12 proves the order; a file without one is refused,
+ * because a wrong guess would move readings by months and still look valid.
+ */
+function isDayFirst(stamps) {
+  const dates = stamps.map((s) => SLASH_TIME.exec(s)).filter(Boolean);
+  const dayFirst = dates.some((m) => +m[1] > 12);
+  const monthFirst = dates.some((m) => +m[2] > 12);
+  if (dayFirst === monthFirst) {
+    throw new EngineError(
+      'date-order',
+      `Dates such as "${dates[0][0]}" could be day/month or month/day, and ${dayFirst ? 'this file has some of each' : 'no date in this file settles it'}. Export the file with dates as YYYY-MM-DD and attach it again.`,
+    );
+  }
+  return dayFirst;
+}
+
+function parseSlashTime(text, dayFirst) {
+  const m = SLASH_TIME.exec(text);
+  if (!m) return null;
+  const [, a, b, y, h, mi, sec = '00', half] = m;
+  if (half && (+h < 1 || +h > 12)) return null;
+  const hour = half ? (+h % 12) + (/p/i.test(half) ? 12 : 0) : +h;
+  const [mo, d, hh] = [dayFirst ? b : a, dayFirst ? a : b, hour].map((n) => String(n).padStart(2, '0'));
+  return parseTime(`${y}-${mo}-${d} ${hh}:${mi}:${sec}`);
 }
 
 function findHeader(lines) {
@@ -95,7 +126,8 @@ export const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex'
  */
 export function parseLoggerCsv(input) {
   const bytes = typeof input === 'string' ? Buffer.from(input, 'utf8') : Buffer.from(input);
-  const text = bytes.toString('utf8').replace(/^﻿/, '');
+  // Older logger programs write "°" as one Latin-1 byte, which is not valid UTF-8.
+  const text = bytes.toString(isUtf8(bytes) ? 'utf8' : 'latin1').replace(/^﻿/, '');
   const lines = text.split(/\r?\n/);
   const head = findHeader(lines);
   if (!head) {
@@ -111,18 +143,25 @@ export function parseLoggerCsv(input) {
     );
   }
   const decimalComma = head.delimiter !== ',';
-  const raw = [];
+  const rows = [];
   for (let i = head.row + 1; i < lines.length; i++) {
     const line = lines[i];
     if (!line.trim() || line.trim().startsWith('#')) continue;
     const cells = line.split(head.delimiter).map(clean);
     if (cells.every((c) => c === '')) continue;
     const stamp = head.stamp !== undefined ? cells[head.stamp] : `${cells[head.date]} ${cells[head.time]}`;
-    const t = parseTime(stamp ?? '');
+    rows.push({ i, cells, stamp });
+  }
+  // The first row sets the form of every date in the file; a row in another form is refused.
+  const slashed = SLASH_TIME.test(rows[0]?.stamp ?? '');
+  const dayFirst = slashed && isDayFirst(rows.map((r) => r.stamp));
+  const raw = [];
+  for (const { i, cells, stamp } of rows) {
+    const t = slashed ? parseSlashTime(stamp ?? '', dayFirst) : parseTime(stamp ?? '');
     if (t === null) {
       throw new EngineError(
         'bad-time',
-        `Line ${i + 1}: the time "${stamp}" is not in the form YYYY-MM-DD HH:MM (ISO 8601).`,
+        `Line ${i + 1}: the time "${stamp}" is not in the form YYYY-MM-DD HH:MM (ISO 8601)${slashed ? ' or in the form of the first row' : ''}.`,
       );
     }
     const cell = cells[head.temp] ?? '';
