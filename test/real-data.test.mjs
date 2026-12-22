@@ -46,7 +46,7 @@ test('a Fahrenheit file is refused in Latin-1 too, not read as Celsius', () => {
   assert.equal(code(latin1('timestamp,Temperature (°F)\n2026-01-13 10:00,41\n2026-01-13 10:10,41\n')), 'unit');
 });
 
-test('a file that states no unit, and a reading beyond the sensor, are still refused', () => {
-  assert.equal(code('1,2019-04-29,15:28:21,26.7,\n2,2019-04-29,15:38:21,4.6,\n'), 'no-header');
+test('a file that states no unit, and a reading beyond the sensor, are not read as they are', () => {
+  assert.equal(code('1,2019-04-29,15:28:21,26.7,\n2,2019-04-29,15:38:21,4.6,\n'), 'unit-unconfirmed');
   assert.equal(code(latin1('Index,Date,Time,Readings (°C),Type\n1,2019-04-29,15:28:21,5,\n2,2019-04-29,15:38:21,> 85.0,\n')), 'bad-temperature');
 });

@@ -49,7 +49,8 @@ export async function assessExcursion(io, { issueKey }) {
   return {
     ...base, assessed: true,
     recommendation: { outcome: latest.verdict.outcome, rule: latest.verdict.rule, ruleName: latest.verdict.ruleName, reason: latest.verdict.reason },
-    file: { name: latest.filename, assessedAt: iso(latest.appliedAt), readings: latest.stats.count, firstReadingAt: iso(latest.stats.firstAt), lastReadingAt: iso(latest.stats.lastAt), gapsInData: latest.gaps.length },
+    file: { name: latest.filename, assessedAt: iso(latest.appliedAt), readings: latest.stats.count, firstReadingAt: iso(latest.stats.firstAt), lastReadingAt: iso(latest.stats.lastAt), gapsInData: latest.gaps.length,
+      ...(latest.unitConfirmed && { unitConfirmed: { unit: latest.unitConfirmed.unit, byAccountId: latest.unitConfirmed.by, at: iso(latest.unitConfirmed.at), reason: latest.unitConfirmed.reason } }) },
     warmTime: { addedByThisFile: span(latest.tab.addedMinutes), usedAfterThisFile: span(latest.tab.usedMinutes), leftAfterThisFile: span(latest.tab.balanceMinutes), budget: span(latest.tab.budgetMinutes), overdrawn: latest.tab.balanceMinutes < 0 },
     temperatures: { lowestC: latest.stats.minC, highestC: latest.stats.maxC, meanKineticC: latest.mktC },
     excursions: latest.excursions.map((x) => ({ direction: x.direction === 'warm' ? 'above range' : 'below range', from: iso(x.start), to: iso(x.end), ...span(x.minutes), peakC: x.peakC })),

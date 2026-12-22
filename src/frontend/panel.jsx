@@ -256,6 +256,39 @@ const Quality = ({ quality }) => {
   );
 };
 
+/** The file states no unit. Who said it is in °C, and how they know. */
+const UnitConfirmed = ({ confirmed }) => (confirmed ? (
+  <SectionMessage appearance="information" title="A person confirmed the unit: °C">
+    <Text>The file states no unit. How they know: {confirmed.reason}</Text>
+    <Inline space="space.100" alignBlock="center"><Text size="small">Confirmed on {when(confirmed.at)} by</Text><User accountId={confirmed.by} /></Inline>
+    <Text size="small">Cold Tab does not close this ticket by rule. A person signs off.</Text>
+  </SectionMessage>
+) : null);
+
+/** A file with no header row: what was read, and the one thing a person can do about it here. */
+const ConfirmUnit = ({ error, busy, act }) => {
+  const [reason, setReason] = useState('');
+  const { attachmentId, fileHash, filename, message, preview } = error;
+  const { length } = reason.trim();
+  return (
+    <Stack space="space.100">
+      <SectionMessage appearance="warning" title={`Is ${filename} in °C?`}>
+        <Text>{message}</Text>
+        <Text>Lowest {preview.lowest}, highest {preview.highest}, in {preview.count} readings. If these are °F, export the file again in °C.</Text>
+      </SectionMessage>
+      <DynamicTable
+        head={head('Time in the file', 'Read as the temperature')}
+        rows={preview.rows.map((r, i) => ({ key: `p${i}`, cells: cells(r.time, String(r.value)) }))}
+      />
+      <Label labelFor={`unit-${attachmentId}`}>How do you know the readings are in °C? (10 to 300 characters)</Label>
+      <Textfield id={`unit-${attachmentId}`} placeholder="For example: Logger is set to °C, manual page 4" defaultValue={reason} onChange={field(setReason)} />
+      <Inline>
+        <LoadingButton appearance="primary" isLoading={busy} isDisabled={length < 10 || length > 300} onClick={() => act('confirmUnit', { attachmentId, fileHash, reason })}>Confirm °C and assess</LoadingButton>
+      </Inline>
+    </Stack>
+  );
+};
+
 const OUTCOMES_AFTER = [
   { label: 'The batch was used', value: 'used' },
   { label: 'The batch was scrapped', value: 'scrapped' },
@@ -562,11 +595,11 @@ export const Panel = () => {
       </Inline>
       {profile.notes ? <Text size="small">{profile.notes}</Text> : null}
       <Goals goals={view.goals} goalUpdate={view.goalUpdate} />
-      {view.ticket.errors.map((e) => (
+      {view.ticket.errors.map((e) => (e.preview ? <ConfirmUnit key={e.attachmentId} error={e} busy={busy} act={act} /> : (
         <SectionMessage key={`${e.at}`} appearance="error" title={`Could not read ${e.filename}`}>
           <Text>{e.message}</Text>
         </SectionMessage>
-      ))}
+      )))}
       {latest ? (
         <>
           <EvidenceReview review={view.review} />
@@ -574,6 +607,7 @@ export const Panel = () => {
           <Verdict latest={latest} />
           <StressTest stress={latest.stress} />
           <Quality quality={latest.quality} />
+          <UnitConfirmed confirmed={latest.unitConfirmed} />
           <Tab view={view} />
           <SignOff key={view.review.revision} view={view} busy={busy} act={act} />
           {['current', 'automatic'].includes(view.review.status) ? <FollowUp view={view} busy={busy} act={act} /> : null}

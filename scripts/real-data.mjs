@@ -35,13 +35,14 @@ function classify(path) {
   return { phase, post: code[1] + code[2], role: code[3] ?? code[4] };
 }
 
-/** 224 exports have no header row, so the app refuses them. The study adds the header the other exports carry. */
+/** 224 exports have no header row, so the app does not read them as given. The study adds the header the other exports carry. */
 function withHeader(bytes) {
   const rows = bytes.toString('utf8').replace(/^\ufeff/, '').split(/\r?\n/).filter((l) => l.trim() && !l.startsWith('Note: '));
   return rows.every((l) => /^\d+,\d{4}-\d{2}-\d{2},/.test(l)) ? `Index,Date,Time,Temperature (°C),Type\n${rows.join('\n')}\n` : null;
 }
 
-const attempt = (input) => { try { return { ...parseLoggerCsv(input), code: 'read' }; } catch (e) { return { code: e.code ?? e.message }; } };
+const isHeaderless = (bytes) => withHeader(bytes) !== null;
+const attempt = (input, options) => { try { return { ...parseLoggerCsv(input, options), code: 'read' }; } catch (e) { return { code: e.code ?? e.message }; } };
 
 function nearest(readings, t) {
   let lo = 0;
@@ -135,6 +136,8 @@ const root = process.argv[2];
 if (!root) throw new Error('Give the folder that holds the unzipped dataset.');
 const paths = readdirSync(root, { recursive: true }).filter((f) => f.endsWith('.csv')).sort();
 const asGiven = {};
+const confirmed = {}; // files without a header, once a person confirms °C
+let confirmedAccepted = 0;
 const refusedInside = {};
 const roles = {};
 const unclassified = [];
@@ -146,8 +149,13 @@ for (const path of paths) {
   else unclassified.push(basename(path));
   let parsed = attempt(bytes);
   add(asGiven, parsed.code);
-  const headerAdded = parsed.code === 'no-header';
-  if (headerAdded) parsed = attempt(withHeader(bytes) ?? '');
+  const headerAdded = isHeaderless(bytes);
+  if (headerAdded) {
+    const asC = attempt(bytes, { confirmedUnit: 'C' });
+    add(confirmed, asC.code);
+    if (asC.readings?.length <= MAX_READINGS && bytes.length <= MAX_FILE_BYTES) confirmedAccepted += 1;
+    parsed = attempt(withHeader(bytes) ?? '');
+  }
   if (parsed.code !== 'read' && (what?.role === 'I' || what?.role === 'S')) add(refusedInside, parsed.code);
   files.push({ path, bytes, what, headerAdded, readings: parsed.readings ?? null });
 }
@@ -245,6 +253,7 @@ const report = {
     csvFiles: paths.length, readByTheParserAsGiven: asGiven,
     acceptedByTheAppAsGiven: files.filter((f) => !f.headerAdded && f.readings && f.readings.length <= MAX_READINGS && f.bytes.length <= MAX_FILE_BYTES).length,
     headerAddedByThisScript: files.filter((f) => f.headerAdded).length, usableInThisStudy: files.filter((f) => f.readings).length,
+    filesWithoutHeaderOnceCelsiusIsConfirmed: { readByTheParser: confirmed, acceptedByTheApp: confirmedAccepted },
     unitCheckOfFilesWithoutHeader: sameUnit,
     overTheAppsReadingLimit: files.filter((f) => f.readings?.length > MAX_READINGS).length, overTheAppsSizeLimit: files.filter((f) => f.bytes.length > MAX_FILE_BYTES).length,
   },
