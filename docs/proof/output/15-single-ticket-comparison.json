@@ -1,0 +1,91 @@
+{
+  "population": "All four synthetic onboarding logger files plus the late-file walkthrough. One batch appears twice.",
+  "method": "Each file runs through the same production rules and sample profile twice. The single-ticket run starts with zero prior warm minutes and no earlier files. The cumulative run includes the recorded initial exposure and preceding files for the same batch.",
+  "interpretation": "Recommendations on designed examples. No independent ground truth, practitioner timing, financial outcomes or estimates of field performance.",
+  "filesCompared": 5,
+  "distinctBatches": 4,
+  "changedRecommendations": 3,
+  "distinctBatchesWithChanges": 2,
+  "files": [
+    {
+      "batchId": "SAMPLE-LOT-A",
+      "filename": "sample-small-slip.csv",
+      "initialWarmMinutes": 0,
+      "earlierLoggerFiles": 0,
+      "singleTicket": {
+        "recommendation": "release",
+        "rule": "in-budget",
+        "minutesLeft": 700
+      },
+      "cumulative": {
+        "recommendation": "release",
+        "rule": "in-budget",
+        "minutesLeft": 700
+      }
+    },
+    {
+      "batchId": "SAMPLE-LOT-B",
+      "filename": "sample-bad-handover.csv",
+      "initialWarmMinutes": 480,
+      "earlierLoggerFiles": 0,
+      "singleTicket": {
+        "recommendation": "release",
+        "rule": "in-budget",
+        "minutesLeft": 538
+      },
+      "cumulative": {
+        "recommendation": "hold",
+        "rule": "low-balance",
+        "minutesLeft": 58
+      }
+    },
+    {
+      "batchId": "SAMPLE-LOT-C",
+      "filename": "sample-last-straw.csv",
+      "initialWarmMinutes": 660,
+      "earlierLoggerFiles": 0,
+      "singleTicket": {
+        "recommendation": "release",
+        "rule": "in-budget",
+        "minutesLeft": 600
+      },
+      "cumulative": {
+        "recommendation": "reject",
+        "rule": "overdrawn",
+        "minutesLeft": -60
+      }
+    },
+    {
+      "batchId": "SAMPLE-LOT-D",
+      "filename": "sample-near-miss.csv",
+      "initialWarmMinutes": 0,
+      "earlierLoggerFiles": 0,
+      "singleTicket": {
+        "recommendation": "release",
+        "rule": "in-budget",
+        "minutesLeft": 720
+      },
+      "cumulative": {
+        "recommendation": "release",
+        "rule": "in-budget",
+        "minutesLeft": 720
+      }
+    },
+    {
+      "batchId": "SAMPLE-LOT-B",
+      "filename": "sample-late-logger.csv",
+      "initialWarmMinutes": 480,
+      "earlierLoggerFiles": 1,
+      "singleTicket": {
+        "recommendation": "release",
+        "rule": "in-budget",
+        "minutesLeft": 600
+      },
+      "cumulative": {
+        "recommendation": "reject",
+        "rule": "overdrawn",
+        "minutesLeft": -62
+      }
+    }
+  ]
+}
