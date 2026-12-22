@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import {
   Checkbox, Code, DynamicTable, Heading, Inline, Label, Link, LoadingButton, Lozenge, SectionMessage, Select, Spinner, Stack, Text, Textfield, UserPicker,
 } from '@forge/react';
-import { call, cells, ErrorNote, field, head, useScreen, when } from './shared';
+import { BrandHeader, call, cells, ErrorNote, field, head, useScreen, when } from './shared';
 
 const KINDS = [
   { label: 'Real: taken from a document I can link to', value: 'real' },
@@ -359,6 +359,7 @@ export const Admin = () => {
   if (!view) return error ? <ErrorNote error={error} /> : <Spinner label="Loading Cold Tab settings" />;
   return (
     <Stack space="space.400">
+      <BrandHeader />
       <ErrorNote error={error} />
       <Health />
       <Samples view={view} busy={busy} act={act} />

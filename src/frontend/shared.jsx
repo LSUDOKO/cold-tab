@@ -1,8 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { invoke } from '@forge/bridge';
-import { Box, Heading, Inline, Lozenge, SectionMessage, Stack, Text, xcss } from '@forge/react';
+import { Box, Heading, Image, Inline, Lozenge, SectionMessage, Stack, Text, xcss } from '@forge/react';
+
+import header from './header.png';
 
 export { fmtMinutes } from '../engine/verdict.js';
+
+/** The brand strip at the top of the overview and settings pages. Source: docs/brand/app-header.html */
+export const BrandHeader = () => (
+  <Image src={header} width="100%" alt="Cold Tab. A running tab of warm time for every batch of medicine. Release, hold or reject: a person signs." />
+);
 
 /** Calls a resolver and turns a returned `{ error }` into a thrown error. */
 export async function call(name, payload) {
