@@ -18,7 +18,8 @@ export { LOGGER_TOLERANCE, shiftReadings, STRESS_METHOD, stressTest, stressText 
 export { classifyExcursions, SHAPE_RULES, SHAPES } from './fingerprint.js';
 
 // 1.1.0 added the one-time allowance rule. Profiles without `allowance: 'one-time'` give the same results as 1.0.0.
-export const ENGINE_VERSION = '1.1.0';
+// 1.2.0 lets a profile leave out the mean kinetic temperature. Profiles without `useMkt: false` give the same results as 1.1.0.
+export const ENGINE_VERSION = '1.2.0';
 
 const round2 = (x) => Math.round(x * 100) / 100;
 

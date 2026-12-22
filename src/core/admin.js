@@ -48,7 +48,8 @@ export async function saveProfile(io, input) {
     profile.source = { ...profile.source, quote: existing.source.quote, ...(existing.source.alsoListedIn ? { alsoListedIn: existing.source.alsoListedIn } : {}) };
   }
   // The procedure page is not a limit, so it is kept as it was; it is set with linkProcedurePage.
-  const saved = { ...profile, id, procedurePage: existing?.procedurePage ?? null, version: (existing?.version ?? 0) + 1, updatedAt: io.now() };
+  // The settings form does not show `useMkt`, so an edit keeps it.
+  const saved = { ...profile, ...((input.useMkt ?? existing?.useMkt) === false ? { useMkt: false } : {}), id, procedurePage: existing?.procedurePage ?? null, version: (existing?.version ?? 0) + 1, updatedAt: io.now() };
   await io.kv.set(keys.profile(id), saved);
   return saved;
 }

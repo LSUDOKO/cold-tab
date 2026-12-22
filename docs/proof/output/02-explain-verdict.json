@@ -166,7 +166,7 @@
     "batchBalanceMinutes": 58
   },
   "repeatable": {
-    "engineVersion": "1.1.0",
+    "engineVersion": "1.2.0",
     "profileVersion": 1,
     "fileFingerprint": "ff2b2b423f6963264d241c827a386637c4e2ab4619e8d7a528fbac3a5d5b9a20"
   },

@@ -12,11 +12,13 @@ const H = 3600000;
 const T0 = Date.UTC(2026, 11, 5);
 /** Hourly readings at 5 °C, with 30 °C for each [fromHour, toHour) span given. */
 const hourly = (hours, ...warm) => Array.from({ length: hours + 1 }, (_, h) => ({ t: T0 + h * H, c: warm.some(([a, b]) => h >= a && h < b) ? 30 : 5 }));
+const oneTime = REFERENCE_PROFILES.filter((p) => p.allowance === 'one-time');
+const labels = REFERENCE_PROFILES.filter((p) => p.allowance === 'cumulative');
 const gardasil = { ...REFERENCE_PROFILES[0], version: 1 };
 
 test('the sourced profiles are valid, real, quoted and one-time', () => {
-  assert.equal(ENGINE_VERSION, '1.1.0');
-  for (const p of REFERENCE_PROFILES) {
+  assert.equal(ENGINE_VERSION, '1.2.0');
+  for (const p of oneTime) {
     assert.deepEqual(validateProfile(p), [], p.id);
     assert.equal(p.source.kind, 'real');
     assert.match(p.source.url, /^https:\/\/extranet\.who\.int\/prequal\//);
@@ -25,7 +27,7 @@ test('the sourced profiles are valid, real, quoted and one-time', () => {
     assert.equal(p.absoluteMaxC, 40);
     assert.equal(p.autoCloseMaxMinutes, 0, 'every excursion on an allowance goes to a person');
   }
-  assert.deepEqual(REFERENCE_PROFILES.map((p) => p.budgetMinutes), [96 * 60, 15 * 24 * 60]);
+  assert.deepEqual(oneTime.map((p) => p.budgetMinutes), [96 * 60, 15 * 24 * 60]);
   assert.deepEqual(validateProfile({ ...gardasil, allowance: 'twice' }), ['The allowance must be cumulative or one-time.']);
 });
 
@@ -65,7 +67,7 @@ test('sample data loads the sourced profiles beside the sample ones, without a s
   const io = fakeIo();
   await loadSamples(io, 'CCD');
   const hub = await hubView(io);
-  assert.deepEqual(hub.profiles.filter((p) => p.source.kind === 'real').map((p) => p.id).sort(), ['who-gardasil-9', 'who-menfive']);
+  assert.deepEqual(hub.profiles.filter((p) => p.source.kind === 'real').map((p) => p.id).sort(), ['us-comirnaty-syringe', 'us-gardasil-9', 'us-prevnar-20', 'who-gardasil-9', 'who-menfive']);
 
   await createBatch(io, { id: 'HPV-LOT-1', productProfileId: 'who-gardasil-9' });
   const a = await io.jira.createIssue({ projectKey: 'CCD', summary: 'Outreach day 1' });
@@ -92,4 +94,35 @@ test('re-saving a sourced profile keeps its quote while the link is the same', a
   assert.equal(saved.allowance, 'one-time');
   const moved = await saveProfile(io, { ...stored, source: { ...rest, url: 'https://example.org/other.pdf' } });
   assert.equal(moved.source.quote, undefined, 'a new document needs its own quote');
+});
+
+test('the US label profiles count every excursion against one total', () => {
+  assert.deepEqual(labels.map((p) => [p.id, p.budgetMinutes / 60, p.absoluteMaxC]), [['us-gardasil-9', 72, 25], ['us-prevnar-20', 96, 25], ['us-comirnaty-syringe', 12, 25]]);
+  for (const p of labels) {
+    assert.deepEqual(validateProfile(p), [], p.id);
+    assert.equal(p.singleExcursionMaxMinutes, null);
+    assert.equal(p.autoCloseMaxMinutes, 0);
+  }
+  // Four trips of 20 hours at 20 °C. The label allows each one; together they pass 72 hours.
+  const profile = { ...labels[0], version: 1 };
+  const batch = { budgetMinutes: profile.budgetMinutes };
+  const trip = (n) => hourly(48, [10, 30]).map((r) => ({ t: r.t + n * 72 * H, c: r.c === 30 ? 20 : r.c }));
+  const entries = [];
+  const outcomes = [0, 1, 2, 3].map((n) => {
+    const alone = assess({ readings: trip(n), fileHash: `a${n}`, profile, batch });
+    const onTab = assess({ readings: trip(n), fileHash: `t${n}`, profile, batch, entries });
+    entries.push(onTab);
+    return [alone.verdict.outcome, onTab.verdict.outcome, onTab.verdict.rule];
+  });
+  assert.deepEqual(outcomes, [['release', 'release', 'in-budget'], ['release', 'release', 'in-budget'], ['release', 'hold', 'low-balance'], ['release', 'reject', 'overdrawn']]);
+  const { useMkt, ...withMkt } = profile;
+  assert.equal(assess({ readings: trip(0), fileHash: 'm', profile: withMkt, batch }).verdict.rule, 'mkt-high', 'other profiles keep the rule');
+});
+
+test('editing a US label profile in settings keeps the mean temperature rule off', async () => {
+  const io = fakeIo();
+  await loadSamples(io, 'CCD');
+  const { useMkt, ...form } = await io.kv.get('profile:us-gardasil-9');
+  assert.equal(useMkt, false);
+  assert.equal((await saveProfile(io, form)).useMkt, false);
 });

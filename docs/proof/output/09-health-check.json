@@ -1,11 +1,11 @@
 {
-  "at": 1796860858000,
+  "at": 1796860861000,
   "status": "warn",
   "checks": [
     {
       "name": "Product profiles",
       "status": "warn",
-      "detail": "5 profile(s); 3 use sample limits, not a manufacturer's.",
+      "detail": "8 profile(s); 3 use sample limits, not a manufacturer's.",
       "fix": "Add the real source to each profile before using it for real batches."
     },
     {
@@ -47,7 +47,7 @@
     {
       "name": "Schema version",
       "status": "ok",
-      "detail": "Stored data is at schema 2, the version this code expects. Engine 1.1.0.",
+      "detail": "Stored data is at schema 2, the version this code expects. Engine 1.2.0.",
       "fix": null
     },
     {
