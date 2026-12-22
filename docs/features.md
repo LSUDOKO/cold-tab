@@ -15,6 +15,7 @@
 | Feature | Behaviour and limits | Source | Evidence |
 | --- | --- | --- | --- |
 | CSV intake | Reads supported time/temperature columns, rejects Fahrenheit and conflicting simultaneous readings, normalizes exact duplicates | `src/engine/parse.js` | `test/engine.test.mjs`, `test/core.test.mjs` |
+| Unit confirmed by a person | A file with a clear layout but no header row shows what was read and asks for °C and how the person knows. The answer is kept with the file, in the panel, the Jira comment and the reports. Such a ticket is never closed by rule | `src/core/intake.js`, `src/frontend/panel.jsx` | `test/confirm-unit.test.mjs`; not yet seen on a live site |
 | Excursions | Interpolates threshold crossings, identifies gaps, tracks warm and cold intervals | `src/engine/excursions.js` | Engine tests |
 | Running tab | Union of warm intervals across files plus prior exposure; budget fixed when batch created | `src/engine/tab.js`, `src/core/intake.js` | Engine/core tests; live proof 10 |
 | Deduplication | Entry keyed by batch and file fingerprint, independent of attachment filename/ticket | `src/core/intake.js` | Core test: same file on another ticket |
