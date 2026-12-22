@@ -26,7 +26,7 @@ The fake clock starts at 10 December 2026 UTC; timestamps in the JSON are fixtur
 | [15-single-ticket-comparison.json](15-single-ticket-comparison.json) | The five sample files with and without batch history: three recommendations change |
 | [16-logger-recheck.json](16-logger-recheck.json) | Logger SAMPLE-LOG-1 found to read 0.3 °C low: two files corrected, the signed near miss is at risk (Release becomes Hold), the small slip stands. After the review is opened, the validator changes from allow to refuse |
 | [17-real-vaccine-carriers.json](17-real-vaccine-carriers.json) | The same engine on public recordings from vaccine carriers. [Method and limits](../../real-data.md) |
-| [test-run.txt](test-run.txt) | Historical automated test capture, 103 passing cases |
+| [test-run.txt](test-run.txt) | Automated test capture, 22 December 2026, 188 passing cases |
 
 ## Execution order matters
 

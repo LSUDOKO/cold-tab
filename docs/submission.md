@@ -42,7 +42,7 @@ Cold Tab is for the quality lead who has to sign. It is a release desk inside Ji
 
 **Try it now, nothing to install:** [cold-tab.adoranto737.workers.dev/try](https://cold-tab.adoranto737.workers.dev/try) runs the app's own engine files on our two sample cases or on your logger file.
 
-1. **It keeps the tab.** Attach a logger file to a ticket. Its warm time is counted once against the batch, across every ticket. Nine fixed rules recommend release, hold or reject, and name the rule that decided. Any medicine with a limit on its time out of range fits. Two real vaccines, Gardasil 9 and MenFive, come with limits from their WHO-prequalified package inserts.
+1. **It keeps the tab.** Attach a logger file to a ticket. Its warm time is counted once against the batch, across every ticket. Nine fixed rules recommend release, hold or reject, and name the rule that decided. This is how real labels work: in the US, Gardasil 9 allows 72 hours out of the refrigerator in total, Prevnar 20 allows 96, and Comirnaty syringes 12. All three are built in, with their sources.
 2. **It says how sure it is.** The rules run again with the readings shifted in 0.01 °C steps, up to the ±0.5 °C that WHO allows a logger to be off. In our near miss no alarm would sound, yet 0.21 °C turns Release into Hold.
 3. **It takes back a signature that no longer fits.** A late file on another ticket puts batch B 62 minutes over. The earlier release now reads "Review required", and with our workflow validator Jira refuses the move to Released until someone signs again. We ran exactly this on our live Jira site: signed, overtaken, rejected on both files.
 4. **It traces a failed logger.** Type the serial and the error found at calibration. Every batch that relied on it is replayed. Cold Tab lists the releases at risk and the rejections that may have been wrong, and one press reopens them. Stored readings are never rewritten.
@@ -55,7 +55,8 @@ We took 526 public logger files from vaccine carriers in Nepal (PATH and BP Koir
 
 - **They broke our parser first.** It read none of them. It now reads 287 as they are. Most of the others never say °C or °F, and guessing could release a ruined batch, so the app shows what it read and asks a person who knows. With that answer on record it can assess 129 more. On the way we found our own parser reading a °F file as °C, and fixed it.
 - **The stress test earned its place.** Of 239 eight-hour trips that our sample limits would release, 14 change with a logger error within ±0.5 °C. A plain pass or fail would never show it.
-- **What it cannot show.** The files have no batch histories, so they cannot prove how often a running tab decides. We assumed one batch on every trip, at three trip lengths: the tab alone changed the answer in 0 of 296, 0 of 274 and 3 of 423 batches. Usually one bad trip had already stopped the batch. A stability budget is still cumulative, so somebody has to keep the count, and this data backs the logger check more than the tab. Every figure is in [the write-up](https://github.com/LSUDOKO/cold-tab/blob/main/docs/real-data.md).
+- **The running tab changes decisions.** We followed each carrier from trip to trip, with the limits on three real US labels. With Comirnaty syringes' 12 hours in total, 37 of 236 batches were stopped only by their earlier trips; each trip alone was allowed. With Gardasil 9's 72 hours and Prevnar 20's 96 hours it was 1 and 0 in the same test, and 22 of 327 and 16 of 320 over longer trips.
+- **What it cannot show.** The files have no batch histories, so one batch on every trip is our assumption, and the carriers did not hold these products. With our own invented sample limits, the tab alone decided only 3 of 423 batches at best. Every figure is in [the write-up](https://github.com/LSUDOKO/cold-tab/blob/main/docs/real-data.md).
 
 ## Designed for the moment of signing
 
@@ -65,7 +66,7 @@ The overview opens on **Needs a decision**: the most urgent ticket first, each w
 
 Everything runs on Forge: UI Kit, storage, triggers, a workflow validator, a Rovo agent and an MCP server. There is no outside backend and no outbound access.
 
-The engine is plain JavaScript with no Forge imports, so the same files run in the app, in 186 tests, on real logger recordings and [in your browser](https://cold-tab.adoranto737.workers.dev/try). Each batch has one evidence record with a lock and a revision number. The signature, the validator, the Confluence report and the agent all check that revision. That is why a late file and a failed calibration need only one rule for "this signature is out of date".
+The engine is plain JavaScript with no Forge imports, so the same files run in the app, in 188 tests, on real logger recordings and [in your browser](https://cold-tab.adoranto737.workers.dev/try). Each batch has one evidence record with a lock and a revision number. The signature, the validator, the Confluence report and the agent all check that revision. That is why a late file and a failed calibration need only one rule for "this signature is out of date".
 
 The Teamwork Graph changes what the app does: the owner of the product's procedure page becomes the approver, and the route's team gets the corrective ticket.
 

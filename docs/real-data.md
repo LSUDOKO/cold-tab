@@ -56,10 +56,24 @@ We ran the app's own parser, rules and stress test on temperature files recorded
 
 In those 3 cases the trip alone would have been released, and the running tab said hold on the fourth, fourth and fifth trip. So the rule can matter on real temperatures, but here it did so rarely, and not at all in the main window. A single bad trip was by far the more common reason to stop. The heat indicator on a vial is also a running record; Cold Tab adds the files, the reasons and the signature.
 
+**With the limits on real labels.** Our sample limits include an invented rule: hold after 4 hours in one excursion. The US labels of three vaccines have no such rule. They limit the *total* time between 8 and 25 °C over every excursion: [Gardasil 9](https://www.merck.com/product/usa/pi_circulars/g/gardasil_9/gardasil_9_pi.pdf) 72 hours, [Prevnar 20](https://www.pfizermedical.com/prevnar-20/storage-handling) 96 hours, [Comirnaty prefilled syringes](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=48c86164-de07-4041-b9dc-f2b5744714e5) 12 hours. So we followed the same trips again with those limits. We added this after seeing the results above; the products, windows and rules were [committed](https://github.com/LSUDOKO/cold-tab/pull/46/commits) before this part was run, and every result is shown.
+
+Batches stopped **only by earlier trips**, out of all assumed batches. In brackets: those over the label's own limit. The rest were held for review because less than a quarter of the limit was left, which is Cold Tab's policy and not the label's.
+
+| Limits used | Main: 8 h from cold | 24 h from cold | 24 h with cool-down |
+| --- | --- | --- | --- |
+| Comirnaty prefilled syringe, 12 h in total | **37 of 236** (22) | 1 of 267 (1) | 9 of 410 (3) |
+| Gardasil 9, 72 h in total | 1 of 204 (0) | 15 of 214 (0) | 22 of 327 (2) |
+| Prevnar 20, 96 h in total | 0 of 204 (0) | 9 of 209 (0) | 16 of 320 (0) |
+| Our invented sample limits | 0 of 296 (0) | 0 of 274 (0) | 3 of 423 (0) |
+
+The count matters most when the limit is short compared with a trip. With 12 hours in total and 8-hour trips, 26 of the 37 batches were stopped on their second trip: each trip was allowed, the two together were not. With 72 or 96 hours it takes three trips or more. The carriers did not hold these products; this shows what the labels' limits do on real temperatures, not what happened to any vaccine.
+
 **Speed.** The five largest files (8,031 readings, about 305 KB) each took under 0.2 s to parse, 0.01 s to judge and 0.6 s to stress test, on one busy laptop. A 24-hour window is far smaller.
 
 ## What this does not show
 
+- How often one batch really makes several trips. The order of the trips is real; one batch on all of them is our assumption.
 - Nothing about whether any vaccine was good or bad. The recommendations have no outcome to be compared with.
 - When vaccine was inside. The logbooks are not in the dataset. Many rejects are probably carriers opened and emptied after a session, more so in the 24-hour windows. Do not read them as vaccine loss.
 - A fair test of the carriers. They are specified for 0 to 10 °C, and we applied 2 to 8 °C. In Phase 1 (381 of the 461 main windows) they held dummy vaccine; only Phase 2 (80) carried real vaccine.

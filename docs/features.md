@@ -22,6 +22,7 @@
 | Ordered verdict | First of nine rules wins: maximum, freeze, overdraw, one-time repeat, gaps, single excursion, low balance, MKT, in budget | `src/engine/verdict.js` | Engine tests; [rule walk](proof/output/02-explain-verdict.json) |
 | Recalculation | Re-runs stored readings/profile/earlier entries; reports reproducibility, does not hide mismatch | `src/core/report.js`, `src/core/intake.js` | Report tests, live proof 17 |
 | One-time profiles | Repeated excursions hold; no MKT rule; sourced allowances describe what the model does not check | `src/core/profiles.js` | Sourced-profile tests, live proof 14/15 |
+| US label profiles | Gardasil 9 (72 h), Prevnar 20 (96 h) and Comirnaty prefilled syringe (12 h) limit the total time at 8 to 25 °C. No single-excursion or MKT rule, as the labels give none. Each profile names what is not tracked | `src/core/profiles.js` | `test/sourced-profiles.test.mjs`, [study](real-data.md); not yet seen on a live site |
 
 ## Decision insight
 

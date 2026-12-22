@@ -137,7 +137,7 @@ Checked on 11 and 13 December 2026 on a Jira development site, with the app depl
 | A signed decision saves a report page in Confluence, links it on the ticket, and the re-run check reports the same verdict | Pass |
 | A customer request that names one batch is linked and assessed; the customer answer is public and the verdict note is internal; a request with no batch number is not guessed | Pass |
 | The Excursion Analyst agent appears in Rovo chat, calls the tools, and its draft for the hold sample quotes 3 h 2 min (182 minutes) added and 58 min left, as the panel shows; it refuses to change a verdict | Pass |
-| After an upgrade, **Add new sample data** adds the two sourced profiles and the earlier sample trips, and creates no ticket | Pass |
+| After an upgrade, **Add new sample data** adds the sourced profiles (two at the time) and the earlier sample trips, and creates no ticket | Pass |
 | A procedure page linked to a product: the page owner, read from the Teamwork Graph, becomes the approver and the assignee of an open ticket, and the ticket gets a comment saying why | Pass |
 | The team list for a route and the team's members are read from the Teamwork Graph | Pass |
 | Route memory flags the sample route (3 incidents within 60 days) and opens one corrective-action ticket; the ticket panel links it | Pass |
