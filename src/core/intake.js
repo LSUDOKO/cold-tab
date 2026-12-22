@@ -210,6 +210,7 @@ export async function contextLozenge(io, issue) {
   const latest = latestFor(await entriesOf(io.kv, ticket.batchId), String(issue.id));
   if (!latest) return { label: 'No file yet', type: 'new' };
   const { outcome } = latest.verdict;
+  if (outcome === 'release' && latest.stress?.status === 'sensitive') return { label: 'Release, sensitive', type: 'moved' };
   return { label: `${outcome[0].toUpperCase()}${outcome.slice(1)} advised`, type: ADVISED[outcome] };
 }
 
@@ -237,7 +238,7 @@ async function publish(io, ticket, latest) {
 
 const verdictComment = (entry) =>
   `Cold Tab assessed ${entry.filename}: ${entry.verdict.outcome.toUpperCase()} (${entry.verdict.ruleName}). ${entry.verdict.reason} ` +
-  `This file added ${fmtMinutes(entry.tab.addedMinutes)} of warm time to batch ${entry.batchId}, which now has ${fmtMinutes(entry.tab.balanceMinutes)} left of ${fmtMinutes(entry.tab.budgetMinutes)}. ` +
+  `This file added ${fmtMinutes(entry.tab.addedMinutes)} of warm time to batch ${entry.batchId}, which ${entry.tab.balanceMinutes < 0 ? `is now ${fmtMinutes(-entry.tab.balanceMinutes)} over its ${fmtMinutes(entry.tab.budgetMinutes)} budget` : `now has ${fmtMinutes(entry.tab.balanceMinutes)} left of ${fmtMinutes(entry.tab.budgetMinutes)}`}. ` +
   `${entry.alone?.tabStricter ? `${entry.alone.summary} ` : ''}` +
   `${entry.stress?.status === 'sensitive' ? `${stressText(entry.stress).headline}. ${stressText(entry.stress).lines.join(' ')} ` : ''}` +
   `${entry.quality && entry.quality.status !== 'clean' ? `Data quality: ${entry.quality.checks.filter((c) => c.severity !== 'info').map((c) => c.message).join(' ')} ` : ''}` +
@@ -548,7 +549,8 @@ function chartOf(readings, profile) {
   const stride = Math.max(1, Math.ceil(readings.length / CHART_POINTS));
   const temps = readings.map((r) => r.c);
   const keep = new Set([readings.length - 1, temps.indexOf(Math.max(...temps)), temps.indexOf(Math.min(...temps))]);
-  const multiDay = readings.at(-1).t - readings[0].t > 24 * 3600000;
+  // At exactly 24 h the first and last reading share a clock time, and the chart would join them.
+  const multiDay = readings.at(-1).t - readings[0].t >= 24 * 3600000;
   return readings
     .filter((_, i) => i % stride === 0 || keep.has(i))
     .flatMap((r) => {

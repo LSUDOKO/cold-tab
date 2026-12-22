@@ -34,6 +34,10 @@ What the session changed on the site: batch `DEMO-LOT-9` was created (90 min pri
 | [43](43-hub-incidents.jpg) | Every assessed file with its verdict, including the JSM requests CCR-1 and CCR-2 |
 | [44](44-hub-pre-ship-check-result.jpg) | Pre-ship check result, same numbers as the Rovo draft. The split parent is not offered for shipping |
 | [45](45-hub-product-profiles.jpg) | Product profiles with sources and versions; sample limits badged |
+| [46](46-hub-needs-a-decision.jpg) | Needs a decision: stale releases first, then reject, holds, and the sensitive near miss (COLD-8). 22 December build |
+| [47](47-hub-dispatch-plan.jpg) | Dispatch plan: SAMPLE-LOT-E, with 3 h 40 min left, goes on the gentle City hospital route |
+| [48](48-rovo-dispatch-plan.jpg) | Rovo's answer to "Which batch should go to which route today?", closing notes: a record, not a forecast; sample data; reserves nothing |
+| [49](49-stale-release-blocked-in-jira.jpg) | Jira refuses to move COLD-6 to Done: its signed release has no current evidence record |
 
 Also checked through Jira REST: `coldTabVerdict = "hold"` returns COLD-7, COLD-2, CCR-1; `coldTabOutcome = "used"` returns COLD-1; COLD-1 carries the labels `coldtab-release` and `coldtab-used`.
 

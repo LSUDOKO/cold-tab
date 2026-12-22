@@ -18,11 +18,12 @@ export async function worklist(io) {
     const batch = byBatch.get(t.batchId);
     const latest = latestFor(sorted.filter((e) => e.batchId === t.batchId), t.issueId);
     if (!batch || batch.splitAt || !latest) return [];
-    const recheck = (t.signoff ?? t.previousSignoff)?.decision === 'released' && needsReview(reviewStatus(batch, t, evidence.get(batch.id)));
-    if (!recheck && t.signoff && !needsReview(reviewStatus(batch, t, evidence.get(batch.id)))) return [];
+    const status = reviewStatus(batch, t, evidence.get(batch.id));
+    const recheck = (t.signoff ?? t.previousSignoff)?.decision === 'released' && needsReview(status);
+    if (!recheck && t.signoff && !needsReview(status)) return [];
     return [{
       issueKey: t.issueKey, batchId: batch.id, kind: recheck ? 'recheck' : latest.verdict.outcome, outcome: latest.verdict.outcome, sensitive: latest.stress?.status === 'sensitive',
-      why: recheck ? 'New evidence arrived after the release was signed.' : latest.stress?.status === 'sensitive' ? 'The logger\'s own error could change this recommendation.' : latest.verdict.reason, since: latest.appliedAt,
+      why: recheck ? (status === 'unverified' ? 'The signed release has no record of the evidence it covered.' : 'New evidence arrived after the release was signed.') : latest.stress?.status === 'sensitive' ? 'The logger\'s own error could change this recommendation.' : latest.verdict.reason, since: latest.appliedAt,
     }];
   }).sort((a, b) => ORDER[a.kind] - ORDER[b.kind] || a.since - b.since);
   const visible = [];
