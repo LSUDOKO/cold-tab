@@ -77,4 +77,4 @@ Replace ticket IDs with yours. The agent must quote stored numbers, distinguish 
 
 ## Evidence and help
 
-See [feature catalogue](features.md), [FAQ](faq.md), [support](support.md), and [proof index](proof/README.md). Earlier live screenshots are available; new 4.5.0 browser/keyboard acceptance is pending.
+See [feature catalogue](features.md), [FAQ](faq.md), [support](support.md), and [proof index](proof/README.md). Live screenshots are dated in the proof index. Keyboard and screen-reader acceptance has not been claimed.

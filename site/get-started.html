@@ -272,12 +272,12 @@ h1 .tint,h2 .tint{font-family:var(--didot);font-style:italic;font-weight:400;let
 <section id="release-review"><div class="wrap">
   <h2>Replay a signed release</h2>
   <p><a class="link" href="/video/cold-tab-judge-demo.mp4">Watch the 85-second walkthrough</a> with Jira footage and a labeled sample replay.</p>
-  <p>Use a company-managed test project with sample data. Add <b>Cold Tab release sign-off</b> to a release transition and publish the workflow.</p>
   <ol>
-    <li>Open <b>Warm at the airport handover</b> for SAMPLE-LOT-B. Choose <b>View app actions → Cold Tab</b>. The recommendation is Hold with 58 minutes left. Sign a sample Release with your rationale.</li>
-    <li>Create another ticket, attach the <a class="link" href="/samples/sample-late-logger.csv" download>late logger CSV</a> and link the ticket to SAMPLE-LOT-B. The batch now exceeds its allowance by 62 minutes.</li>
-    <li>Refresh the original ticket. Review its earlier signature and the newly assessed file. Try the protected transition from its starting status. Jira requires a fresh human review.</li>
+    <li>Load the sample data and open <b>Warm at the airport handover</b> for SAMPLE-LOT-B. Choose <b>View app actions → Cold Tab</b>. The recommendation is Hold with 58 minutes left. Sign a sample Release with your reason.</li>
+    <li>In <b>Apps → Cold Tab</b>, press <b>Send the late logger file</b>. It arrives on a second ticket and the batch is now 62 minutes over. You can also attach the <a class="link" href="/samples/sample-late-logger.csv" download>late logger CSV</a> to a ticket of your own and link it to SAMPLE-LOT-B.</li>
+    <li>Open the first ticket again. It says Review required, keeps your earlier signature as history and shows the balance without the late file.</li>
   </ol>
+  <p>To let Jira refuse the release, add <b>Cold Tab release sign-off</b> to a release transition in a company-managed project and publish the workflow. Then try that transition before and after the late file.</p>
 </div></section>
 
 <section id="install"><div class="wrap">

@@ -6,7 +6,7 @@ Cold Tab is decision support, not an automatic clinical release system. Use a de
 
 Use [setup.md](setup.md) for Forge login, deployment and installation. The existing project is already registered; do not register it again. Node 24 is the runtime. Run `npm run check` and `npx forge lint` before deployment. For new permissions/major changes, install with `--upgrade` and obtain organisation approval.
 
-Original feature build: development **4.5.0**, deployed 18 December 2026. Later draft-wording, split-validation, permission-guard and saved-confirmation corrections are local pending the next deploy. No production distribution link is claimed.
+Deployed versions and what was checked live are listed in the [README](../README.md#current-status-and-what-the-proof-means). Judges install through the link in [JUDGES.md](../JUDGES.md).
 
 ## First-run checklist
 
@@ -41,7 +41,7 @@ An admin selects each route's owning team from their teams. Members are cached f
 
 ## Jira workflow, labels and searches
 
-The app maintains the assessment state; it does not create a workflow. In a company-managed workflow, add **Cold Tab release sign-off** to your release transition. It requires `issue.properties['coldtab']?.decision == 'released'`. This is an optional workflow guard, not a tamper-proof signature system. Test your actual transition before relying on it.
+The app maintains the assessment state; it does not create a workflow. In a company-managed workflow, add **Cold Tab release sign-off** to your release transition. It runs a Forge function that reads the stored decision and checks it against the batch's current evidence, so a signature made before a late file no longer passes. This is an optional workflow guard, not a tamper-proof signature system. Test your actual transition before relying on it.
 
 On sign-off, the app attempts a transition whose name matches release/reject. Make the project's workflow compatible. The panel and compact sidebar both reflect stored recommendations/decisions.
 

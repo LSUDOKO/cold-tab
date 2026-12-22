@@ -23,6 +23,9 @@ The fake clock starts at 10 December 2026 UTC; timestamps in the JSON are fixtur
 | [12-late-evidence-release-review.json](12-late-evidence-release-review.json) | A second ticket adds 120 minutes, bringing the signed batch from +58 to −62 minutes. The validator changes from allow to refuse, Rovo/MCP return review required, and re-uploading the same file creates no new assessment |
 | [13-stress-test-near-miss.json](13-stress-test-near-miss.json) | A file that never left the range still gets Release, but 0.21 °C of logger error would make it Hold. Status `sensitive`, not closed by rule |
 | [14-dispatch-plan.json](14-dispatch-plan.json) | Seven batches (six samples and one test batch) against two routes. The batch with 3 h 40 min left goes on the gentle route, one with 11 h left on the hard one; overdrawn and undecided batches are not plannable |
+| [15-single-ticket-comparison.json](15-single-ticket-comparison.json) | The five sample files with and without batch history: three recommendations change |
+| [16-logger-recheck.json](16-logger-recheck.json) | Logger SAMPLE-LOG-1 found to read 0.3 °C low: two files corrected, the signed near miss is at risk (Release becomes Hold), the small slip stands. After the review is opened, the validator changes from allow to refuse |
+| [17-real-vaccine-carriers.json](17-real-vaccine-carriers.json) | The same engine on public recordings from vaccine carriers. [Method and limits](../../real-data.md) |
 | [test-run.txt](test-run.txt) | Historical automated test capture, 103 passing cases |
 
 ## Execution order matters

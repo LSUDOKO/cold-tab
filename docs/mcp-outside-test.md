@@ -2,7 +2,7 @@
 
 ## Status: not yet run
 
-The Forge `rovo:mcp` module exposes seven tools; the first six are deployed in Forge development 4.6.0. Inside Jira, the Rovo agent calling the same tools was verified live ([34](proof/34-rovo-impact-assessment.jpg), [36](proof/36-rovo-pre-ship-clearance.jpg)). Direct core tests pass and [output files](proof/output/) are available. **There is no completed authenticated outside-client session or external transcript yet.** The current assistant session has no connected Atlassian MCP tools. A direct function test is not an MCP end-to-end test.
+The Forge `rovo:mcp` module exposes eight tools; the first six are deployed in Forge development 4.6.0. Inside Jira, the Rovo agent calling the same tools was verified live ([34](proof/34-rovo-impact-assessment.jpg), [36](proof/36-rovo-pre-ship-clearance.jpg)). Direct core tests pass and [output files](proof/output/) are available. **There is no completed authenticated outside-client session or external transcript yet.** The current assistant session has no connected Atlassian MCP tools. A direct function test is not an MCP end-to-end test.
 
 ## Requirements
 
