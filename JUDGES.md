@@ -19,7 +19,7 @@ Everything below uses sample data, labelled as such.
 
 1. Open the ticket it links to, *Warm at the airport handover* (`SAMPLE-LOT-B`). Two excursions each pass on their own, yet the rules say **Hold**: only **58 minutes** are left of the batch's 12 hours. Sign **Release** with a reason such as `Judge exercise: release on the first file.`
 2. Back in the overview, press **Send the late logger file**. It arrives on a second ticket and adds **120 minutes**.
-3. Reopen the first ticket. It now says **Review required**. The batch is **62 minutes over**, your earlier signature is kept as history, and the panel shows what the balance would be without the late file. The overview puts this ticket at the top of **Needs a decision**.
+3. Reopen the first ticket. A new comment says the signed release no longer covers the batch, and the panel says **Review required**. The batch is **62 minutes over**, your earlier signature is kept as history, and the panel shows what the balance would be without the late file. The overview puts this ticket at the top of **Needs a decision**.
 
 ## 2. A logger fails its calibration (2 minutes)
 

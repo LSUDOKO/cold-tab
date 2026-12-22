@@ -35,7 +35,7 @@ test('the late sample file is the published one, byte for byte', async () => {
   assert.ok((await readFile(new URL('../docs/samples/sample-late-logger.csv', import.meta.url))).equals(Buffer.from(SAMPLE_LATE.csv)));
 });
 
-test('replay: the late file makes the signed release stale without writing to the handover ticket', async () => {
+test('replay: the late file makes the signed release stale by itself, and the handover ticket is told once', async () => {
   const { io, handover } = await loaded();
   const steps = { handoverKey: handover.key, signed: false, sent: false, reviewNeeded: false, lateKey: null };
   assert.deepEqual(await stateOf(io), steps);
@@ -49,7 +49,9 @@ test('replay: the late file makes the signed release stale without writing to th
   const [late] = lateTickets(io);
   assert.deepEqual([late.projectKey, late.attachments.map((a) => a.filename)], ['CCD', ['sample-late-logger.csv']]);
   assert.deepEqual(io.data.get(`ticket:${handover.id}`), stored);
-  assert.equal(io.log.comments.filter((c) => c.key === handover.key).length, comments);
+  const told = io.log.comments.filter((c) => c.key === handover.key).slice(comments);
+  assert.equal(told.length, 1);
+  assert.match(told[0].text, /no longer covers batch SAMPLE-LOT-B.*1 h 2 min over/s);
   assert.deepEqual(await stateOf(io), { ...steps, signed: true, sent: true, reviewNeeded: true, lateKey: late.key });
   const lateView = await panelView(io, late);
   assert.deepEqual([lateView.latest.verdict.outcome, lateView.tab.balanceMinutes, lateView.latest.source], ['reject', -62, 'sample']);

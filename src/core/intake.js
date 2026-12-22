@@ -263,6 +263,31 @@ const verdictComment = (entry) =>
   `${entry.quality && entry.quality.status !== 'clean' ? `Data quality: ${entry.quality.checks.filter((c) => c.severity !== 'info').map((c) => c.message).join(' ')} ` : ''}` +
   `${entry.profile?.source?.kind === 'real' ? '' : 'The product limits are sample data, not real product limits. '}${NOTICE}`;
 
+/**
+ * Tells the other signed tickets of the batch that their signature no longer covers it: updates the indexed Jira
+ * property and leaves one comment for each signature. The comment does not name the file or its ticket, which the
+ * reader may not be allowed to open. The evidence is already stored, so a failure here is only logged.
+ */
+async function tellSignedTickets(io, entry) {
+  const [batch, { index, entries }] = await Promise.all([io.kv.get(keys.batch(entry.batchId)), evidenceOf(io.kv, entry.batchId)]);
+  for (const issueId of new Set(entries.map((e) => String(e.issueId)))) {
+    if (issueId === String(entry.issueId)) continue;
+    try {
+      const ticket = await io.kv.get(keys.ticket(issueId));
+      if (!ticket?.signoff || reviewStatus(batch, ticket, index) !== 'changed') continue;
+      await publish(io, ticket, latestFor(entries, issueId));
+      const told = keys.told(`signature-${ticket.signoff.at}`, issueId);
+      if (ticket.signoff.auto || await io.kv.get(told)) continue;
+      const { balanceMinutes } = tabOf(batch, entries);
+      await io.jira.comment(ticket.issueKey, `Cold Tab: new evidence arrived on another ticket, so the signed ${ticket.signoff.decision === 'released' ? 'release' : 'rejection'} no longer covers batch ${batch.id}. ` +
+        `The batch is now ${balanceMinutes < 0 ? `${fmtMinutes(-balanceMinutes)} over its budget` : `at ${fmtMinutes(balanceMinutes)} left`}. Open the Cold Tab panel, review the new evidence and sign again. The earlier signature is kept as history. ${NOTICE}`);
+      await io.kv.set(told, io.now());
+    } catch (error) {
+      console.warn(`Cold Tab: ticket ${issueId} was not told about new evidence: ${error.message}`);
+    }
+  }
+}
+
 /** Records a new entry on its ticket: clears any earlier sign-off, auto-closes trivial releases, tells Jira. */
 async function record(io, ticket, entry, { revision, findings, unitByPerson }) {
   if (ticket.signoff && !ticket.signoff.auto) ticket.previousSignoff = ticket.signoff;
@@ -283,6 +308,7 @@ async function record(io, ticket, entry, { revision, findings, unitByPerson }) {
   await ensureReport(io, ticket, entry); // only a release closed by rule has a decision to report here
   if (ticket.signoff?.decision === 'released') await noteRelease(io, ticket, entry);
   await checkRouteSafely(io, entry.shipmentId);
+  await tellSignedTickets(io, entry).catch((error) => console.warn(`Cold Tab: signed tickets of ${entry.batchId} were not told about new evidence: ${error.message}`));
 }
 
 /** Assesses data that did not arrive as an attachment (a feed or sample data) and records it on the ticket. */

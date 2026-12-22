@@ -88,3 +88,26 @@ test('each late file is compared with all other evidence, including overlapping 
   const review = releaseReview(batch, ticket, { index: { revision: 'new' }, entries }, { balanceMinutes: -5 });
   assert.deepEqual(review.newFiles.map((f) => f.balanceWithoutFile), [15, 5, -5]);
 });
+
+test('a late file on another ticket tells the signed ticket once, without naming the other ticket', async () => {
+  const io = await setup();
+  const first = await visit(io, 'departure.csv', warmCsv(400, '2026-12-05'));
+  await signOff(io, first, 'acc-1', release);
+  const told = () => io.log.comments.filter((c) => c.key === first.key && /new evidence/i.test(c.text)).map((c) => c.text);
+  const property = () => io.log.properties[first.key];
+  assert.deepEqual(told(), []);
+
+  const late = await visit(io, 'late-logger.csv', warmCsv(400, '2026-12-06'));
+  assert.equal(told().length, 1);
+  assert.match(told()[0], /signed release no longer covers batch LOT-1.*1 h 20 min over/s);
+  assert.ok(!told()[0].includes(late.key) && !told()[0].includes('late-logger.csv'), 'the reader may not be allowed to open the other ticket');
+  assert.deepEqual([property().state, property().decision], ['review-required', null]);
+
+  await visit(io, 'later-still.csv', warmCsv(30, '2026-12-07'));
+  assert.equal(told().length, 1, 'one comment for each signature');
+
+  await signOff(io, first, 'acc-1', { decision: 'rejected', reason: 'Over budget on all three files.' });
+  await visit(io, 'fourth.csv', warmCsv(30, '2026-12-08'));
+  assert.equal(told().length, 2, 'a new signature can be overtaken again');
+  assert.match(told()[1], /signed rejection/);
+});

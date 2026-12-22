@@ -1,6 +1,6 @@
 # Feature catalogue
 
-**Deployed on 22 December 2026 to development and production.** The development build of commit `44878ce` was used by hand that day: a signed release, the one-press late file, the fresh review it forced, the rejection that followed, and a logger recheck that found a release at risk ([pictures 51–56](proof/README.md#late-file-and-logger-recheck-22-december-2026)). Production was at 2.3.0 at that point, without those screens. Engine version is **1.1.0**; storage schema is **2**.
+**Deployed on 22 December 2026 to development and production.** The development build of commit `44878ce` was used by hand that day: a signed release, the one-press late file, the fresh review it forced, the rejection that followed, and a logger recheck that found a release at risk ([pictures 51–56](proof/README.md#late-file-and-logger-recheck-22-december-2026)). Production was at 2.3.0 at that point, without those screens. Engine version on `main` is **1.2.0** (1.1.0 in that build); storage schema is **2**.
 
 ## Evidence levels
 
@@ -98,7 +98,7 @@ Worst severity: error → **suspect**, warning → **review**, only info/no chec
 
 The hub's **Split a batch** accepts 2–20 distinct valid child IDs. IDs already present are refused. Every child inherits the parent's profile ID/version, original budget and **used minutes**, not a divided allowance. Children have independent future entries; parent gets `splitAt`/`children` and accepts no further files through ticket linking, assessment or feed. Child values are optional API inputs; the current UI asks for IDs, not value allocation. Invalid child values are validated before any child write.
 
-[Output](proof/output/06-split.json): two children each inherit 20 minutes from SAMPLE-LOT-A. Source: `src/core/admin.js`, `src/core/intake.js`, `src/core/feed.js`, `src/frontend/hub.jsx`; insight tests cover invalid IDs/count/value, repeat split, inheritance and split-parent rejection. Concurrent splits are not transactional; this is a production boundary.
+[Output](proof/output/06-split.json): two children each inherit 20 minutes from SAMPLE-LOT-A. Source: `src/core/admin.js`, `src/core/intake.js`, `src/core/feed.js`, `src/frontend/hub.jsx`; insight tests cover invalid IDs/count/value, repeat split, inheritance and split-parent rejection. A split runs under the batch lock, and the parent and its sub-lots are saved together or not at all.
 
 ### Follow-up and saved loss
 
