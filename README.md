@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img alt="Atlassian Forge" src="https://img.shields.io/badge/Atlassian%20Forge-dev%204.11.0%20%C2%B7%20prod%202.3.0-0b3d2a?style=for-the-badge&labelColor=000000">
+  <img alt="Atlassian Forge" src="https://img.shields.io/badge/Atlassian%20Forge-live%20on%20Jira%20%2B%20Confluence-0b3d2a?style=for-the-badge&labelColor=000000">
   <img alt="Tests" src="https://img.shields.io/badge/tests-166%20passing-17744f?style=for-the-badge&labelColor=000000">
   <img alt="Rovo agent and MCP" src="https://img.shields.io/badge/Rovo%20%2B%20MCP-8%20tools-3dbb82?style=for-the-badge&labelColor=000000">
   <img alt="Codegeist 2026" src="https://img.shields.io/badge/Codegeist-2026-b8e6cc?style=for-the-badge&labelColor=000000">
@@ -21,7 +21,7 @@
   <a href="https://cold-tab.adoranto737.workers.dev"><b>Website</b></a> ·
   <a href="https://developer.atlassian.com/console/install/7ee0466e-850d-4dc5-95d4-ecb37be1cc23?signature=AYABeEilAkrfwGdOws8w8xUelfQAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBnE6NFW3OKv%2FMjcMs9lP0EAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDOCPavY1rxt3KqbShwIBEIA7YfOFpCfr3jC3AAWsk3vcGISRJppzjFqibp4IeMiS4nNa7YECYrzTCQSFK2P0RGC%2BtpdrewCCNOEeXM4AB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgHLwl2ASsMgrSy%2FBGywKDxjAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMg25rwSUzSn34ZLHKAgEQgDtI%2BWdJDv5brei4ci8zApQ6ThRD0dMHsbvLsdAy1LAVjhDDCYpbWYDcVV9F5mRX5Zzhd2aLRPxTg9pRwQAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAeEansp1eS%2F70EHTZyoCQjgAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAy1ab07XG4lPLEg2zUCARCAOx7bE4wpEmdMbKxLEPnSPm4emhbCz9URHFcjYgemxVSiZNbVrug%2BxAD1mZ5sAdxLTFlB42DLyePqBKEwAgAAAAAMAAAQAAAAAAAAAAAAAAAAAF1xhKAao36jiLc8IPrmYbX%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJO5t2bTq1nAPcOnV%2FrnoyQps57msemC%2Fks7w4gahk1nen5uNdfrSF5BdEpY1TnhDAXY1JK6Erf9W0izUrIgYNs%2B3Q%3D&amp;product=jira&amp;product=confluence"><b>Install on your Jira site</b></a> ·
   <a href="#for-judges-start-here">For judges</a> ·
-  <a href="docs/proof/">Live proof (50 screenshots, 9 recordings)</a> ·
+  <a href="docs/proof/">Live proof (56 screenshots, 9 recordings)</a> ·
   <a href="docs/features.md">All features</a> ·
   <a href="docs/setup.md">Set up</a>
 </p>
@@ -122,14 +122,14 @@ Codegeist weighs five criteria equally. Each row links to evidence a judge can o
 
 ## Current status and what the proof means
 
-**Deployed on 22 December 2026: development 4.11.0 and production 2.3.0.** The logger recheck, the one-press late file, the wider file reader and the shorter panel are newer than those builds. They are covered by automated tests and have not been photographed on a live site yet.
+**Deployed on 22 December 2026 to development and production.** The development build of commit `44878ce` was used by hand that day: a signed release, the one-press late file, the fresh review it forced, the rejection that followed, and a logger recheck that found a release at risk ([pictures 51–56](docs/proof/README.md#late-file-and-logger-recheck-22-december-2026)). Production was at 2.3.0 at that point, without those screens.
 
 | Evidence | What it proves | What it does not prove |
 | --- | --- | --- |
-| [50 live screenshots](docs/proof/) and nine GIFs | 01–23: versions 4.1.0–4.4.0 (13 December). 24–45 and the five new GIFs: version 4.6.0 (21 December). 46–50: the 22 December development builds. Real Forge storage, Jira, Confluence, Teamwork Graph and Rovo | A fresh install on a new site; production environment |
+| [56 live screenshots](docs/proof/) and nine GIFs | 01–23: versions 4.1.0–4.4.0 (13 December). 24–45 and the five new GIFs: version 4.6.0 (21 December). 46–56: the 22 December development builds, with the late file and logger recheck in 51–56. Real Forge storage, Jira, Confluence, Teamwork Graph and Rovo | A fresh install on a new site; production environment |
 | [Workflow validator test](docs/proof/40-workflow-validator-blocks-done.jpg) | On the live site, moving unsigned COLD-2 to Done is refused with Cold Tab's message; signed COLD-1 moves | Only tested on the COLD project's workflow |
 | [Rovo agent runs](docs/proof/34-rovo-impact-assessment.jpg) | The agent called assess, explain-verdict, lot budget and route history and quoted the panel's numbers exactly | An outside MCP client session (procedure in [mcp-outside-test](docs/mcp-outside-test.md)) |
-| [Regression tests](test/release-review.test.mjs) and [executable outputs](docs/proof/output/) | Late cross-ticket evidence makes an earlier release stale, and a duplicate upload leaves it unchanged | Tests use in-memory storage |
+| [Regression tests](test/release-review.test.mjs) and [executable outputs](docs/proof/output/) | Late cross-ticket evidence makes an earlier release stale, and a duplicate upload leaves it unchanged | Tests use in-memory storage; pictures 51–54 show the same case on the live site |
 
 The production version is installed on the same Atlassian site as development. Its overview and sample data were checked there on 22 December.
 

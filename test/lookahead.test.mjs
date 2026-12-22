@@ -167,6 +167,7 @@ test('saved loss: a release the blanket rule would have scrapped adds the batch 
   const later = await io.jira.createIssue({ projectKey: 'CCD', summary: 'Later' });
   await io.jira.attach(later.key, 'later.csv', warmCsv(100, '2026-12-08'));
   await linkTicket(io, later, { batchId: 'LOT-V' });
+  assert.deepEqual([(await savedLoss(io)).batches, (await savedLoss(io)).value], [1, 0], 'a release overtaken by new evidence is not a saving');
   await signOff(io, later, 'qa-1', { decision: 'rejected', reason: 'Too much warm time overall.' });
   figure = await savedLoss(io);
   assert.deepEqual([figure.batches, figure.value], [1, 0]);
