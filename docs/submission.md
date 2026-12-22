@@ -22,11 +22,11 @@ Cold Tab gives quality teams one warm-time record for a batch of cold-chain medi
 ## Evidence status
 
 - Existing live captures document Forge development **4.6.0** (21 December 2026) and earlier builds.
-- Forge development **4.8.0** deployed after a clean Forge lint. The live replay of the evidence-aware Jira transition is pending.
+- The stress test, dispatch plan and decision list were deployed to development and checked live on 22 December 2026. On the live site Jira refused to move COLD-6 to Done because its signed release has no current evidence record ([screenshot](proof/49-stale-release-blocked-in-jira.jpg)). The full replay, with a late file arriving on a second ticket after a new sign-off, is pending.
 - The [judge walkthrough](../JUDGES.md) reproduces a release that becomes stale after a late logger file on a second Jira ticket. The [adapter output](proof/output/12-late-evidence-release-review.json) records the exact expected transition and tool results.
-- **127 automated cases pass** against an in-memory Forge/Jira adapter.
+- **128 automated cases pass** against an in-memory Forge/Jira adapter.
 - [Executable sample outputs](proof/output/) are actual core/tool returns, generated with `npm run proof`. They are not external MCP transcripts or production outcomes.
-- [45 live screenshots](proof/) and nine GIFs: 01–23 show versions 4.1.0–4.4.0 (13 December); 24–45 and five new GIFs show 4.6.0 (21 December).
+- [49 live screenshots](proof/) and nine GIFs: 01–23 show versions 4.1.0–4.4.0 (13 December); 24–45 and five new GIFs show 4.6.0 (21 December); 46–49 show the 22 December development build.
 - [Four Mermaid diagrams](diagrams/) have matching source, rendered SVG and PNG, visually checked locally. Diagrams explain the design, not a live application session.
 - New UI interactions, new Rovo flows and workflow enforcement were verified live on 4.6.0. Outside-client MCP authentication, an accepted live feed call and a fresh-site check remain pending. See [setup](setup.md).
 
@@ -80,7 +80,7 @@ Two profiles carry sourced limits from WHO-prequalified package inserts, Gardasi
 - **Confluence** holds decision reports, claim packs and procedure pages, with independent page access controls.
 - **Rovo and MCP** expose seven read-only tools and two skills. They read stored evidence and cannot sign off or change recommendations.
 - **Teamwork Graph** supplies procedure owners, route teams and goals. Read provenance is visible; failures do not manufacture relationships.
-- The **plain JavaScript engine** has no Forge imports, I/O or AI. The **127-test** suite exercises engine and core behavior using the in-memory adapter.
+- The **plain JavaScript engine** has no Forge imports, I/O or AI. The **128-test** suite exercises engine and core behavior using the in-memory adapter.
 - **CI** runs tests and manifest validation and checks committed proof outputs for drift on Node 22/24. The updated workflow has not yet run remotely.
 
 The manifest has no app egress permissions. This does **not** mean information can never leave Atlassian: a user can share reports or enable an external MCP client, and the client may send results to its own model provider. Batch/route views are installation-wide rather than individually filtered by source-ticket permissions. See [privacy](privacy.md) before making data-residency or compliance claims. No Runs on Atlassian badge or certification is asserted here.

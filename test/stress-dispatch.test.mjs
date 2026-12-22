@@ -212,6 +212,7 @@ test('worklist: most urgent first, and a signed release overtaken by new evidenc
   await io.jira.attach(late.key, 'late.csv', warmCsv(120));
   await linkTicket(io, late, { batchId: 'SAMPLE-LOT-B' });
   assert.deepEqual([(await worklist(io))[0].issueKey, (await worklist(io))[0].kind], [keys[1], 'recheck']);
+  assert.match((await worklist(io))[0].why, /New evidence arrived/);
   io.hidden = [keys[1]];
   assert.ok(!(await worklist(io)).some((w) => w.issueKey === keys[1]), 'a ticket the viewer cannot see is left out');
   assert.ok((await hubView(io)).worklist.length > 0);
