@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img alt="Atlassian Forge" src="https://img.shields.io/badge/Atlassian%20Forge-dev%204.8.0%20%C2%B7%20prod%202.1.0-0b3d2a?style=for-the-badge&labelColor=000000">
+  <img alt="Atlassian Forge" src="https://img.shields.io/badge/Atlassian%20Forge-dev%204.10.0%20%C2%B7%20prod%202.2.0-0b3d2a?style=for-the-badge&labelColor=000000">
   <img alt="Tests" src="https://img.shields.io/badge/tests-128%20passing-17744f?style=for-the-badge&labelColor=000000">
   <img alt="Rovo agent and MCP" src="https://img.shields.io/badge/Rovo%20%2B%20MCP-7%20tools-3dbb82?style=for-the-badge&labelColor=000000">
   <img alt="Codegeist 2026" src="https://img.shields.io/badge/Codegeist-2026-b8e6cc?style=for-the-badge&labelColor=000000">
@@ -20,7 +20,7 @@
 <p align="center">
   <a href="https://cold-tab.adoranto737.workers.dev"><b>Website</b></a> ·
   <a href="#for-judges-start-here">For judges</a> ·
-  <a href="docs/proof/">Live proof (49 screenshots, 9 recordings)</a> ·
+  <a href="docs/proof/">Live proof (50 screenshots, 9 recordings)</a> ·
   <a href="docs/features.md">All features</a> ·
   <a href="docs/setup.md">Set up</a>
 </p>
@@ -112,16 +112,16 @@ Codegeist weighs five criteria equally. Each row links to evidence a judge can o
 
 ## Current status and what the proof means
 
-The live screenshots and recordings document **Forge development version 4.6.0** and earlier versions. Version 4.6.0 was recorded on 21 December 2026. The evidence-aware release workflow deployed to development as **4.8.0** after Forge lint and **107 automated cases** passed. The stress test, dispatch plan and decision list were added after 4.8.0, deployed to development on 22 December 2026 and checked live in Jira and Rovo; **128 automated cases** pass. That check found display faults (a stray chart line on 24-hour files, a plain green banner on a sensitive release), which are fixed in the code and not yet redeployed.
+The live screenshots and recordings document **Forge development version 4.6.0** and earlier versions. Version 4.6.0 was recorded on 21 December 2026. The evidence-aware release workflow deployed to development as **4.8.0** after Forge lint and **107 automated cases** passed. The stress test, dispatch plan and decision list were added after 4.8.0, deployed to development on 22 December 2026 and checked live in Jira and Rovo; **128 automated cases** pass. That check found display faults (a stray chart line on 24-hour files, a plain green banner on a sensitive release); the fixes were deployed as development **4.10.0** and confirmed live the same day.
 
 | Evidence | What it proves | What it does not prove |
 | --- | --- | --- |
-| [49 live screenshots](docs/proof/) and nine GIFs | 01–23: versions 4.1.0–4.4.0 (13 December). 24–45 and the five new GIFs: version 4.6.0 (21 December). 46–49: the 22 December development build. Real Forge storage, Jira, Confluence, Teamwork Graph and Rovo | A fresh install on a new site; production environment |
+| [50 live screenshots](docs/proof/) and nine GIFs | 01–23: versions 4.1.0–4.4.0 (13 December). 24–45 and the five new GIFs: version 4.6.0 (21 December). 46–50: the 22 December development builds. Real Forge storage, Jira, Confluence, Teamwork Graph and Rovo | A fresh install on a new site; production environment |
 | [Workflow validator test](docs/proof/40-workflow-validator-blocks-done.jpg) | On the live site, moving unsigned COLD-2 to Done is refused with Cold Tab's message; signed COLD-1 moves | Only tested on the COLD project's workflow |
 | [Rovo agent runs](docs/proof/34-rovo-impact-assessment.jpg) | The agent called assess, explain-verdict, lot budget and route history and quoted the panel's numbers exactly | An outside MCP client session (procedure in [mcp-outside-test](docs/mcp-outside-test.md)) |
 | [Regression tests](test/release-review.test.mjs) and [executable outputs](docs/proof/output/) | Late cross-ticket evidence makes an earlier release stale, and a duplicate upload leaves it unchanged | Tests use in-memory storage |
 
-**Production:** Forge version **2.1.0** is deployed. Production is installed in Jira and Confluence on the project site. The judge distribution link, production sample-data configuration and a fresh-site walkthrough are still pending.
+**Production:** Forge version **2.2.0**, with the same features, is deployed and its overview page opens. Production is installed in Jira and Confluence on the project site. The judge distribution link, production sample-data configuration and a fresh-site walkthrough are still pending.
 
 Still open, and not claimed: an accepted call to the transport feed (needs the owner's feed secret), an outside-client MCP session, a fresh-site install, and a public distribution link for judges.
 
@@ -175,7 +175,7 @@ Full contracts, source paths and checks are in [the feature catalogue](docs/feat
 | **Running batch tab** | Interpolated excursions; overlap union; prior exposure; file fingerprints prevent double counting across tickets | [Engine tests](test/engine.test.mjs), [core tests](test/core.test.mjs), [live tab](docs/proof/10-ticket-hold-verdict-and-batch-tab.jpg) |
 | **Nine ordered verdict rules** | Absolute maximum, freeze, overdraw, one-time repeat, gaps, single excursion, low balance, MKT, in budget | [Engine](src/engine/verdict.js), [explanation output](docs/proof/output/02-explain-verdict.json) |
 | **Single-incident comparison** | Each warm incident judged alone beside the actual cumulative verdict; does not alter that verdict | [Actual comparison](docs/proof/output/01-judged-alone-and-quality.json), [tests](test/insight.test.mjs), [live](docs/proof/29-ticket-judged-alone-table.jpg) |
-| **Decision stress test** | Re-runs the rules on shifted readings, up to 2 °C each way; flags a recommendation that the logger's own ±0.5 °C could change and keeps it open for a person | [Engine](src/engine/stress.js), [output](docs/proof/output/13-stress-test-near-miss.json), [tests](test/stress-dispatch.test.mjs); checked live on 22 December, screenshot pending |
+| **Decision stress test** | Re-runs the rules on shifted readings, up to 2 °C each way; flags a recommendation that the logger's own ±0.5 °C could change and keeps it open for a person | [Engine](src/engine/stress.js), [output](docs/proof/output/13-stress-test-near-miss.json), [tests](test/stress-dispatch.test.mjs); [live](docs/proof/50-stress-test-near-miss.jpg) |
 | **Dispatch plan** | Every batch against every route; tight batches go on gentle routes; overdrawn, rejected or undecided batches are left out with the reason | [Code](src/core/dispatch.js), [output](docs/proof/output/14-dispatch-plan.json), [tests](test/stress-dispatch.test.mjs), [live](docs/proof/47-hub-dispatch-plan.jpg), [Rovo](docs/proof/48-rovo-dispatch-plan.jpg) |
 | **Needs a decision** | The overview opens on open decisions, most urgent first; a stale release is always on top | [Code](src/core/worklist.js), [tests](test/stress-dispatch.test.mjs), [live](docs/proof/46-hub-needs-a-decision.jpg) |
 | **Data quality** | Clock, duplicates, irregular cadence, impossible temperatures, flatline, gaps and handover coverage; clean/review/suspect | [Checks](src/engine/quality.js), [tests](test/insight.test.mjs), [live](docs/proof/27-ticket-verdict-and-data-quality.jpg) |

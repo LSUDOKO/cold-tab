@@ -80,6 +80,7 @@ test('a 24-hour file gives every reading its own place on the chart', async () =
     const { chart } = await panelView(io, await io.jira.getIssue(key));
     const labels = chart.filter((row) => row[2] === 'Temperature').map((row) => row[0]);
     assert.equal(new Set(labels).size, labels.length, key);
+    assert.deepEqual([labels[0], labels.at(-1)], ['00:00', '00:00 +1d']);
   }
 });
 

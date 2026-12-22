@@ -38,6 +38,7 @@ What the session changed on the site: batch `DEMO-LOT-9` was created (90 min pri
 | [47](47-hub-dispatch-plan.jpg) | Dispatch plan: SAMPLE-LOT-E, with 3 h 40 min left, goes on the gentle City hospital route |
 | [48](48-rovo-dispatch-plan.jpg) | Rovo's answer to "Which batch should go to which route today?", closing notes: a record, not a forecast; sample data; reserves nothing |
 | [49](49-stale-release-blocked-in-jira.jpg) | Jira refuses to move COLD-6 to Done: its signed release has no current evidence record |
+| [50](50-stress-test-near-miss.jpg) | Stress test on COLD-8: no alarm, but a 0.21 °C logger error turns Release into Hold, so a person must decide. Version 4.10.0 |
 
 Also checked through Jira REST: `coldTabVerdict = "hold"` returns COLD-7, COLD-2, CCR-1; `coldTabOutcome = "used"` returns COLD-1; COLD-1 carries the labels `coldtab-release` and `coldtab-used`.
 

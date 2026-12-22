@@ -26,7 +26,7 @@ Cold Tab gives quality teams one warm-time record for a batch of cold-chain medi
 - The [judge walkthrough](../JUDGES.md) reproduces a release that becomes stale after a late logger file on a second Jira ticket. The [adapter output](proof/output/12-late-evidence-release-review.json) records the exact expected transition and tool results.
 - **128 automated cases pass** against an in-memory Forge/Jira adapter.
 - [Executable sample outputs](proof/output/) are actual core/tool returns, generated with `npm run proof`. They are not external MCP transcripts or production outcomes.
-- [49 live screenshots](proof/) and nine GIFs: 01–23 show versions 4.1.0–4.4.0 (13 December); 24–45 and five new GIFs show 4.6.0 (21 December); 46–49 show the 22 December development build.
+- [50 live screenshots](proof/) and nine GIFs: 01–23 show versions 4.1.0–4.4.0 (13 December); 24–45 and five new GIFs show 4.6.0 (21 December); 46–50 show the 22 December development builds.
 - [Four Mermaid diagrams](diagrams/) have matching source, rendered SVG and PNG, visually checked locally. Diagrams explain the design, not a live application session.
 - New UI interactions, new Rovo flows and workflow enforcement were verified live on 4.6.0. Outside-client MCP authentication, an accepted live feed call and a fresh-site check remain pending. See [setup](setup.md).
 
