@@ -32,7 +32,7 @@
   <img src="docs/brand/banner.png" alt="Cold Tab: a running tab of warm time for every batch of medicine. Release, hold or reject; a person signs." width="100%">
 </p>
 
-Built for [Atlassian Codegeist 2026](https://codegeist2026.devpost.com/), Apps for Specialized Industries. Forge hosts the app, storage and UI Kit screens; Jira holds the work; Confluence holds the reports; Teamwork Graph supplies context; Rovo explains stored results. **No language model decides a verdict.**
+Built for [Atlassian Codegeist 2026](https://codegeist2026.devpost.com/), Apps for Specialized Industries. Forge hosts the app, storage and UI Kit screens; Jira holds the work; Confluence holds the reports; the [Teamwork Graph](#teamwork-graph-and-rovo) decides who approves; Rovo explains stored results. **No language model decides a verdict.**
 
 <p align="center">
   <a href="https://youtu.be/i4tPOypZQes"><img src="docs/brand/film-thumbnail.jpg" alt="Watch the Cold Tab film on YouTube: Use it or lose it? Medicine safety, inside Jira" width="720"></a><br>
@@ -277,6 +277,65 @@ No time to install? [Watch the film](https://youtu.be/i4tPOypZQes) or read the [
 </tr>
 </table>
 
+## Teamwork Graph and Rovo
+
+**Category:** Apps for Specialized Industries. **Bonus prize entered:** Best apps with Teamwork Graph integration.
+
+### Teamwork Graph: it decides who acts
+
+Cold Tab knows how much warm time a batch has left. It does not know who should sign, who should fix a bad route, or which company goal a saved batch supports. The Teamwork Graph does, so the app asks it and acts on the answer.
+
+| Question | Graph query | What the app does with the answer | Live |
+| --- | --- | --- | --- |
+| Who approves this product? | `confluencePageOwners` | The owner of the product's Confluence procedure page becomes the approver and the ticket's assignee. Only that person or the default approver can sign | [Ticket](docs/proof/09-ticket-assigned-to-page-owner.jpg) |
+| Which teams is this admin in? | `atlassianUserInTeams` | The admin picks the team that owns a shipping route from a real list, with nothing to type | [Settings](docs/proof/03-settings-route-team-from-teamwork-graph.jpg) |
+| Who is in the route's team? | `atlassianTeamMembers` | When a route keeps failing, the first member Jira accepts as an assignee gets the corrective ticket | [Ticket](docs/proof/19-corrective-action-ticket.jpg) |
+| Which goal does this ticket support? | `jiraWorkItemGoals` | The goal is shown on the ticket. A batch kept from scrap counts towards it, and an update is drafted for a person to post | [Goal](docs/proof/20-ticket-goal-and-drafted-update.jpg) |
+
+<img src="docs/proof/33-admin-health-check.jpg" alt="Cold Tab settings: health check with the last six graph reads working, and a table of the four Teamwork Graph queries with their scopes, purpose and timing" width="100%">
+
+How it behaves:
+
+- **It respects permissions.** Every read runs as the person at the screen, so Cold Tab never learns more than they may see. It never writes to the graph.
+- **It says where a name came from.** The ticket comment names the approver and links the procedure page that made them the approver.
+- **It has a fallback.** If the graph returns no owner, the default approver from settings is used. If there is none, the ticket says that anyone who can edit it may sign. A failed lookup is tried again when the ticket is next opened.
+- **It works when nobody is signed in.** A corrective ticket is opened by a trigger, and a trigger cannot ask the graph. So the team's members are read while an admin is present and refreshed at most hourly while settings are open.
+- **It can be checked.** The last 50 reads are logged with their purpose, result and count. Admins see the latest 25.
+
+Code: [`src/core/graph.js`](src/core/graph.js) and the queries in [`src/forge-io.js`](src/forge-io.js). Tests: [`test/graph.test.mjs`](test/graph.test.mjs).
+
+### Rovo: the Excursion Analyst explains, a person decides
+
+The agent answers from eight read-only actions. Not one of them can change a verdict, a budget or a signature.
+
+| Action | Question it answers |
+| --- | --- |
+| `assess-excursion` | What happened on this ticket, and does the signature still cover the batch? |
+| `explain-verdict` | Why this result? All nine rules in order, and the smallest logger error that would change it |
+| `get-lot-budget` | How much warm time is left on this batch, and which files used it? |
+| `lane-risk` | Which routes have had incidents, and who had the goods? |
+| `pre-ship-check` | Can this batch survive this route? |
+| `pre-ship-clearance` | Draft the clearance note, with an empty line for a person's signature |
+| `dispatch-plan` | Which batch should go on which route today? |
+| `logger-recheck` | This logger failed its calibration. Which past decisions are in doubt? |
+
+- **Two skills** set the order of work: one assesses an excursion and drafts the impact assessment, the other checks and drafts a pre-ship clearance.
+- **The rules for the agent are strict.** It quotes numbers exactly, does no arithmetic, says when data is missing, marks sample limits as sample, and gives no medical advice. They are in [`prompts/excursion-analyst.txt`](prompts/excursion-analyst.txt).
+- **The graph reaches the agent too.** `assess-excursion` returns the approver and how they were chosen, so Rovo can say who has to sign and why.
+- **Hidden tickets stay hidden.** A ticket the person may not open gets the same answer as one that does not exist.
+- **Atlassian MCP.** A `rovo:mcp` server offers the same eight tools to other AI clients. It is built and its tools are tested, but a session from an outside client has [not been run yet](docs/mcp-outside-test.md).
+
+Seen live: an [impact assessment](docs/proof/34-rovo-impact-assessment.jpg), a [pre-ship draft](docs/proof/37-rovo-pre-ship-draft-note.jpg) and a [dispatch plan](docs/proof/48-rovo-dispatch-plan.jpg). There are recordings under [See it working](#see-it-working).
+
+### The rest of the Atlassian platform
+
+| Part | How Cold Tab uses it |
+| --- | --- |
+| **Jira** | Issue panel, sidebar card, overview page, settings, attachment trigger, 11 JQL search fields, and a workflow validator that refuses an unsigned release |
+| **Jira Service Management** | A customer attaches a logger file to a request, and gets a plain answer |
+| **Confluence** | Each signature becomes a report page with its readings; a claim pack goes to whoever had the goods |
+| **Forge** | All code, storage and screens (UI Kit). No outside server and no outbound network access |
+
 ## How Cold Tab meets the judging criteria
 
 Codegeist weighs five criteria equally. Each row links to evidence a judge can open.
@@ -303,7 +362,7 @@ Codegeist weighs five criteria equally. Each row links to evidence a judge can o
 
 Tracking a stability budget is not our invention. [Controlant](https://www.controlant.com/zerotouch), [ExcurSure](https://www.getexcursure.co.uk/), [ELPRO](https://www.elpro.com/en/learn/stability-budget-explained) and [Sensitech](https://www.sensitech.com/en/products/software/lynx-factor/) work on it, on platforms of their own. Cold Tab brings the decision to the Jira ticket where the deviation is already handled. From their public pages we did not find a signature that expires with its evidence, a stated logger error that would change the answer, or a failed logger traced back through signed decisions. They may have them; we have not used the products.
 
-**Bonus prizes:** Best Agents (Excursion Analyst drafting from eight tools, [live](docs/proof/34-rovo-impact-assessment.jpg)), Best app with Atlassian MCP (`rovo:mcp` with the same eight tools), Best Teamwork Graph integration (approver, route team and goal come from the graph and change what the app does, [live log](docs/proof/33-admin-health-check.jpg)).
+**Bonus prize entered:** Best apps with Teamwork Graph integration. The approver, the route team and the goal come from the graph and change what the app does. See [Teamwork Graph and Rovo](#teamwork-graph-and-rovo), which also covers the Rovo agent and the MCP server.
 
 ## Current status and what the proof means
 
