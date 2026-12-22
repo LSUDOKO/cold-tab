@@ -22,7 +22,7 @@
   <a href="https://developer.atlassian.com/console/install/7ee0466e-850d-4dc5-95d4-ecb37be1cc23?signature=AYABeEilAkrfwGdOws8w8xUelfQAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBnE6NFW3OKv%2FMjcMs9lP0EAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDOCPavY1rxt3KqbShwIBEIA7YfOFpCfr3jC3AAWsk3vcGISRJppzjFqibp4IeMiS4nNa7YECYrzTCQSFK2P0RGC%2BtpdrewCCNOEeXM4AB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgHLwl2ASsMgrSy%2FBGywKDxjAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMg25rwSUzSn34ZLHKAgEQgDtI%2BWdJDv5brei4ci8zApQ6ThRD0dMHsbvLsdAy1LAVjhDDCYpbWYDcVV9F5mRX5Zzhd2aLRPxTg9pRwQAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAeEansp1eS%2F70EHTZyoCQjgAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAy1ab07XG4lPLEg2zUCARCAOx7bE4wpEmdMbKxLEPnSPm4emhbCz9URHFcjYgemxVSiZNbVrug%2BxAD1mZ5sAdxLTFlB42DLyePqBKEwAgAAAAAMAAAQAAAAAAAAAAAAAAAAAF1xhKAao36jiLc8IPrmYbX%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJO5t2bTq1nAPcOnV%2FrnoyQps57msemC%2Fks7w4gahk1nen5uNdfrSF5BdEpY1TnhDAXY1JK6Erf9W0izUrIgYNs%2B3Q%3D&amp;product=jira&amp;product=confluence"><b>Install on your Jira site</b></a> ·
   <a href="https://cold-tab.adoranto737.workers.dev/try"><b>Try it in your browser</b></a> ·
   <a href="#for-judges-start-here">For judges</a> ·
-  <a href="docs/proof/">Live proof (56 screenshots, 9 recordings)</a> ·
+  <a href="docs/proof/">Live proof (59 screenshots, 9 recordings)</a> ·
   <a href="docs/features.md">All features</a> ·
   <a href="docs/setup.md">Set up</a>
 </p>
@@ -35,7 +35,7 @@ Built for [Atlassian Codegeist 2026](https://codegeist2026.devpost.com/), Apps f
 
 ## In one minute
 
-**The problem.** Between 2014 and 2015, [one California paediatric clinic](https://doi.org/10.1016/j.vaccine.2020.07.073) had lapses in cold storage. By the time it acted, **3,823 children and young people** had received vaccines that may have been damaged. [Why it matters](#why-it-matters) has this case and two more.
+**The problem.** Between 2014 and 2015, [one California paediatric clinic](https://doi.org/10.1016/j.vaccine.2020.07.073) had lapses in cold storage. By the time it acted, **3,823 children and young people** had received vaccines that may have been damaged. A year of the same problem in England cost about £3.4 million in lost vaccine. [Why it matters](#why-it-matters) has the numbers and their sources.
 
 Some vaccines may spend only a limited total time out of the refrigerator, added up over every trip. When each temperature incident has its own ticket, no ticket shows the total. Later, a late logger file or a failed calibration can undo a release that was already signed, and the signature still looks valid.
 
@@ -50,6 +50,39 @@ Some vaccines may spend only a limited total time out of the refrigerator, added
 | A failed logger is traced to past decisions | Done on the live site: one release at risk, three that stand | [Step by step](#what-happened-on-the-live-site) |
 | The code is tested | 192 of 192 automated tests pass; CI also refuses sample outputs that no longer match the code | [Tests](test/), [CI](.github/workflows/ci.yml) |
 | You can try it now | The same engine files run in your browser, on sample cases or on your own logger file | [Try page](https://cold-tab.adoranto737.workers.dev/try) |
+
+## Why it matters
+
+**Someone has to decide, again and again, whether medicine that got warm may still be used.** In one health region of Brazil, [341 reports over eight years](https://doi.org/10.1590/0034-7167-2019-0762) covered **398,336 vaccine doses** with a temperature change. **58.6% were given to patients and 41.4% were thrown away.** Each of those reports ended in the decision Cold Tab is built for.
+
+### What a wrong or late answer costs
+
+| Case | People or doses | Cost and result |
+| --- | --- | --- |
+| [Ventura County, California](https://www.vcstar.com/story/news/local/2019/03/14/more-than-16-000-people-not-vaccinated-massive-revaccination-effort/2956001002/), 2017–2018. Medicines got too cold between a hospital and its clinics for 13 months | **23,000 people** offered free repeat vaccination | $496,000 spent by March 2019, an estimated **$1.355 million** if everyone came back. About 7 in 10 had not |
+| [A California paediatric clinic](https://doi.org/10.1016/j.vaccine.2020.07.073), 2014–2015 | **3,823 patients**, 3.1 suspect vaccines each on average | 2,547 repeat vaccinations. Three years later, 77% of cases were resolved |
+| [England, primary care](https://assets.publishing.service.gov.uk/media/5a7f4240e5274a2e87db4c2c/PHE_9750_VU_242_March_2016_03_web.pdf), 2015 | Vaccine lost in reported incidents | About **£3.4 million** at list price in one year, most of it avoidable |
+| [45 US vaccine providers](https://oig.hhs.gov/reports/all/2012/vaccines-for-children-program-vulnerabilities-in-vaccine-management/), measured for two weeks by federal inspectors | **76% of them** kept vaccines at wrong temperatures for at least 5 hours in total | Exposure adds up quietly in ordinary practices. The study did not test the vaccines |
+| [FDA warning letter](https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/warning-letters/kdcone-chatsworth-inc-733205-09082026), September 2026, to a maker of over-the-counter drugs | All stored products | Answer called inadequate: no thorough review of what past excursions did to its products |
+
+### How big the need is
+
+- **The goods.** Medicines that need the cold chain were a **$384 billion** market in 2021, 32% of all medicine sales without vaccines ([IQVIA](https://www.iqvia.com/-/media/iqvia/pdfs/library/white-papers/iqvia-pharmas-frozen-assets%5Ffinal.pdf)).
+- **The places.** One US programme alone has about **38,000 provider sites** and sent out about **73 million vaccine doses** in 2024 ([CDC](https://www.cdc.gov/vaccines-for-children/media/pdfs/2025/07/vfc-ops-guide-508.pdf)). Wholesalers, hospital pharmacies and trial depots face the same question.
+- **The gap.** An excursion fits in a ticket. The product's allowance runs over the whole life of the batch, so it does not.
+
+### What Cold Tab changes
+
+| In the cases above | With Cold Tab |
+| --- | --- |
+| Exposure adds up over many events | One balance per batch, across every ticket |
+| The fault is found months later | A failed logger is traced to every past decision that used it, in one check |
+| A release still looks valid after new facts | The signature expires and the signed ticket says so |
+| Good medicine is thrown away to be safe | A person sees what is left of the sourced limit, and the reason is kept on record |
+
+**What we do not claim.** Cold Tab has no customers yet, and we do not say it would have prevented these cases. They measure the problem, not our result; the app's **Impact** tab counts that from a site's own records. You may also have read that the industry loses $35 billion a year to temperature failures. We could not find the data behind that figure, so we do not use it.
+
+**Why the total matters.** A [2026 review in AAPS Open](https://link.springer.com/article/10.1186/s41120-026-00202-1) describes a "stability budget", a cumulative allowance that every excursion uses up. [USP <1079>](https://www.usp.org/sites/default/files/usp/document/supply-chain/apec-toolkit/USP%20GC1079.pdf) says each excursion should be documented and assessed.
 
 ## The proof, in words
 
@@ -149,19 +182,46 @@ Cold Tab adds the time across files and tickets, then recommends release, hold o
 
 **4. Warm time spent on purpose.** The dispatch plan compares every batch with every route and gives the hardest route the batch with the *least* time left that still arrives safely. Batches with plenty left stay free for harder trips. [Output](docs/proof/output/14-dispatch-plan.json)
 
-## Why it matters
+## Design: one screen for one decision
 
-| What happened | What it shows |
+The person who signs is a pharmacist or quality lead, often between other tasks. The ticket is laid out in the order of their questions.
+
+| Question | Where the answer is |
 | --- | --- |
-| Cold storage lapsed at [one California paediatric clinic](https://doi.org/10.1016/j.vaccine.2020.07.073) between February 2014 and April 2015. **3,823 patients aged 0 to 21** had received vaccines that may have been damaged. The clinic gave 2,547 repeat vaccinations, and three years later 77% of cases were resolved | Finding out late means going back through every past use |
-| Inspectors measured the storage of [45 US vaccine providers](https://oig.hhs.gov/reports/all/2012/vaccines-for-children-program-vulnerabilities-in-vaccine-management/) for two weeks. At **76% of them**, some vaccines were at wrong temperatures for **at least 5 hours in total**. The study did not test whether those vaccines still worked | Warm and cold time adds up quietly, in ordinary practices |
-| An [FDA warning letter of September 2026](https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/warning-letters/kdcone-chatsworth-inc-733205-09082026) to a maker of over-the-counter drugs called its answer inadequate, because it had not thoroughly reviewed what past temperature excursions did to its products | A regulator expects old decisions to be checked again, not only new rules |
+| What do the rules say? | A coloured recommendation, the rule that fired and one sentence of reason |
+| What is left? | Four numbers for this file, then one bar for the whole batch |
+| How sure is it? | One calm line when the answer is firm. The full stress test opens by itself when it is fragile |
+| Can I sign? | Approver, decision and reason, on the same screen |
 
-Cold Tab is built for those three moments: it adds the time up, it reopens a release when the evidence changes, and it lists the past decisions that relied on a bad logger. We do not claim it would have prevented any of these cases.
+<table>
+<tr>
+<td width="50%"><a href="docs/proof/57-one-screen-decision.jpg"><img src="docs/proof/57-one-screen-decision.jpg" alt="Live ticket COLD-16: 12 hours left, a sensitive stress test at +0.21 °C, and the sign-off below"></a><br><sub>Live, version 4.18.0. A fragile release explains itself before anyone can sign</sub></td>
+<td width="50%"><a href="docs/proof/58-sign-off-and-four-tabs.jpg"><img src="docs/proof/58-sign-off-and-four-tabs.jpg" alt="Live ticket COLD-16: decision and reason fields, then tabs for Evidence, Batch history, Handovers and Record"></a><br><sub>The evidence sits in four tabs under the decision: Evidence, Batch history, Handovers, Record</sub></td>
+</tr>
+</table>
 
-**Why the total matters.** A [2026 review in AAPS Open](https://link.springer.com/article/10.1186/s41120-026-00202-1) describes a "stability budget", a cumulative allowance that every excursion uses up. [USP <1079>](https://www.usp.org/sites/default/files/usp/document/supply-chain/apec-toolkit/USP%20GC1079.pdf) says each excursion should be documented and assessed. That is a ticket, and Jira is where many teams keep theirs.
+Four rules guided it:
 
-These figures describe the problem. They are not a claim about what Cold Tab saves; the **Impact** tab counts that from a site's own records.
+- **A warning is never hidden in a tab.** New evidence, a failed logger, a fragile answer or poor data quality always stays above the sign-off.
+- **Quiet when all is well.** Checks that found nothing take one line.
+- **Colour is never alone.** Every status also has a word, and the chart is followed by a table of the excursions in it.
+- **It looks like Jira, because it is Jira.** Every control is a native UI Kit component, so there is no second tool to learn.
+
+The [overview](docs/proof/46-hub-needs-a-decision.jpg) follows the same idea. It opens on the decisions that wait for a person, most urgent first.
+
+## Under the hood: the hard parts
+
+| Problem | How it is solved | Test |
+| --- | --- | --- |
+| Two loggers in one box, or one file attached twice | Warm time is a union of intervals, so each minute is spent once. File fingerprints catch repeats across tickets | [Engine](test/engine.test.mjs), [core](test/core.test.mjs) |
+| Evidence that arrives after a signature | Each batch has one evidence record with a lock and a revision. The signature, the Jira validator, the report and the agent all check that revision | [Release review](test/release-review.test.mjs) |
+| Storage lists that lag behind writes | The revision record decides, not the list. A test hides a new file from the list and the old release still expires | [Release review](test/release-review.test.mjs) |
+| A logger that read wrong for months | Its readings are corrected in memory and every affected batch is replayed, including sub-lots that inherited warm time. Stored readings are never rewritten | [Calibration](test/calibration.test.mjs) |
+| An answer that changes and changes back | The stress test moves the readings in steps as small as 0.01 °C, so a flip between coarse steps is still found | [Stress test](test/stress-dispatch.test.mjs) |
+| Tickets a viewer may not open | Hidden tickets are counted and never named, on screens and in agent tools | [Permissions](test/permission.test.mjs), [calibration](test/calibration.test.mjs) |
+| A run that dies halfway, or a button pressed twice | Steps resume and never create a second ticket | [Replay](test/replay-speed.test.mjs) |
+
+The whole app runs on Forge with no outside server and no outbound network access. The Forge CLI reports its deployed versions as eligible for [Runs on Atlassian](https://go.atlassian.com/runs-on-atlassian).
 
 ## For judges (start here)
 
@@ -187,9 +247,9 @@ Codegeist weighs five criteria equally. Each row links to evidence a judge can o
 
 | Criterion | What Cold Tab does | Evidence |
 | --- | --- | --- |
-| **Technological implementation** | A deterministic engine with nine ordered rules, replayed three ways: across files, across logger error and across a failed calibration. A batch has one evidence record with a lock and a revision; signatures, the Jira workflow validator, reports and agents all check that same revision. Eight read-only Rovo/MCP tools. 192 automated cases, and CI refuses sample outputs that no longer match the code | [Recheck](src/core/replay.js), [release review](src/core/release-review.js), [tests](test/), [manifest](manifest.yml) |
-| **Design** | The overview opens on the decisions that wait for a person, most urgent first. A ticket answers four questions on one screen: what do the rules say, how sure are they, what is left, and who signs. The evidence, batch history, handovers and record sit in four tabs below. Native UI Kit, so it looks and behaves like Jira | [Walkthrough](JUDGES.md), [live ticket](docs/proof/27-ticket-verdict-and-data-quality.jpg), [live overview](docs/proof/46-hub-needs-a-decision.jpg) |
-| **Potential impact** | The person who signs sees exposure that single tickets hide, and finds the earlier releases that new evidence puts in doubt. Three US vaccine labels limit the total time out of the refrigerator. Tested on real vaccine carrier recordings, with the limits stated | [Labels](#real-labels-count-the-total), [real data](docs/real-data.md), [why it matters](#why-it-matters) |
+| **Technological implementation** | A deterministic engine with nine ordered rules, replayed three ways: across files, across logger error and across a failed calibration. A batch has one evidence record with a lock and a revision; signatures, the Jira workflow validator, reports and agents all check that same revision. Eight read-only Rovo/MCP tools. 192 automated cases, and CI refuses sample outputs that no longer match the code | [The hard parts](#under-the-hood-the-hard-parts), [recheck](src/core/replay.js), [release review](src/core/release-review.js), [tests](test/), [manifest](manifest.yml) |
+| **Design** | The overview opens on the decisions that wait for a person, most urgent first. A ticket answers four questions on one screen: what do the rules say, how sure are they, what is left, and who signs. The evidence, batch history, handovers and record sit in four tabs below. Native UI Kit, so it looks and behaves like Jira | [Walkthrough](JUDGES.md), [design notes](#design-one-screen-for-one-decision), [live ticket](docs/proof/57-one-screen-decision.jpg), [live overview](docs/proof/46-hub-needs-a-decision.jpg) |
+| **Potential impact** | One Brazilian region alone had to decide on 398,336 doses after temperature changes. Cold Tab shows the person who signs the exposure that single tickets hide, and the earlier releases that new evidence puts in doubt. Three US vaccine labels limit the total time out of the refrigerator. Tested on real vaccine carrier recordings, with the limits stated | [Labels](#real-labels-count-the-total), [real data](docs/real-data.md), [why it matters](#why-it-matters) |
 | **Innovation** | The verdict says how much logger error it can take. A signature covers a named set of evidence and expires when that changes. A failed calibration is traced back through past decisions | [Stress test](docs/proof/output/13-stress-test-near-miss.json), [late file](docs/proof/output/12-late-evidence-release-review.json), [recheck](docs/proof/output/16-logger-recheck.json) |
 | **Presentation** | An eight-minute walkthrough on sample data, dated live screenshots and recordings, and a proof index that separates live evidence from test output | [JUDGES.md](JUDGES.md), [proof index](docs/proof/) |
 
@@ -211,11 +271,11 @@ Tracking a stability budget is not our invention. [Controlant](https://www.contr
 
 ## Current status and what the proof means
 
-**Deployed on 22 December 2026 to development and production.** The development build of commit `44878ce` was used by hand that day: a signed release, the one-press late file, the fresh review it forced, the rejection that followed, and a logger recheck that found a release at risk ([pictures 51–56](docs/proof/README.md#late-file-and-logger-recheck-22-december-2026)). Production was at 2.3.0 at that point, without those screens. Seen later that day on the development site: the °C question for files with no header, and the logo header. Not yet checked by hand on a live site: the three US label profiles, and the comment a signed ticket gets when a late file arrives.
+**Deployed on 22 December 2026 to development and production.** The development build of commit `44878ce` was used by hand that day: a signed release, the one-press late file, the fresh review it forced, the rejection that followed, and a logger recheck that found a release at risk ([pictures 51–56](docs/proof/README.md#late-file-and-logger-recheck-22-december-2026)). Production was at 2.3.0 at that point, without those screens. Seen later that day on the development site, up to version 4.18.0: the new ticket layout ([57](docs/proof/57-one-screen-decision.jpg), [58](docs/proof/58-sign-off-and-four-tabs.jpg)), the comment a signed ticket gets when a late file arrives ([59](docs/proof/59-signed-ticket-told-about-late-file.jpg)), the °C question for files with no header, and the logo header. Not yet checked by hand on a live site: the three US label profiles.
 
 | Evidence | What it proves | What it does not prove |
 | --- | --- | --- |
-| [56 live screenshots](docs/proof/) and nine GIFs | 01–23: versions 4.1.0–4.4.0 (13 December). 24–45 and the five new GIFs: version 4.6.0 (21 December). 46–56: the 22 December development builds, with the late file and logger recheck in 51–56. Real Forge storage, Jira, Confluence, Teamwork Graph and Rovo | A fresh install on a new site; production environment |
+| [59 live screenshots](docs/proof/) and nine GIFs | 01–23: versions 4.1.0–4.4.0 (13 December). 24–45 and the five new GIFs: version 4.6.0 (21 December). 46–59: the 22 December development builds, with the late file and logger recheck in 51–56 and the new ticket layout in 57–58. Real Forge storage, Jira, Confluence, Teamwork Graph and Rovo | A fresh install on a new site; production environment |
 | [Workflow validator test](docs/proof/40-workflow-validator-blocks-done.jpg) | On the live site, moving unsigned COLD-2 to Done is refused with Cold Tab's message; signed COLD-1 moves | Only tested on the COLD project's workflow |
 | [Rovo agent runs](docs/proof/34-rovo-impact-assessment.jpg) | The agent called assess, explain-verdict, lot budget and route history and quoted the panel's numbers exactly | An outside MCP client session (procedure in [mcp-outside-test](docs/mcp-outside-test.md)) |
 | [Regression tests](test/release-review.test.mjs) and [executable outputs](docs/proof/output/) | Late cross-ticket evidence makes an earlier release stale, and a duplicate upload leaves it unchanged | Tests use in-memory storage; pictures 51–54 show the same case on the live site |
@@ -247,6 +307,9 @@ Five GIFs are recordings of the live development site; the four older ones are a
 </tr>
 </table>
 
+<details>
+<summary><b>Earlier tours and screenshots (versions 4.1.0 to 4.6.0)</b></summary>
+
 ### Earlier tours (4.1.0–4.4.0)
 
 <img src="docs/media/overview-tour.gif" alt="Live Jira overview: batches, incidents, routes and pre-ship check" width="100%">
@@ -262,6 +325,8 @@ Five GIFs are recordings of the live development site; the four older ones are a
 <tr><td width="33%"><a href="docs/proof/25-hub-impact.jpg"><img src="docs/proof/25-hub-impact.jpg" alt="Impact: 8 files, 3 caught by the tab"></a><br><sub>Impact: 8 files, 3 caught by the tab</sub></td><td width="33%"><a href="docs/proof/34-rovo-impact-assessment.jpg"><img src="docs/proof/34-rovo-impact-assessment.jpg" alt="Rovo Excursion Analyst drafting from Cold Tab tools"></a><br><sub>Rovo Excursion Analyst drafting from Cold Tab tools</sub></td><td width="33%"><a href="docs/proof/40-workflow-validator-blocks-done.jpg"><img src="docs/proof/40-workflow-validator-blocks-done.jpg" alt="Workflow refuses Done without a signed release"></a><br><sub>Workflow refuses Done without a signed release</sub></td></tr>
 <tr><td width="33%"><a href="docs/proof/24-hub-batches-after-split.jpg"><img src="docs/proof/24-hub-batches-after-split.jpg" alt="Batch split: sub-lots inherit used time"></a><br><sub>Batch split: sub-lots inherit used time</sub></td><td width="33%"><a href="docs/proof/33-admin-health-check.jpg"><img src="docs/proof/33-admin-health-check.jpg" alt="Settings health check and Teamwork Graph reads"></a><br><sub>Settings health check and Teamwork Graph reads</sub></td><td width="33%"><a href="docs/proof/44-hub-pre-ship-check-result.jpg"><img src="docs/proof/44-hub-pre-ship-check-result.jpg" alt="Pre-ship check: do not ship this way"></a><br><sub>Pre-ship check: do not ship this way</sub></td></tr>
 </table>
+
+</details>
 
 All of them with captions: [proof index](docs/proof/README.md).
 

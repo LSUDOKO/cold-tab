@@ -28,9 +28,16 @@ One running tab of warm time for every batch of medicine. When the evidence chan
 
 ## Inspiration
 
-Between February 2014 and April 2015, cold storage lapsed at [one California paediatric clinic](https://doi.org/10.1016/j.vaccine.2020.07.073). 3,823 patients aged 0 to 21 received vaccines that may have been damaged. The clinic wrote to the families and gave 2,547 repeat vaccinations.
+Medicine that got warm leaves someone with a decision: use it, or throw it away. In [one health region of Brazil](https://doi.org/10.1590/0034-7167-2019-0762), 341 reports covered 398,336 vaccine doses with a temperature change. 58.6% were given to patients and 41.4% were lost.
 
-Finding a storage fault is one problem. Knowing which past decisions it touched is another. In September 2026 an [FDA warning letter of September 2026](https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/warning-letters/kdcone-chatsworth-inc-733205-09082026) told a drug maker that its answer was inadequate, partly because it had not thoroughly reviewed what past temperature excursions did to its products. We do not claim Cold Tab would have prevented either case. They are why it exists.
+Getting it wrong, or finding out late, is expensive:
+
+- [Ventura County, California](https://www.vcstar.com/story/news/local/2019/03/14/more-than-16-000-people-not-vaccinated-massive-revaccination-effort/2956001002/) offered 23,000 people repeat vaccination after 13 months of deliveries that got too cold. The estimate for everyone was $1.355 million.
+- [A California clinic](https://doi.org/10.1016/j.vaccine.2020.07.073) found 3,823 young patients with suspect vaccines and gave 2,547 repeat vaccinations.
+- [England](https://assets.publishing.service.gov.uk/media/5a7f4240e5274a2e87db4c2c/PHE_9750_VU_242_March_2016_03_web.pdf) lost about £3.4 million of vaccine in reported primary care incidents in one year, most of it avoidable.
+- In September 2026 the [FDA](https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/warning-letters/kdcone-chatsworth-inc-733205-09082026) told a drug maker its answer was inadequate, partly because it had not thoroughly reviewed what past excursions did to its products.
+
+We do not claim Cold Tab would have prevented these cases. They are why it exists. Cold chain medicines were a [$384 billion market](https://www.iqvia.com/-/media/iqvia/pdfs/library/white-papers/iqvia-pharmas-frozen-assets%5Ffinal.pdf) in 2021, and one US vaccine programme alone has about [38,000 provider sites](https://www.cdc.gov/vaccines-for-children/media/pdfs/2025/07/vfc-ops-guide-508.pdf).
 
 The fault can be hard to see even when nobody makes a mistake. Picture batch B of a refrigerated vaccine. In its whole life it may spend 12 hours above 8 °C, and earlier trips used 8 of them. On this trip it warms twice: 140 minutes waiting at an airport, then 42 minutes in the last van. Each incident, checked alone, passes.
 
@@ -107,7 +114,7 @@ Atlassian Forge, UI Kit, Forge KVS, Jira, Jira Service Management, Confluence, R
 
 Add these in this order, with these captions:
 
-1. [Near miss](proof/50-stress-test-near-miss.jpg): No alarm would sound. A logger error of 0.21 °C turns Release into Hold, so a person decides.
+1. [Near miss](proof/57-one-screen-decision.jpg): One screen for one decision. No alarm would sound. A logger error of 0.21 °C turns Release into Hold, so a person decides.
 2. [Overtaken release](proof/53-release-needs-fresh-review.jpg): Live site. I signed a release. A late file on another ticket put the batch 1 h 2 min over, so my signature no longer counts.
 3. [Logger recheck](proof/55-logger-recheck-release-at-risk.jpg): Live site. A logger read 0.3 °C low. One past release is at risk. The other decisions are replayed and listed beside it.
 4. [Judged alone](proof/29-ticket-judged-alone-table.jpg): Every incident passes alone. The batch's running tab says hold.
